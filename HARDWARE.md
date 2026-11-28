@@ -221,6 +221,11 @@ Ein Bild dauert ca. 4,9 ms, mit römischen Ziffern ca. 5,6 ms.
 - WaveForms → Scope: Range 500 mV/Div, Offset je Kanal −1,6 V (Bild mittig), Time → Base 2 ms/Div, Samples 8 Ki
   (Rate 400 kHz), Mode Repeated, Trigger Auto, XY-Ansicht einschalten (View → XY). Das Fenster
   umfasst 20 ms.
+- **Sample Mode Decimate** statt Average (Zahnrad an Kanal 1 und 2): Average mittelt über jede
+  Abtastzeit und erzeugt so auf fast jedem Sprung einen Zwischenpunkt – mit Decimate sind es etwa halb
+  so viele (gemessen 37–48 statt 70 pro Bild). In der XY-Ansicht **Persistence** mit **Fade 50 %**
+  einschalten: Die Linien bleiben kräftig, das Bild wirkt ruhig. Die **Bildverschiebung gegen
+  Einbrennen** kann am AD2 aus bleiben (ein LCD brennt nicht ein).
 - Im Webinterface **Feste Bildrate für Messgeräte** einschalten (nur im Profil DIGITAL): Jedes Bild
   dauert dann genau 20 ms, jede Aufnahme zeigt genau ein ganzes Bild – das Flackern verschwindet.
 - Sind Ziffern oder Linienanfänge verbogen (z. B. III, IV), **Verweilen nach Sprüngen** erhöhen.

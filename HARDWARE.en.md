@@ -220,6 +220,11 @@ Older digital instruments with a CRT (e.g. HP 54200A) should leave it switched o
 - WaveForms → Scope: range 500 mV/div, offset −1.6 V per channel (picture centred), Time → Base 2 ms/div, Samples 8 Ki
   (Rate 400 kHz), Mode Repeated, trigger Auto, enable the XY view (View → XY). The window
   spans 20 ms.
+- **Sample mode Decimate** instead of Average (gear icon at channel 1 and 2): Average averages over each
+  sample period and so creates an intermediate dot on almost every jump – with Decimate there are about
+  half as many (measured 37–48 instead of 70 per frame). In the XY view enable **persistence** with
+  **fade 50 %**: the lines stay strong and the picture looks calm. The **image shift against burn-in**
+  can stay off on the AD2 (an LCD does not burn in).
 - In the web interface switch on **Fixed frame rate for measuring instruments** (profile DIGITAL only):
   every frame then lasts exactly 20 ms and every capture shows exactly one whole frame – the flicker disappears.
 - If numerals or line starts look bent (e.g. III, IV), increase **Dwell after jumps**.
