@@ -366,20 +366,6 @@ def verdrahtung():
         gnd(cx_, sy + 24)
     a(f"<text x='{vx - 29}' y='{sy + 58}' text-anchor='middle' font-size='9' fill='#444'>470 µF · 100 nF</text>")
     a(f"<text x='{vx - 29}' y='{sy + 69}' text-anchor='middle' font-size='9' fill='#444'>(optional)</text>")
-    # Optional: Elko 100 µF und Keramik 100 nF direkt zwischen VCC und GND an der Stiftleiste
-    gy, vy = pins['GND'], pins['VCC']
-    for cx_, elko in ((OX + ow + 50, True), (OX + ow + 68, False)):
-        a(f"<line x1='{cx_}' y1='{gy}' x2='{cx_}' y2='{gy + 8}' stroke='#555' stroke-width='1.5' stroke-dasharray='3 2'/>")
-        a(f"<line x1='{cx_}' y1='{vy - 8}' x2='{cx_}' y2='{vy}' stroke='#555' stroke-width='1.5' stroke-dasharray='3 2'/>")
-        a(f"<line x1='{cx_ - 6}' y1='{gy + 8}' x2='{cx_ + 6}' y2='{gy + 8}' stroke='#222' stroke-width='2.5'/>")   # Minus-/GND-Seite
-        if elko:                                                  # Elko: Pluspol als gefüllter Balken, „+“ daneben
-            a(f"<rect x='{cx_ - 6}' y='{vy - 11}' width='12' height='3.5' fill='#222'/>")
-            a(f"<text x='{cx_ - 9}' y='{vy - 9}' text-anchor='end' font-size='9' font-weight='bold' fill='#222'>+</text>")
-        else:
-            a(f"<line x1='{cx_ - 6}' y1='{vy - 9}' x2='{cx_ + 6}' y2='{vy - 9}' stroke='#222' stroke-width='2.5'/>")
-        a(f"<circle cx='{cx_}' cy='{gy}' r='2.2' fill='#111'/><circle cx='{cx_}' cy='{vy}' r='2.2' fill='#d62828'/>")
-    a(f"<text x='{OX + ow + 59}' y='{vy + 14}' text-anchor='middle' font-size='9' fill='#444'>100 µF · 100 nF</text>")
-    a(f"<text x='{OX + ow + 59}' y='{vy + 25}' text-anchor='middle' font-size='9' fill='#444'>(optional)</text>")
     # Antenne: IPEX-Kabel zur SMA-Buchse, Bingfu-Antenne (schwarz, abwinkelbar) waagerecht
     a(f"<path d='M{IX},{IY} C{IX},10 {X1+60},26 {X1+108},26' fill='none' stroke='#777' stroke-width='4'/>")
     a(f"<path d='M{X1+104},20 L{X1+108},16 L{X1+116},16 L{X1+120},20 L{X1+120},32 L{X1+116},36 L{X1+108},36 L{X1+104},32 Z' fill='#d8b14a' stroke='#8a6d1d'/>")  # SMA-Buchse (Sechskant)

@@ -538,19 +538,6 @@
 <line x1='266' y1='602' x2='274' y2='602' stroke='#111' stroke-width='2'/>
 <text x='285' y='620' text-anchor='middle' font-size='9' fill='#444'>470 µF · 100 nF</text>
 <text x='285' y='631' text-anchor='middle' font-size='9' fill='#444'>(optional)</text>
-<line x1='1180' y1='262' x2='1180' y2='270' stroke='#555' stroke-width='1.5' stroke-dasharray='3 2'/>
-<line x1='1180' y1='276' x2='1180' y2='284' stroke='#555' stroke-width='1.5' stroke-dasharray='3 2'/>
-<line x1='1174' y1='270' x2='1186' y2='270' stroke='#222' stroke-width='2.5'/>
-<rect x='1174' y='273' width='12' height='3.5' fill='#222'/>
-<text x='1171' y='275' text-anchor='end' font-size='9' font-weight='bold' fill='#222'>+</text>
-<circle cx='1180' cy='262' r='2.2' fill='#111'/><circle cx='1180' cy='284' r='2.2' fill='#d62828'/>
-<line x1='1198' y1='262' x2='1198' y2='270' stroke='#555' stroke-width='1.5' stroke-dasharray='3 2'/>
-<line x1='1198' y1='276' x2='1198' y2='284' stroke='#555' stroke-width='1.5' stroke-dasharray='3 2'/>
-<line x1='1192' y1='270' x2='1204' y2='270' stroke='#222' stroke-width='2.5'/>
-<line x1='1192' y1='275' x2='1204' y2='275' stroke='#222' stroke-width='2.5'/>
-<circle cx='1198' cy='262' r='2.2' fill='#111'/><circle cx='1198' cy='284' r='2.2' fill='#d62828'/>
-<text x='1189' y='298' text-anchor='middle' font-size='9' fill='#444'>100 µF · 100 nF</text>
-<text x='1189' y='309' text-anchor='middle' font-size='9' fill='#444'>(optional)</text>
 <path d='M576,134 C576,10 730,26 778,26' fill='none' stroke='#777' stroke-width='4'/>
 <path d='M774,20 L778,16 L786,16 L790,20 L790,32 L786,36 L778,36 L774,32 Z' fill='#d8b14a' stroke='#8a6d1d'/>
 <rect x='790' y='15' width='18' height='22' rx='2' fill='#222'/>
