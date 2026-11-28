@@ -516,6 +516,28 @@
 <polyline points='680,154 762,154 762,82 1220,82 1220,240 1142,240' fill='none' stroke='#1f5fd1' stroke-width='3' stroke-linejoin='round' />
 <polyline points='680,130 746,130 746,72 1230,72 1230,262 1142,262' fill='none' stroke='#111' stroke-width='3' stroke-linejoin='round' />
 <polyline points='360,562 314,562 314,56 1244,56 1244,284 1142,284' fill='none' stroke='#d62828' stroke-width='3' stroke-linejoin='round' />
+<line x1='314' y1='562' x2='270' y2='562' stroke='#d62828' stroke-width='2' stroke-dasharray='4 3'/>
+<circle cx='300' cy='562' r='2.2' fill='#d62828'/>
+<line x1='300' y1='562' x2='300' y2='572' stroke='#555' stroke-width='1.5' stroke-dasharray='3 2'/>
+<rect x='294' y='572' width='12' height='3.5' fill='#222'/>
+<text x='308' y='575' font-size='9' font-weight='bold' fill='#222'>+</text>
+<line x1='294' y1='579' x2='306' y2='579' stroke='#222' stroke-width='2.5'/>
+<line x1='300' y1='579' x2='300' y2='586' stroke='#555' stroke-width='1.5' stroke-dasharray='3 2'/>
+<line x1='300' y1='586' x2='300' y2='594' stroke='#111' stroke-width='2'/>
+<line x1='288' y1='594' x2='312' y2='594' stroke='#111' stroke-width='2'/>
+<line x1='292' y1='598' x2='308' y2='598' stroke='#111' stroke-width='2'/>
+<line x1='296' y1='602' x2='304' y2='602' stroke='#111' stroke-width='2'/>
+<circle cx='270' cy='562' r='2.2' fill='#d62828'/>
+<line x1='270' y1='562' x2='270' y2='572' stroke='#555' stroke-width='1.5' stroke-dasharray='3 2'/>
+<line x1='264' y1='573' x2='276' y2='573' stroke='#222' stroke-width='2.5'/>
+<line x1='264' y1='579' x2='276' y2='579' stroke='#222' stroke-width='2.5'/>
+<line x1='270' y1='579' x2='270' y2='586' stroke='#555' stroke-width='1.5' stroke-dasharray='3 2'/>
+<line x1='270' y1='586' x2='270' y2='594' stroke='#111' stroke-width='2'/>
+<line x1='258' y1='594' x2='282' y2='594' stroke='#111' stroke-width='2'/>
+<line x1='262' y1='598' x2='278' y2='598' stroke='#111' stroke-width='2'/>
+<line x1='266' y1='602' x2='274' y2='602' stroke='#111' stroke-width='2'/>
+<text x='285' y='620' text-anchor='middle' font-size='9' fill='#444'>470 µF · 100 nF</text>
+<text x='285' y='631' text-anchor='middle' font-size='9' fill='#444'>(optional)</text>
 <line x1='1180' y1='262' x2='1180' y2='270' stroke='#555' stroke-width='1.5' stroke-dasharray='3 2'/>
 <line x1='1180' y1='276' x2='1180' y2='284' stroke='#555' stroke-width='1.5' stroke-dasharray='3 2'/>
 <line x1='1174' y1='270' x2='1186' y2='270' stroke='#222' stroke-width='2.5'/>

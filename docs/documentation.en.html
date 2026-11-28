@@ -338,7 +338,7 @@ oscilloscope input; no additional BNC cable is needed.</p>
  <tr><td>(1)</td><td><i>Optional:</i> <b><a href="https://www.amazon.de/dp/B086JCJMSN">Wi-Fi antenna Bingfu</a></b> 2.4/5.8 GHz, 8 dBi, SMA plug (variant “SMA”), angled</td><td>Replaces the antenna from the antenna kit, only for more antenna gain (better range). The -32U module has no built-in antenna – without the Bingfu, the antenna from the kit is enough. Do not mix SMA and RP-SMA (the antenna plug must match the pigtail socket).</td></tr>
  <tr><td>2</td><td>Resistor <b>220 Ω</b>, 0.25 W (recommended)</td><td>Soldered into the red lead of each pigtail; protects the DAC outputs if the BNC plug is short-circuited. Colour bands 1 %: <b>red-red-black-black-brown</b>; 5 %: red-red-brown-gold.</td></tr>
  <tr><td>(1)</td><td><i>Optional:</i> real-time clock <b><a href="https://www.amazon.de/dp/B01H5NAFUY">DS3231</a></b>, module ZS-042 (e.g. WINGONEER “Tiny DS3231 AT24C32”)</td><td>Keeps the time after a power failure without internet. VCC → 3V3, GND → GND, SDA → P21, SCL → P22. Coin cell: normal CR2032 – connect the module to 3V3 only (at 5 V its charging circuit would charge it). Switch on in the web interface.</td></tr>
- <tr><td>(2)</td><td><i>Optional:</i> capacitors <b>100 µF</b> (electrolytic) and <b>100 nF</b></td><td>Soldered to VCC/GND of the OLED: calmer picture on measuring instruments.</td></tr>
+ <tr><td>(2)</td><td><i>Optional:</i> electrolytics <b>100 µF</b> and <b>470 µF</b> (≥ 10 V), 2 × <b>100 nF</b></td><td>100 µF + 100 nF at the OLED, 470 µF + 100 nF at 5V/GND: calmer picture.</td></tr>
  <tr><td>–</td><td>Small parts</td><td>7 wires for the OLED (DuPont cables or stranded wire), heat-shrink tubing, wire-end ferrules 0.25–0.5 mm² (optional), standoffs M2.5 (OLED) and M3 (breakout board), possibly 2–3 M6 nuts</td></tr>
  <tr><td>1</td><td>USB power supply 5 V, ≥ 1 A, with USB-C cable</td><td>A normal, unearthed plug-in power supply avoids ground loops.</td></tr>
 </table>
@@ -681,9 +681,9 @@ together into the GND terminal of the left row – ideally twisted together or i
 resolder anything. Plug seven wires with DuPont sockets onto the pin header (VCC, GND, DIN, CLK, CS, DC, RST), strip the other ends and
 put them into the terminals according to the table: VCC to <b>5V</b> (bottom left), GND to GND of the right row, DIN → P23, CLK → P18,
 CS → P5, DC → P17, RST → P4. Leave the wires long enough for the hinged lid to open fully and bundle them with a cable tie.</div></div>
-<div class="note">The OLED module has its own voltage regulator and works at 3.3 and 5 V. At <b>5V</b> its currents do not load the
-3.3 V that also feed the DACs: on a measuring instrument the interference on X and Y dropped to half. <i>Optionally</i> an
-electrolytic capacitor 100 µF and a ceramic capacitor 100 nF, soldered directly to VCC/GND of the OLED, smooth the rest.</div>
+<div class="note">The OLED module has its own voltage regulator and works at 3.3 and 5 V; at <b>5V</b> it disturbs the DACs' 3.3 V
+only half as much. <i>Optional</i>: electrolytic 100 µF + 100 nF directly at VCC/GND of the OLED and electrolytic 470 µF + 100 nF at the
+terminals <b>5V</b>/GND (against brief picture shifts during Wi-Fi current peaks); positive pole to VCC or 5V.</div>
 <div class="step"><b class="n">10</b><div><b>Optional: DS3231 real-time clock.</b> Fix the module next to the board with double-sided tape, insert a CR2032 coin cell and
 connect four wires: VCC to <b>3V3</b>, GND to GND of the right row, SDA → P21, SCL → P22. At 3.3 V the module's charging
 circuit does not charge the coin cell. The firmware queries the module by default; without a module the status shows “Not found” – then switch it off under Settings → Time.</div></div>
@@ -693,6 +693,7 @@ circuit does not charge the coin cell. The firmware queries the module by defaul
  <tr><td>P26 (GPIO26, DAC2)</td><td>via 220 Ω</td><td>pigtail “Y”, red lead → oscilloscope channel 2</td><td>analogue output DAC2: voltage for the Y deflection</td></tr>
  <tr><td>GND (left row)</td><td>direct</td><td>black leads (shield) of all pigtails</td><td>ground – reference of the deflection voltages</td></tr>
  <tr><td>5V</td><td>direct</td><td>OLED VCC</td><td>5 V supply for the OLED (own regulator on the module)</td></tr>
+ <tr><td>5V · GND</td><td>direct</td><td><i>optional:</i> 470 µF (+ to 5V), 100 nF</td><td>Supports the supply</td></tr>
  <tr><td>GND (right row)</td><td>direct</td><td>OLED GND</td><td>OLED ground</td></tr>
  <tr><td>P23</td><td>direct</td><td>OLED DIN</td><td>SPI data (VSPI MOSI): image content to the display</td></tr>
  <tr><td>P18</td><td>direct</td><td>OLED CLK</td><td>SPI clock (VSPI SCK)</td></tr>

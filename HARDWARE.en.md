@@ -14,7 +14,7 @@
 | 2× [cable gland Lapp SKINDICHT MINI](https://de.rs-online.com/web/p/kabelverschraubungen/4583953) M6×1 (52001860), clamping range 2–3 mm | leads the pigtails through the enclosure wall |
 | [USB-C panel-mount extension](https://www.amazon.de/dp/B0FM7RLQTF) (IP67, 0.2 m, 16 mm cut-out) | power and programming from outside |
 | [ABS junction box 150 × 100 × 70 mm](https://www.amazon.de/dp/B0B5RGNNXV), IP67, hinged lid, mounting plate | Enclosure (RF-transparent) |
-| *Optional:* electrolytic capacitor 100 µF (≥ 10 V) + ceramic capacitor 100 nF | soldered directly to VCC/GND of the OLED: smooth the display's current pulses – calmer picture on measuring instruments |
+| *Optional:* electrolytics 100 µF and 470 µF (≥ 10 V), 2× ceramic capacitor 100 nF | 100 µF + 100 nF directly at VCC/GND of the OLED (smooth the display's current pulses), 470 µF + 100 nF at the terminals 5V/GND (support the supply during Wi-Fi current peaks) – calmer picture |
 | Small parts | 2× 220 Ω (on the red lead of the pigtails; colour code 1 %: red-red-black-black-brown, 5 %: red-red-brown-gold), wire-end ferrules (optional), standoffs M2.5/M3 |
 
 Detailed assembly guide with drilling template: [docs/ESP32_Oscilloscope_Clock_Documentation.pdf](docs/ESP32_Oscilloscope_Clock_Documentation.pdf).
@@ -120,6 +120,9 @@ fits better.
 
 ### Power supply & ground
 - Power via USB-C (5 V). The regulator on the DevKit provides 3.3 V for the ESP32, DACs and real-time clock; the OLED runs on 5 V.
+- *Optional:* electrolytic **470 µF** (≥ 10 V, positive pole to 5V) and **100 nF** at the breakout board's terminals 5V/GND.
+  The DACs follow the supply: during the Wi-Fi current peaks (every 102.4 ms) the picture otherwise shifts briefly by
+  some 10 mV. At the OLED additionally 100 µF + 100 nF directly at VCC/GND (see OLED connection).
 - **Avoid ground loops:** the BNC ground of the oscilloscope is connected to protective earth. An
   earthed PC on USB can add hum and jitter to the picture. For permanent use, take a normal
   (unearthed) USB power adapter.

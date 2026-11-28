@@ -343,7 +343,7 @@ kommt direkt in den Eingang des Oszilloskops, ein zusätzliches BNC-Kabel ist ni
  <tr><td>(1)</td><td><i>Optional:</i> <b><a href="https://www.amazon.de/dp/B086JCJMSN">WLAN-Antenne Bingfu</a></b> 2,4/5,8 GHz, 8 dBi, SMA-Stecker (Variante „SMA“), abwinkelbar</td><td>Ersetzt die Antenne aus dem Antennen-Kit, nur für mehr Antennengewinn (bessere Reichweite). Das Modul -32U hat keine eingebaute Antenne – ohne Bingfu genügt die Antenne aus dem Kit. SMA und RP-SMA nicht mischen (Stecker der Antenne muss zur Buchse des Pigtails passen).</td></tr>
  <tr><td>2</td><td>Widerstand <b>220 Ω</b>, 0,25 W (empfohlen)</td><td>In die rote Ader jedes Pigtails eingelötet; schützt die DAC-Ausgänge bei einem Kurzschluss am BNC-Stecker. Farbringe 1 %: <b>rot-rot-schwarz-schwarz-braun</b>; 5 %: rot-rot-braun-gold.</td></tr>
  <tr><td>(1)</td><td><i>Optional:</i> Echtzeituhr <b><a href="https://www.amazon.de/dp/B01H5NAFUY">DS3231</a></b>, Modul ZS-042 (z. B. WINGONEER „Tiny DS3231 AT24C32“)</td><td>Hält die Uhrzeit nach einem Stromausfall ohne Internet. VCC → 3V3, GND → GND, SDA → P21, SCL → P22. Knopfzelle: normale CR2032 – Modul nur an 3V3 (an 5 V würde die Ladeschaltung sie laden). Im Webinterface einschalten.</td></tr>
- <tr><td>(2)</td><td><i>Optional:</i> Elko <b>100 µF</b>, Kondensator <b>100 nF</b></td><td>An VCC/GND des OLED gelötet: ruhigeres Bild an Messgeräten.</td></tr>
+ <tr><td>(2)</td><td><i>Optional:</i> Elkos <b>100 µF</b> und <b>470 µF</b> (≥ 10 V), 2 × <b>100 nF</b></td><td>100 µF + 100 nF am OLED, 470 µF + 100 nF an 5V/GND: ruhigeres Bild.</td></tr>
  <tr><td>–</td><td>Kleinteile</td><td>7 Leitungen für das OLED (DuPont-Kabel oder Litze), Schrumpfschlauch, Aderendhülsen 0,25–0,5 mm² (optional), Abstandsbolzen M2,5 (OLED) und M3 (Breakout-Board), ggf. 2–3 Muttern M6</td></tr>
  <tr><td>1</td><td>USB-Netzteil 5 V, ≥ 1 A, mit USB-C-Kabel</td><td>Ein normales, ungeerdetes Steckernetzteil vermeidet Brummschleifen.</td></tr>
 </table>
@@ -688,9 +688,9 @@ Echtzeituhr an 3V3. Das Modul -32U nie ohne Antenne im WLAN-Betrieb laufen lasse
 RST), die anderen Enden abisolieren und nach der Tabelle in die Klemmen legen: VCC an <b>5V</b> (links unten), GND an GND der rechten
 Reihe, DIN → P23, CLK → P18, CS → P5, DC → P17, RST → P4. Die Leitungen so lang lassen, dass sich der Scharnierdeckel ganz öffnen lässt,
 und mit einem Kabelbinder zu einem Strang bündeln.</div></div>
-<div class="note">Das OLED-Modul hat einen eigenen Spannungsregler und läuft an 3,3 und 5 V. An <b>5V</b> belasten seine Ströme nicht die
-3,3 V, an denen auch die DACs hängen: Am Messgerät war die Störung auf X und Y nur noch halb so groß. <i>Optional</i> glätten
-ein Elko 100 µF und ein Keramikkondensator 100 nF, direkt an VCC/GND des OLED gelötet, den Rest.</div>
+<div class="note">Das OLED-Modul hat einen eigenen Spannungsregler und läuft an 3,3 und 5 V; an <b>5V</b> stört es die 3,3 V der DACs
+nur halb so stark. <i>Optional</i>: Elko 100 µF + 100 nF direkt an VCC/GND des OLED und Elko 470 µF + 100 nF an den Klemmen
+<b>5V</b>/GND (gegen kurzes Rutschen des Bildes bei WLAN-Stromspitzen); Pluspol an VCC bzw. 5V.</div>
 <div class="step"><b class="n">10</b><div><b>Optional: Echtzeituhr DS3231.</b> Das Modul mit doppelseitigem Klebeband neben dem Board befestigen, eine Knopfzelle CR2032
 einsetzen und vier Leitungen anschließen: VCC an <b>3V3</b>, GND an GND der rechten Reihe, SDA → <b>P21</b>, SCL → P22. An
 3,3 V lädt die Ladeschaltung des Moduls die Knopfzelle nicht. Die Firmware fragt das Modul standardmäßig ab; ohne Modul zeigt der Status „Nicht gefunden“ – dann unter Einstellungen → Uhrzeit ausschalten.</div></div>
@@ -700,6 +700,7 @@ einsetzen und vier Leitungen anschließen: VCC an <b>3V3</b>, GND an GND der rec
  <tr><td>P26 (GPIO26, DAC2)</td><td>über 220 Ω</td><td>Pigtail „Y“, rote Ader → Oszilloskop Kanal 2</td><td>Analogausgang DAC2: Spannung für die Y-Ablenkung</td></tr>
  <tr><td>GND (linke Reihe)</td><td>direkt</td><td>schwarze Adern (Schirm) aller Pigtails</td><td>Masse – Bezug der Ablenkspannungen</td></tr>
  <tr><td>5V</td><td>direkt</td><td>OLED VCC</td><td>Versorgung 5 V für das OLED (eigener Regler auf dem Modul)</td></tr>
+ <tr><td>5V · GND</td><td>direkt</td><td><i>optional:</i> 470 µF (+ an 5V), 100 nF</td><td>Stützt die Versorgung</td></tr>
  <tr><td>GND (rechte Reihe)</td><td>direkt</td><td>OLED GND</td><td>Masse des OLED</td></tr>
  <tr><td>P23</td><td>direkt</td><td>OLED DIN</td><td>SPI-Daten (VSPI MOSI): Bildinhalt zum Display</td></tr>
  <tr><td>P18</td><td>direkt</td><td>OLED CLK</td><td>SPI-Takt (VSPI SCK)</td></tr>
