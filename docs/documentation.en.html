@@ -31,7 +31,7 @@ figcaption{font-size:8.8pt;color:#555;margin-top:1.2mm}
 .step{display:flex;gap:3mm;margin:0 0 2.5mm;break-inside:avoid}
 .step b.n{flex:none;width:7mm;height:7mm;border-radius:1mm;background:#0a7d44;color:#fff;display:flex;align-items:center;justify-content:center;font-size:9.5pt}
 /* Bilder, Tabellen und Kästen zwischen nummerierten Schritten: bündig mit dem Schritttext statt mit der Nummer */
-.step~:is(figure,.two,.note,.warn,table,pre):has(~.step){margin-left:10mm}   /* alles zwischen erstem und letztem Schritt einer Folge */
+.step~:is(figure,.two,.note,.warn,table,pre,p):has(~.step){margin-left:10mm}   /* alles zwischen erstem und letztem Schritt einer Folge */
 .step~table:has(~.step){width:calc(100% - 10mm)}   /* sonst ragt die Tabelle über den Rand und Chrome verkleinert die ganze Seite */
 .cover{height:250mm;display:flex;flex-direction:column;justify-content:center;text-align:center;break-after:page}
 .cover h1{font-size:30pt}
@@ -717,10 +717,6 @@ variant B in section 6.4).</p>
 <!-- FIRMWARE-KNOPF -->
 <p>If no port appears, the USB driver (CP210x or CH340) is usually missing or the cable only charges. If the connection drops, hold the
 <b>BOOT button</b> when the installation starts. If the installation reports “Failed to write compressed data to flash …” or “Invalid head of packet …”, the ESP32 usually still hangs in download mode: close the window, <b>unplug the USB cable briefly</b> (or press the EN button) and click “Install firmware” again – such transmission errors happen occasionally, the second attempt usually completes. Hold the BOOT button while doing so (then the running clock sends nothing in between) and <b>unplug the cables to the oscilloscope</b> first – interference can reach the USB line through the ground of oscilloscope and PC.</p>
-<p><b>Several clocks on the same Wi-Fi:</b> all clocks start with the name <code>scope-clock</code>. If the name is already taken on the
-network, the next clock automatically uses <code>scope-clock-2</code>, then <code>scope-clock-3</code> etc.; the actual address is shown in
-the log (“reachable at …”) and in the status under “Network address”. A clearer option is a name of its own for each clock, e.g.
-<code>scope-clock-office</code> (Settings → System → Device name).</p>
 <h3>6.2 With Arduino Cloud (app.arduino.cc)</h3>
 <ol>
  <li><a href="https://h0lzh0lz.github.io/ESP32_OscilloscopeClock/firmware/ESP32_OscilloscopeClock_v2.0.zip">Download the sketch as a ZIP</a> (folder <code>ESP32_OscilloscopeClock_v2.0</code> with all files).</li>
@@ -762,6 +758,10 @@ opens automatically, otherwise open <code>http://192.168.4.1</code>. The <b>Wi-F
 <figure><img style="width:48%" src="images/oled_setup_en.png"><figcaption>Fig. 7 – OLED in the setup network</figcaption></figure>
 <div class="step"><b class="n">4</b><div><b>Connect.</b> The clock connects to the strongest known network, fetches the time and closes the setup network.
 The web interface is then reachable at <b>http://scope-clock.local</b> or at the IP address shown in the status.</div></div>
+<div class="note"><b>Several clocks on the same Wi-Fi:</b> all clocks start with the name <code>scope-clock</code>. If the name is already taken on the
+network, the next clock automatically uses <code>scope-clock-2</code>, then <code>scope-clock-3</code> etc.; the actual address is shown in
+the log (“reachable at …”) and in the status under “Network address”. A clearer option is a name of its own for each clock, e.g.
+<code>scope-clock-office</code> (Settings → System → Device name).</div>
 <div class="step"><b class="n">5</b><div><b>Choose the profile and adjust the picture:</b> DIGITAL (default) for storage oscilloscopes, ANALOG for CRT oscilloscopes – in the web interface or by holding the BOOT button for 3 s (section 9.3). Fine-tune position and size with the test pattern: “Settings” → “Oscilloscope” → “Test pattern”.</div></div>
 
 <h2>8 Setting up the oscilloscope</h2>

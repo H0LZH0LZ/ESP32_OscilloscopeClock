@@ -31,7 +31,7 @@ figcaption{font-size:8.8pt;color:#555;margin-top:1.2mm}
 .step{display:flex;gap:3mm;margin:0 0 2.5mm;break-inside:avoid}
 .step b.n{flex:none;width:7mm;height:7mm;border-radius:1mm;background:#0a7d44;color:#fff;display:flex;align-items:center;justify-content:center;font-size:9.5pt}
 /* Bilder, Tabellen und Kästen zwischen nummerierten Schritten: bündig mit dem Schritttext statt mit der Nummer */
-.step~:is(figure,.two,.note,.warn,table,pre):has(~.step){margin-left:10mm}   /* alles zwischen erstem und letztem Schritt einer Folge */
+.step~:is(figure,.two,.note,.warn,table,pre,p):has(~.step){margin-left:10mm}   /* alles zwischen erstem und letztem Schritt einer Folge */
 .step~table:has(~.step){width:calc(100% - 10mm)}   /* sonst ragt die Tabelle über den Rand und Chrome verkleinert die ganze Seite */
 .cover{height:250mm;display:flex;flex-direction:column;justify-content:center;text-align:center;break-after:page}
 .cover h1{font-size:30pt}
@@ -723,10 +723,6 @@ Variante B in Abschnitt 6.4).</p>
 <!-- FIRMWARE-KNOPF -->
 <p>Erscheint kein Anschluss, fehlt meist der USB-Treiber (CP210x oder CH340) oder das Kabel kann nur laden. Bricht die Verbindung ab,
 beim Start der Installation den <b>BOOT-Taster</b> gedrückt halten. Meldet die Installation „Failed to write compressed data to flash …“ oder „Invalid head of packet …“, hängt der ESP32 danach meist noch im Lademodus: Fenster schließen, <b>USB-Kabel kurz abziehen</b> (oder den EN-Taster drücken) und erneut auf „Firmware installieren“ klicken – solche Übertragungsfehler passieren gelegentlich, der zweite Versuch läuft in der Regel durch. Dabei den BOOT-Taster gedrückt halten (dann sendet die laufende Uhr nichts dazwischen) und vorher die <b>Kabel zum Oszilloskop abziehen</b> – über die Masse von Oszilloskop und PC können Störungen auf die USB-Leitung kommen.</p>
-<p><b>Mehrere Uhren im selben WLAN:</b> Alle Uhren starten mit dem Namen <code>scope-clock</code>. Ist der Name im Netz schon vergeben,
-nimmt die nächste Uhr selbst <code>scope-clock-2</code>, dann <code>scope-clock-3</code> usw.; die tatsächliche Adresse steht im Protokoll
-(„erreichbar unter …“) und im Status unter „Netzwerkadresse“. Eindeutiger ist ein eigener Name je Uhr, z. B. <code>scope-clock-buero</code>
-(Einstellungen → System → Gerätename).</p>
 <h3>6.2 Mit Arduino Cloud (app.arduino.cc)</h3>
 <ol>
  <li><a href="https://h0lzh0lz.github.io/ESP32_OscilloscopeClock/firmware/ESP32_OscilloscopeClock_v2.0.zip">Sketch als ZIP herunterladen</a> (Ordner <code>ESP32_OscilloscopeClock_v2.0</code> mit allen Dateien).</li>
@@ -768,6 +764,10 @@ automatisch, sonst <code>http://192.168.4.1</code> aufrufen. Die Gruppe <b>WLAN<
 <figure><img style="width:48%" src="images/oled_setup.png"><figcaption>Abb. 7 – OLED im Setup-WLAN</figcaption></figure>
 <div class="step"><b class="n">4</b><div><b>Verbinden.</b> Die Uhr verbindet sich mit dem stärksten bekannten Netz, holt die Zeit und schließt das Setup-WLAN.
 Das Webinterface ist danach unter <b>http://scope-clock.local</b> oder der IP-Adresse aus dem Status erreichbar.</div></div>
+<div class="note"><b>Mehrere Uhren im selben WLAN:</b> Alle Uhren starten mit dem Namen <code>scope-clock</code>. Ist der Name im Netz schon vergeben,
+nimmt die nächste Uhr selbst <code>scope-clock-2</code>, dann <code>scope-clock-3</code> usw.; die tatsächliche Adresse steht im Protokoll
+(„erreichbar unter …“) und im Status unter „Netzwerkadresse“. Eindeutiger ist ein eigener Name je Uhr, z. B. <code>scope-clock-buero</code>
+(Einstellungen → System → Gerätename).</div>
 <div class="step"><b class="n">5</b><div><b>Profil wählen und Bild einstellen:</b> DIGITAL (Standard) für Speicher-Oszilloskope, ANALOG für Röhren-Oszilloskope – im Webinterface oder BOOT-Taster 3 s halten (Abschnitt 9.3). Position und Größe mit dem Testbild nachstellen: „Einstellungen“ → „Oszilloskop“ → „Testbild“.</div></div>
 
 <h2>8 Oszilloskop einstellen</h2>
