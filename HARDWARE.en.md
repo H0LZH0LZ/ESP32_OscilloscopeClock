@@ -14,7 +14,6 @@
 | 2× [cable gland Lapp SKINDICHT MINI](https://de.rs-online.com/web/p/kabelverschraubungen/4583953) M6×1 (52001860), clamping range 2–3 mm | leads the pigtails through the enclosure wall |
 | [USB-C panel-mount extension](https://www.amazon.de/dp/B0FM7RLQTF) (IP67, 0.2 m, 16 mm cut-out) | power and programming from outside |
 | [ABS junction box 150 × 100 × 70 mm](https://www.amazon.de/dp/B0B5RGNNXV), IP67, hinged lid, mounting plate | Enclosure (RF-transparent) |
-| *Optional:* electrolytic 470 µF (≥ 10 V) + ceramic capacitor 100 nF | at the breakout board's terminals 5V/GND: support the supply of OLED and ESP32 – calmer picture |
 | Small parts | 2× 220 Ω (on the red lead of the pigtails; colour code 1 %: red-red-black-black-brown, 5 %: red-red-brown-gold), wire-end ferrules (optional), standoffs M2.5/M3 |
 
 Detailed assembly guide with drilling template: [docs/ESP32_Oscilloscope_Clock_Documentation.pdf](docs/ESP32_Oscilloscope_Clock_Documentation.pdf).
@@ -80,8 +79,7 @@ GPIO0 (right, pos. 14) is the BOOT button on the board – do not connect anythi
 ### OLED connection (Waveshare 2.42", optional)
 The module is used **as delivered (4-wire SPI)**, no resoldering needed. Wire the 7-pin
 connector as above (VCC to **5V**). The module has its own regulator and works at 3.3 and 5 V; at 5 V its
-row currents do not load the 3.3 V of the DACs – measured half the interference on X/Y. *Optionally* an
-electrolytic 470 µF + 100 nF at the terminals 5V/GND smooth the supply (see power supply). For precise
+row currents do not load the 3.3 V of the DACs – measured half the interference on X/Y. For precise
 measurements or a flicker-free picture set the OLED brightness to 0 % (display off). If the picture is shifted horizontally by 2 pixels,
 replace `NONAME0` with `NONAME2` in the `.ino`. If the display is mounted upside down, enable
 „OLED um 180° drehen“ (rotate OLED by 180°) in the web interface.
@@ -120,9 +118,6 @@ fits better.
 
 ### Power supply & ground
 - Power via USB-C (5 V). The regulator on the DevKit provides 3.3 V for the ESP32, DACs and real-time clock; the OLED runs on 5 V.
-- *Optional:* electrolytic **470 µF** (≥ 10 V, positive pole to 5V) and **100 nF** at the breakout board's terminals 5V/GND.
-  The DACs follow the supply: during the Wi-Fi current peaks (every 102.4 ms) the picture otherwise shifts briefly by
-  some 10 mV. The same capacitor also smooths the current pulses of the OLED, which hangs on the same terminal.
 - **Avoid ground loops:** the BNC ground of the oscilloscope is connected to protective earth. An
   earthed PC on USB can add hum and jitter to the picture. For permanent use, take a normal
   (unearthed) USB power adapter.

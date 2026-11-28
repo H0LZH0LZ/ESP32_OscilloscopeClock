@@ -351,22 +351,6 @@ def verdrahtung():
     # die Zeilenströme des OLED belasten so nicht die 3,3 V, an denen die DACs hängen.
     vb, vdx, vx, vt = oy0 - 10 - 6 * 10 + 4, OX + ow + 90 + 6 * 10 + 4, 314, oy0 - 10 - 6 * 10 - 6
     wire([(X0 - 10, y(19)), (vx, y(19)), (vx, vt), (vdx, vt), (vdx, pins['VCC']), (OX + ow + 12, pins['VCC'])], '#d62828')
-    # Optional: Elko 470 µF und Keramik 100 nF an den Klemmen 5V/GND (stützen die Versorgung bei WLAN-Stromspitzen)
-    sy = y(19)
-    a(f"<line x1='{vx}' y1='{sy}' x2='{vx - 44}' y2='{sy}' stroke='#d62828' stroke-width='2' stroke-dasharray='4 3'/>")
-    for cx_, elko in ((vx - 14, True), (vx - 44, False)):
-        a(f"<circle cx='{cx_}' cy='{sy}' r='2.2' fill='#d62828'/>")
-        a(f"<line x1='{cx_}' y1='{sy}' x2='{cx_}' y2='{sy + 10}' stroke='#555' stroke-width='1.5' stroke-dasharray='3 2'/>")
-        if elko:
-            a(f"<rect x='{cx_ - 6}' y='{sy + 10}' width='12' height='3.5' fill='#222'/>")
-            a(f"<text x='{cx_ + 8}' y='{sy + 13}' font-size='9' font-weight='bold' fill='#222'>+</text>")
-        else:
-            a(f"<line x1='{cx_ - 6}' y1='{sy + 11}' x2='{cx_ + 6}' y2='{sy + 11}' stroke='#222' stroke-width='2.5'/>")
-        a(f"<line x1='{cx_ - 6}' y1='{sy + 17}' x2='{cx_ + 6}' y2='{sy + 17}' stroke='#222' stroke-width='2.5'/>")
-        a(f"<line x1='{cx_}' y1='{sy + 17}' x2='{cx_}' y2='{sy + 24}' stroke='#555' stroke-width='1.5' stroke-dasharray='3 2'/>")
-        gnd(cx_, sy + 24)
-    a(f"<text x='{vx - 29}' y='{sy + 58}' text-anchor='middle' font-size='9' fill='#444'>470 µF · 100 nF</text>")
-    a(f"<text x='{vx - 29}' y='{sy + 69}' text-anchor='middle' font-size='9' fill='#444'>(optional)</text>")
     # Antenne: IPEX-Kabel zur SMA-Buchse, Bingfu-Antenne (schwarz, abwinkelbar) waagerecht
     a(f"<path d='M{IX},{IY} C{IX},10 {X1+60},26 {X1+108},26' fill='none' stroke='#777' stroke-width='4'/>")
     a(f"<path d='M{X1+104},20 L{X1+108},16 L{X1+116},16 L{X1+120},20 L{X1+120},32 L{X1+116},36 L{X1+108},36 L{X1+104},32 Z' fill='#d8b14a' stroke='#8a6d1d'/>")  # SMA-Buchse (Sechskant)

@@ -14,7 +14,6 @@
 | 2× [Kabelverschraubung Lapp SKINDICHT MINI](https://de.rs-online.com/web/p/kabelverschraubungen/4583953) M6×1 (52001860), Klemmbereich 2–3 mm | führt die Pigtails durch die Gehäusewand |
 | [USB-C-Einbauverlängerung](https://www.amazon.de/dp/B0FM7RLQTF) (IP67, 0,2 m, Einbauöffnung 16 mm) | Versorgung und Programmierung von außen |
 | [ABS-Abzweigdose 150 × 100 × 70 mm](https://www.amazon.de/dp/B0B5RGNNXV), IP67, Scharnierdeckel, Montageplatte | Gehäuse (funkdurchlässig) |
-| *Optional:* Elko 470 µF (≥ 10 V) + Keramikkondensator 100 nF | an den Klemmen 5V/GND des Breakout-Boards: stützen die Versorgung von OLED und ESP32 – ruhigeres Bild |
 | Kleinteile | 2× 220 Ω (an die rote Ader der Pigtails; Farbcode 1 %: rot-rot-schwarz-schwarz-braun, 5 %: rot-rot-braun-gold), Aderendhülsen (optional), Abstandsbolzen M2,5/M3 |
 
 Ausführliche Aufbauanleitung mit Bohrplan: [docs/ESP32_Oscilloscope_Clock_Dokumentation.pdf](docs/ESP32_Oscilloscope_Clock_Dokumentation.pdf).
@@ -81,7 +80,6 @@ GPIO0 (rechts, Pos. 14) ist der BOOT-Taster auf dem Board – dort nichts anschl
 Das Modul wird im **Auslieferungszustand (4-Wire-SPI)** betrieben, es muss nichts umgelötet werden.
 Der 7-polige Stecker wird wie oben verdrahtet (VCC an **5V**). Das Modul hat einen eigenen Regler und läuft an
 3,3 und 5 V; an 5 V belasten seine Zeilenströme nicht die 3,3 V der DACs – gemessen halb so viel Störung auf X/Y.
-*Optional* glättet ein Elko 470 µF + 100 nF an den Klemmen 5V/GND die Versorgung (siehe Stromversorgung).
 Für genaue Messungen oder ein flimmerfreies Bild die OLED-Helligkeit auf 0 % stellen (Display aus). Ist das Bild um 2 Pixel
 horizontal verschoben, in der `.ino` `NONAME0` durch `NONAME2` ersetzen. Ist das Display kopfüber
 eingebaut, im Webinterface „OLED um 180° drehen“ einschalten.
@@ -120,9 +118,6 @@ der Leiste angeschlossen werden, die besser passt.
 
 ### Stromversorgung & Masse
 - Versorgung über USB-C (5 V). Der Regler auf dem DevKit liefert 3,3 V für ESP32, DACs und Echtzeituhr; das OLED hängt an 5 V.
-- *Optional:* Elko **470 µF** (≥ 10 V, Pluspol an 5V) und **100 nF** an den Klemmen 5V/GND des Breakout-Boards.
-  Die DACs folgen der Versorgung: Bei den Stromspitzen des WLAN (alle 102,4 ms) rutscht das Bild sonst kurz um
-  einige 10 mV. Derselbe Kondensator glättet auch die Stromstöße des OLED, das an derselben Klemme hängt.
 - **Brummschleife vermeiden:** Die BNC-Masse des Oszilloskops liegt am Schutzleiter. Ein ebenfalls
   geerdeter PC am USB kann Brumm und Zittern ins Bild bringen. Für den Dauerbetrieb ein normales
   (ungeerdetes) USB-Steckernetzteil verwenden.
