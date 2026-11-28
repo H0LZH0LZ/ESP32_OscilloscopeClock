@@ -28,7 +28,7 @@ th{background:#eef4f0}
 .small a{overflow-wrap:anywhere}
 tr{break-inside:avoid}
 table.eng td,table.eng th{padding:.8mm 2mm}
-table.parts{font-size:7.9pt;line-height:1.3}table.parts td:first-child{width:7mm}table.parts td:nth-child(2){width:44%}p.tools{font-size:9pt;line-height:1.4}table.parts td,table.parts th{padding:.6mm 1.6mm}   /* Teileliste: Seite 4 samt Werkzeug auf eine Seite */
+table.parts{font-size:7.9pt;line-height:1.24}table.parts td:first-child{width:7mm}table.parts td:nth-child(2){width:44%}p.tools{font-size:9pt;line-height:1.4}table.parts td,table.parts th{padding:.6mm 1.6mm}   /* Teileliste: Seite 4 samt Werkzeug auf eine Seite */
 ul.cols2{column-count:2;column-gap:6mm}ul.cols2 li{break-inside:avoid}
 code{font:9pt Menlo,Consolas,MonoFB,monospace;background:#f2f3f5;padding:0 1mm;border-radius:2px}
 pre{font:8.3pt/1.4 Menlo,Consolas,MonoFB,monospace;background:#f5f6f8;border:1px solid #dde0e4;border-radius:1mm;padding:2.5mm;white-space:pre-wrap;break-inside:avoid}
@@ -291,7 +291,7 @@ optionalen <b>Echtzeituhr DS3231</b> übernimmt die Uhr die Zeit nach dem Einsch
 ohne Strom); jede NTP-Synchronisierung und jedes Stellen von Hand schreibt die Zeit zurück, und ohne NTP stellt die Firmware die
 Systemuhr alle 10 Minuten aus der genaueren DS3231 nach.</p>
 <h3>2.8 WLAN, Webserver und Einstellungen</h3>
-<p>Die Uhr kennt bis zu 10 WLANs und verbindet sich mit dem stärksten erreichbaren (WiFiMulti); das WLAN-Stromsparen ist für eine stabilere Verbindung abgeschaltet – außer im Messbetrieb (DIGITAL mit fester Bildrate), wo das ruhende Funkteil die DAC-Spannungen weniger stört. Ist keines erreichbar, öffnet sie
+<p>Die Uhr kennt bis zu 10 WLANs und verbindet sich mit dem stärksten erreichbaren (WiFiMulti); das WLAN-Stromsparen ist für eine stabilere Verbindung abgeschaltet. Ist keines erreichbar, öffnet sie
 das offene Setup-WLAN „ScopeClock-Setup“; ein kleiner DNS-Server leitet dort jede Adresse auf die Uhr um, deshalb öffnet das Handy
 die Einrichtungsseite von selbst. Im Heimnetz ist die Uhr per mDNS unter <code>http://scope-clock.local</code> erreichbar. Die
 Webseite liegt gzip-komprimiert im Flash und wird so ausgeliefert; ihre Daten holt sie über eine kleine JSON-Schnittstelle
@@ -306,7 +306,7 @@ Die Pixelverschiebung versetzt die Anzeige jede Minute um einen Pixel, damit kei
 landen in einem 8-KB-Ringpuffer, den der Debug-Bereich anzeigt.</p>
 <p><b>Vektordaten:</b> Zifferblatt, Ziffern, Zeiger und Testbild sind eigene Zeichnungen, erzeugt mit <code>tools/gen_vectors.py</code>
 (Koordinaten 0–255, 8 Bit je Achse).</p>
-<p><b>Speicher:</b> Programmspeicher 1.255.622 Byte (95 % beim Standard-Partitionsschema, ca. 39 % mit „Huge APP“), globale Variablen
+<p><b>Speicher:</b> Programmspeicher 1.255.398 Byte (95 % beim Standard-Partitionsschema, ca. 39 % mit „Huge APP“), globale Variablen
 75.780 Byte (23 %). Die Webseite liegt gzip-komprimiert im Flash (26 KB), die Schrift (Raleway, auf die benötigten Zeichen reduziert) als WOFF2 (30 KB).</p>
 
 <h2>3 Stand der Technik</h2>
@@ -343,6 +343,7 @@ kommt direkt in den Eingang des Oszilloskops, ein zusätzliches BNC-Kabel ist ni
  <tr><td>(1)</td><td><i>Optional:</i> <b><a href="https://www.amazon.de/dp/B086JCJMSN">WLAN-Antenne Bingfu</a></b> 2,4/5,8 GHz, 8 dBi, SMA-Stecker (Variante „SMA“), abwinkelbar</td><td>Ersetzt die Antenne aus dem Antennen-Kit, nur für mehr Antennengewinn (bessere Reichweite). Das Modul -32U hat keine eingebaute Antenne – ohne Bingfu genügt die Antenne aus dem Kit. SMA und RP-SMA nicht mischen (Stecker der Antenne muss zur Buchse des Pigtails passen).</td></tr>
  <tr><td>2</td><td>Widerstand <b>220 Ω</b>, 0,25 W (empfohlen)</td><td>In die rote Ader jedes Pigtails eingelötet; schützt die DAC-Ausgänge bei einem Kurzschluss am BNC-Stecker. Farbringe 1 %: <b>rot-rot-schwarz-schwarz-braun</b>; 5 %: rot-rot-braun-gold.</td></tr>
  <tr><td>(1)</td><td><i>Optional:</i> Echtzeituhr <b><a href="https://www.amazon.de/dp/B01H5NAFUY">DS3231</a></b>, Modul ZS-042 (z. B. WINGONEER „Tiny DS3231 AT24C32“)</td><td>Hält die Uhrzeit nach einem Stromausfall ohne Internet. VCC → 3V3, GND → GND, SDA → P21, SCL → P22. Knopfzelle: normale CR2032 – Modul nur an 3V3 (an 5 V würde die Ladeschaltung sie laden). Im Webinterface einschalten.</td></tr>
+ <tr><td>(2)</td><td><i>Optional:</i> Elko <b>100 µF</b>, Kondensator <b>100 nF</b></td><td>An VCC/GND des OLED gelötet: ruhigeres Bild an Messgeräten.</td></tr>
  <tr><td>–</td><td>Kleinteile</td><td>7 Leitungen für das OLED (DuPont-Kabel oder Litze), Schrumpfschlauch, Aderendhülsen 0,25–0,5 mm² (optional), Abstandsbolzen M2,5 (OLED) und M3 (Breakout-Board), ggf. 2–3 Muttern M6</td></tr>
  <tr><td>1</td><td>USB-Netzteil 5 V, ≥ 1 A, mit USB-C-Kabel</td><td>Ein normales, ungeerdetes Steckernetzteil vermeidet Brummschleifen.</td></tr>
 </table>
@@ -678,15 +679,18 @@ die Buchse am Modul drücken, bis er hörbar einrastet; das Flachbandkabel in di
 die Klemmschraube aufdrehen, die Ader ganz einstecken, festschrauben und mit leichtem Zug prüfen, ob sie hält. Litzen vorher verdrillen
 und verzinnen oder mit Aderendhülsen versehen.</p>
 <figure><img src="images/verdrahtung.svg" style="width:100%"><figcaption>Abb. 6 – Verdrahtung. Das DevKit steckt im Breakout-Board; alle Leitungen kommen in die gleichnamigen Schraubklemmen.</figcaption></figure>
-<div class="warn"><b>Wichtig:</b> Klemme P0 (GPIO0) ist der BOOT-Taster – dort nichts anschließen. Das OLED an <b>3V3</b>,
-nicht an 5V. Das Modul -32U nie ohne Antenne im WLAN-Betrieb laufen lassen.</div>
+<div class="warn"><b>Wichtig:</b> Klemme P0 (GPIO0) ist der BOOT-Taster – dort nichts anschließen. Das OLED an <b>5V</b>, die
+Echtzeituhr an 3V3. Das Modul -32U nie ohne Antenne im WLAN-Betrieb laufen lassen.</div>
 <div class="step"><b class="n">8</b><div><b>Pigtails anklemmen:</b> das freie Widerstandsbein von X in die Klemme P25, von Y in P26. Die beiden schwarzen Adern
 (Schirm) zusammen in die Klemme GND der linken Reihe – am besten miteinander verdrillt oder in einer Zwillings-Aderendhülse.</div></div>
 <div class="step"><b class="n">9</b><div><b>OLED anschließen.</b> Das Modul mit vier Abstandsbolzen M2,5 hinter dem Fenster im Deckel befestigen. Es ist ab Werk auf
 4-Draht-SPI eingestellt; nichts umlöten. Sieben Leitungen mit DuPont-Buchse auf die Stiftleiste stecken (VCC, GND, DIN, CLK, CS, DC,
-RST), die anderen Enden abisolieren und nach der Tabelle in die Klemmen legen: VCC an <b>3V3</b> (nicht 5V), GND an GND der rechten
+RST), die anderen Enden abisolieren und nach der Tabelle in die Klemmen legen: VCC an <b>5V</b> (links unten), GND an GND der rechten
 Reihe, DIN → P23, CLK → P18, CS → P5, DC → P17, RST → P4. Die Leitungen so lang lassen, dass sich der Scharnierdeckel ganz öffnen lässt,
 und mit einem Kabelbinder zu einem Strang bündeln.</div></div>
+<div class="note">Das OLED-Modul hat einen eigenen Spannungsregler und läuft an 3,3 und 5 V. An <b>5V</b> belasten seine Ströme nicht die
+3,3 V, an denen auch die DACs hängen: Am Messgerät war die Störung auf X und Y nur noch halb so groß. <i>Optional</i> glätten
+ein Elko 100 µF und ein Keramikkondensator 100 nF, direkt an VCC/GND des OLED gelötet, den Rest.</div>
 <div class="step"><b class="n">10</b><div><b>Optional: Echtzeituhr DS3231.</b> Das Modul mit doppelseitigem Klebeband neben dem Board befestigen, eine Knopfzelle CR2032
 einsetzen und vier Leitungen anschließen: VCC an <b>3V3</b>, GND an GND der rechten Reihe, SDA → <b>P21</b>, SCL → P22. An
 3,3 V lädt die Ladeschaltung des Moduls die Knopfzelle nicht. Die Firmware fragt das Modul standardmäßig ab; ohne Modul zeigt der Status „Nicht gefunden“ – dann unter Einstellungen → Uhrzeit ausschalten.</div></div>
@@ -695,7 +699,7 @@ einsetzen und vier Leitungen anschließen: VCC an <b>3V3</b>, GND an GND der rec
  <tr><td>P25 (GPIO25, DAC1)</td><td>über 220 Ω</td><td>Pigtail „X“, rote Ader → Oszilloskop Kanal 1</td><td>Analogausgang DAC1: Spannung für die X-Ablenkung</td></tr>
  <tr><td>P26 (GPIO26, DAC2)</td><td>über 220 Ω</td><td>Pigtail „Y“, rote Ader → Oszilloskop Kanal 2</td><td>Analogausgang DAC2: Spannung für die Y-Ablenkung</td></tr>
  <tr><td>GND (linke Reihe)</td><td>direkt</td><td>schwarze Adern (Schirm) aller Pigtails</td><td>Masse – Bezug der Ablenkspannungen</td></tr>
- <tr><td>3V3</td><td>direkt</td><td>OLED VCC</td><td>Versorgung 3,3 V für das OLED</td></tr>
+ <tr><td>5V</td><td>direkt</td><td>OLED VCC</td><td>Versorgung 5 V für das OLED (eigener Regler auf dem Modul)</td></tr>
  <tr><td>GND (rechte Reihe)</td><td>direkt</td><td>OLED GND</td><td>Masse des OLED</td></tr>
  <tr><td>P23</td><td>direkt</td><td>OLED DIN</td><td>SPI-Daten (VSPI MOSI): Bildinhalt zum Display</td></tr>
  <tr><td>P18</td><td>direkt</td><td>OLED CLK</td><td>SPI-Takt (VSPI SCK)</td></tr>
@@ -708,7 +712,7 @@ einsetzen und vier Leitungen anschließen: VCC an <b>3V3</b>, GND an GND der rec
 </table>
 <h3>5.5 Prüfen vor dem ersten Einschalten</h3>
 <div class="step"><b class="n">11</b><div><b>Sichtprüfung:</b> Sitzt das DevKit richtig herum und vollständig im Board (3V3 an 3V3)? Steckt nichts in Klemme P0? Hängt das
-OLED an 3V3? Keine abstehenden Litzenfäden zwischen benachbarten Klemmen? Alle Schraubklemmen leicht nachziehen.</div></div>
+OLED an 5V, die Echtzeituhr an 3V3? Keine abstehenden Litzenfäden zwischen benachbarten Klemmen? Alle Schraubklemmen leicht nachziehen.</div></div>
 <div class="step"><b class="n">12</b><div><b>Messen</b> (Multimeter, ohne USB-Kabel): kein Durchgang zwischen 3V3 und GND und zwischen 5V und GND. Zwischen dem Mittelstift
 jedes BNC-Steckers und der Klemme P25 bzw. P26 je ca. 220 Ω, zum Außenkontakt kein Durchgang; der Außenkontakt hat Durchgang zu GND.
 Erst dann zum ersten Mal einschalten (Kapitel 7). Den <b>Deckel</b> erst nach der Inbetriebnahme schließen, damit alles erreichbar bleibt.</div></div>
@@ -747,8 +751,8 @@ neue Version die ZIP-Datei erneut herunterladen und importieren.</p>
 <h3>6.4 Partitionsschema: zwei Varianten</h3>
 <table style="break-inside:avoid">
  <tr><th>Variante</th><th>Arduino IDE: Partition Scheme</th><th>PlatformIO</th><th>Programmspeicher</th></tr>
- <tr><td><b>A – Huge APP</b> (empfohlen)</td><td>„Huge APP (3MB No OTA/1MB SPIFFS)“</td><td><code>pio run -t upload</code></td><td>1.255.622 von 3.145.728 Byte (<b>39 %</b>)</td></tr>
- <tr><td><b>B – Standard</b></td><td>„Default 4MB with spiffs (1.2MB APP/1.5MB SPIFFS)“ – Voreinstellung, nichts umstellen</td><td><code>pio run -e standard -t upload</code></td><td>1.255.622 von 1.310.720 Byte (<b>95 %</b>)</td></tr>
+ <tr><td><b>A – Huge APP</b> (empfohlen)</td><td>„Huge APP (3MB No OTA/1MB SPIFFS)“</td><td><code>pio run -t upload</code></td><td>1.255.398 von 3.145.728 Byte (<b>39 %</b>)</td></tr>
+ <tr><td><b>B – Standard</b></td><td>„Default 4MB with spiffs (1.2MB APP/1.5MB SPIFFS)“ – Voreinstellung, nichts umstellen</td><td><code>pio run -e standard -t upload</code></td><td>1.255.398 von 1.310.720 Byte (<b>95 %</b>)</td></tr>
 </table>
 <p>Beide Varianten laufen gleich. A lässt rund 1,9 MB Platz für Erweiterungen; die Uhr nutzt weder OTA-Updates noch
 SPIFFS, deshalb fehlt dabei nichts. B funktioniert ohne Umstellen, hat aber nur noch etwa 64 KB Reserve. Ein Wechsel
@@ -893,7 +897,7 @@ sind Startwerte für Abschnitt 8.4.</p>
  mehrere Aufnahmen. Keine Helligkeitsabstufung – Zeigerhelligkeit 100 %. Wegen der Röhre die Bildverschiebung eingeschaltet lassen.</li>
  <li><b>Digilent Analog Discovery 2</b> (USB-Messgerät): Am einfachsten mit der <b>BNC-Adapterplatine</b> (Digilent Discovery BNC) – X-Pigtail an Kanal 1, Y-Pigtail an Kanal 2,
  Jumper JP2 und JP3 auf DC; die Platine legt die „−“-Eingänge auf Masse. Ohne Platine (Steckdrähte) sind die Eingänge differenziell: 1+ an X, 1− an GND, 2+ an Y, 2− an GND,
- zusätzlich GND verbinden. WaveForms: 500 mV/Div, Offset je Kanal −1,6 V (Bild mittig), Time → Base 2 ms/Div, Samples 8 Ki (Rate 400 kHz), Mode Repeated, Trigger Auto, View → XY – das Messfenster umfasst so 20 ms. Profil DIGITAL, Zeigerhelligkeit 100 %, <b>Feste Bildrate für Messgeräte</b> an (jede Aufnahme zeigt genau ein Bild, kein Flackern), Verweilzeit 6–7 µs: mehr Messpunkte auf den Linien, weniger auffällige Sprungpunkte.</li>
+ zusätzlich GND verbinden. WaveForms: 500 mV/Div, Offset je Kanal −1,6 V (Bild mittig), Time → Base 2 ms/Div, Samples 8 Ki (Rate 400 kHz), Mode Repeated, Trigger Auto, View → XY – das Messfenster umfasst so 20 ms. Profil DIGITAL, Zeigerhelligkeit 100 %, <b>Feste Bildrate für Messgeräte</b> an (jede Aufnahme zeigt genau ein Bild, kein Flackern), für genaue Messungen OLED-Helligkeit 0 % (Display aus, ruhigste Spannungen), Verweilzeit 6–7 µs: mehr Messpunkte auf den Linien, weniger auffällige Sprungpunkte.</li>
 </ul>
 <figure><img src="images/ad2_waveforms.png" style="width:100%"><figcaption>Abb. 9 – Analog Discovery 2 in WaveForms: links X (orange) und Y (blau) über der Zeit, rechts die XY-Ansicht. Die vereinzelten Punkte zwischen den Ziffern sind Sprünge des Strahls.</figcaption></figure>
 
@@ -991,7 +995,7 @@ beschrieben wird. Jede Gruppe hat „Auf Standardwerte zurücksetzen“; danach 
 <table>
  <tr><th style="width:24%">Einstellung</th><th style="width:16%">Bereich (Standard)</th><th>Wirkung</th></tr>
  <tr><td>OLED-Helligkeit</td><td>0–100 % (50 %)</td><td>Helligkeit des kleinen Displays an der Uhr. Niedrige Werte schonen das OLED (weniger Einbrennen,
- längere Lebensdauer); 0 % schaltet es ganz aus. Beim Halten des BOOT-Tasters wird es für die Anzeige des Profilwechsels
+ längere Lebensdauer); 0 % schaltet es ganz aus – dann sind auch die Ablenkspannungen am ruhigsten (genaue Messungen, flimmerfreies Bild). Beim Halten des BOOT-Tasters wird es für die Anzeige des Profilwechsels
  trotzdem kurz eingeschaltet.</td></tr>
  <tr><td>Sekunden anzeigen</td><td>an / aus (an)</td><td>Uhrzeit auf dem OLED als HH:MM:SS oder nur HH:MM. Ohne Sekunden ändert sich das Bild nur einmal pro Minute – schont das Display.</td></tr>
  <tr><td>OLED um 180° drehen</td><td>an / aus (aus)</td><td>Dreht die Anzeige auf den Kopf, falls das Display im Deckel kopfüber eingebaut ist.</td></tr>

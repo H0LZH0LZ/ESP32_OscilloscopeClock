@@ -14,6 +14,7 @@
 | 2× [Kabelverschraubung Lapp SKINDICHT MINI](https://de.rs-online.com/web/p/kabelverschraubungen/4583953) M6×1 (52001860), Klemmbereich 2–3 mm | führt die Pigtails durch die Gehäusewand |
 | [USB-C-Einbauverlängerung](https://www.amazon.de/dp/B0FM7RLQTF) (IP67, 0,2 m, Einbauöffnung 16 mm) | Versorgung und Programmierung von außen |
 | [ABS-Abzweigdose 150 × 100 × 70 mm](https://www.amazon.de/dp/B0B5RGNNXV), IP67, Scharnierdeckel, Montageplatte | Gehäuse (funkdurchlässig) |
+| *Optional:* Elko 100 µF (≥ 10 V) + Keramikkondensator 100 nF | direkt an VCC/GND des OLED gelötet: glätten die Stromstöße des Displays – ruhigeres Bild an Messgeräten |
 | Kleinteile | 2× 220 Ω (an die rote Ader der Pigtails; Farbcode 1 %: rot-rot-schwarz-schwarz-braun, 5 %: rot-rot-braun-gold), Aderendhülsen (optional), Abstandsbolzen M2,5/M3 |
 
 Ausführliche Aufbauanleitung mit Bohrplan: [docs/ESP32_Oscilloscope_Clock_Dokumentation.pdf](docs/ESP32_Oscilloscope_Clock_Dokumentation.pdf).
@@ -27,7 +28,7 @@ P25 (DAC1) ──[220Ω]── Pigtail "X" rot (Innenleiter) ──> BNC-Stecker
 P26 (DAC2) ──[220Ω]── Pigtail "Y" rot (Innenleiter) ──> BNC-Stecker → Oszilloskop Kanal 2   (Spannung Y-Ablenkung)
 GND ─────────────────── Pigtail "X" + "Y" schwarz (Schirm)                                       (Masse, Bezug)
 
-3V3  ─────────────────── OLED VCC    Versorgung 3,3 V
+5V   ─────────────────── OLED VCC    Versorgung 5 V (eigener Regler auf dem Modul)
 GND  ─────────────────── OLED GND    Masse
 GPIO18 (VSPI SCK) ────── OLED CLK    SPI-Takt
 GPIO23 (VSPI MOSI) ───── OLED DIN    SPI-Daten (Bildinhalt)
@@ -51,7 +52,8 @@ Die Pins stehen zentral in `ESP32_OscilloscopeClock_v2.0/config.h`. Fest vorgege
 
 | Leiste | Pos. | Pin | Anschluss |
 |---|---|---|---|
-| links | 1 | 3V3 | OLED VCC |
+| links | 1 | 3V3 | optional: RTC VCC |
+| links | 19 | 5V | OLED VCC |
 | links | 9 | GPIO25 (DAC_1) | über 220 Ω → BNC „X“ Mitte |
 | links | 10 | GPIO26 (DAC_2) | über 220 Ω → BNC „Y“ Mitte |
 | links | 14 | GND | schwarze Adern (Schirm) aller Pigtails |
@@ -77,7 +79,10 @@ GPIO0 (rechts, Pos. 14) ist der BOOT-Taster auf dem Board – dort nichts anschl
 
 ### OLED-Anschluss (Waveshare 2.42", optional)
 Das Modul wird im **Auslieferungszustand (4-Wire-SPI)** betrieben, es muss nichts umgelötet werden.
-Der 7-polige Stecker wird wie oben verdrahtet (VCC an 3V3, nicht an 5V0). Ist das Bild um 2 Pixel
+Der 7-polige Stecker wird wie oben verdrahtet (VCC an **5V**). Das Modul hat einen eigenen Regler und läuft an
+3,3 und 5 V; an 5 V belasten seine Zeilenströme nicht die 3,3 V der DACs – gemessen halb so viel Störung auf X/Y.
+*Optional* glätten 100 µF (Elko, ≥ 10 V) und 100 nF (Keramik) direkt an VCC/GND des OLED den Rest.
+Für genaue Messungen oder ein flimmerfreies Bild die OLED-Helligkeit auf 0 % stellen (Display aus). Ist das Bild um 2 Pixel
 horizontal verschoben, in der `.ino` `NONAME0` durch `NONAME2` ersetzen. Ist das Display kopfüber
 eingebaut, im Webinterface „OLED um 180° drehen“ einschalten.
 
@@ -114,7 +119,7 @@ der Leiste angeschlossen werden, die besser passt.
   (stündlich) und beim Stellen von Hand wird sie nachgestellt.
 
 ### Stromversorgung & Masse
-- Versorgung über USB-C (5 V). Der Regler auf dem DevKit liefert 3,3 V, die auch für das OLED reichen.
+- Versorgung über USB-C (5 V). Der Regler auf dem DevKit liefert 3,3 V für ESP32, DACs und Echtzeituhr; das OLED hängt an 5 V.
 - **Brummschleife vermeiden:** Die BNC-Masse des Oszilloskops liegt am Schutzleiter. Ein ebenfalls
   geerdeter PC am USB kann Brumm und Zittern ins Bild bringen. Für den Dauerbetrieb ein normales
   (ungeerdetes) USB-Steckernetzteil verwenden.

@@ -28,7 +28,7 @@ th{background:#eef4f0}
 .small a{overflow-wrap:anywhere}
 tr{break-inside:avoid}
 table.eng td,table.eng th{padding:.8mm 2mm}
-table.parts{font-size:7.9pt;line-height:1.3}table.parts td:first-child{width:7mm}table.parts td:nth-child(2){width:44%}p.tools{font-size:9pt;line-height:1.4}table.parts td,table.parts th{padding:.6mm 1.6mm}   /* Teileliste: Seite 4 samt Werkzeug auf eine Seite */
+table.parts{font-size:7.9pt;line-height:1.24}table.parts td:first-child{width:7mm}table.parts td:nth-child(2){width:44%}p.tools{font-size:9pt;line-height:1.4}table.parts td,table.parts th{padding:.6mm 1.6mm}   /* Teileliste: Seite 4 samt Werkzeug auf eine Seite */
 ul.cols2{column-count:2;column-gap:6mm}ul.cols2 li{break-inside:avoid}
 code{font:9pt Menlo,Consolas,MonoFB,monospace;background:#f2f3f5;padding:0 1mm;border-radius:2px}
 pre{font:8.3pt/1.4 Menlo,Consolas,MonoFB,monospace;background:#f5f6f8;border:1px solid #dde0e4;border-radius:1mm;padding:2.5mm;white-space:pre-wrap;break-inside:avoid}
@@ -287,7 +287,7 @@ be set by hand in the web interface. With the optional <b>DS3231 real-time clock
 power-on (it keeps running in UTC, even without power); every NTP sync and every manual setting writes the time back, and without NTP
 the firmware corrects the system clock every 10 minutes from the more accurate DS3231.</p>
 <h3>2.8 Wi-Fi, web server and settings</h3>
-<p>The clock knows up to 10 Wi-Fi networks and connects to the strongest one in range (WiFiMulti); Wi-Fi power saving is switched off for a more stable connection – except in measuring mode (DIGITAL with fixed frame rate), where the idle radio disturbs the DAC voltages less. If none is reachable it opens the
+<p>The clock knows up to 10 Wi-Fi networks and connects to the strongest one in range (WiFiMulti); Wi-Fi power saving is switched off for a more stable connection. If none is reachable it opens the
 open setup network “ScopeClock-Setup”; a small DNS server redirects every address to the clock there, which is why the phone opens
 the setup page by itself. In the home network the clock is reachable via mDNS at <code>http://scope-clock.local</code>. The web page
 is stored gzip-compressed in flash and delivered that way; it fetches its data through a small JSON interface (<code>/api/…</code>,
@@ -302,7 +302,7 @@ its frames (frame rate in the status), an idle hook measures the load of core 0,
 the debug section.</p>
 <p><b>Vector data:</b> dial, numerals, hands and test pattern are original drawings, generated with <code>tools/gen_vectors.py</code>
 (coordinates 0–255, 8 bits per axis).</p>
-<p><b>Memory:</b> program memory 1,255,622 bytes (95 % with the default partition scheme, approx. 39 % with “Huge APP”), global variables
+<p><b>Memory:</b> program memory 1,255,398 bytes (95 % with the default partition scheme, approx. 39 % with “Huge APP”), global variables
 75,780 bytes (23 %). The web page is stored gzip-compressed in flash (26 KB), the font (Raleway, reduced to the characters needed) as WOFF2 (30 KB).</p>
 
 <h2>3 State of the art</h2>
@@ -338,6 +338,7 @@ oscilloscope input; no additional BNC cable is needed.</p>
  <tr><td>(1)</td><td><i>Optional:</i> <b><a href="https://www.amazon.de/dp/B086JCJMSN">Wi-Fi antenna Bingfu</a></b> 2.4/5.8 GHz, 8 dBi, SMA plug (variant “SMA”), angled</td><td>Replaces the antenna from the antenna kit, only for more antenna gain (better range). The -32U module has no built-in antenna – without the Bingfu, the antenna from the kit is enough. Do not mix SMA and RP-SMA (the antenna plug must match the pigtail socket).</td></tr>
  <tr><td>2</td><td>Resistor <b>220 Ω</b>, 0.25 W (recommended)</td><td>Soldered into the red lead of each pigtail; protects the DAC outputs if the BNC plug is short-circuited. Colour bands 1 %: <b>red-red-black-black-brown</b>; 5 %: red-red-brown-gold.</td></tr>
  <tr><td>(1)</td><td><i>Optional:</i> real-time clock <b><a href="https://www.amazon.de/dp/B01H5NAFUY">DS3231</a></b>, module ZS-042 (e.g. WINGONEER “Tiny DS3231 AT24C32”)</td><td>Keeps the time after a power failure without internet. VCC → 3V3, GND → GND, SDA → P21, SCL → P22. Coin cell: normal CR2032 – connect the module to 3V3 only (at 5 V its charging circuit would charge it). Switch on in the web interface.</td></tr>
+ <tr><td>(2)</td><td><i>Optional:</i> capacitors <b>100 µF</b> (electrolytic) and <b>100 nF</b></td><td>Soldered to VCC/GND of the OLED: calmer picture on measuring instruments.</td></tr>
  <tr><td>–</td><td>Small parts</td><td>7 wires for the OLED (DuPont cables or stranded wire), heat-shrink tubing, wire-end ferrules 0.25–0.5 mm² (optional), standoffs M2.5 (OLED) and M3 (breakout board), possibly 2–3 M6 nuts</td></tr>
  <tr><td>1</td><td>USB power supply 5 V, ≥ 1 A, with USB-C cable</td><td>A normal, unearthed plug-in power supply avoids ground loops.</td></tr>
 </table>
@@ -673,13 +674,16 @@ terminal screw, insert the lead fully, tighten and check with a light pull that 
 wire-end ferrules.</p>
 <figure><img src="images/verdrahtung_en.svg" style="width:100%"><figcaption>Fig. 6 – Wiring. The DevKit sits in the breakout board; all wires go into the screw terminals of the same name.</figcaption></figure>
 <div class="warn"><b>Important:</b> terminal P0 (GPIO0) is the BOOT button – do not connect anything there. Connect the OLED to
-<b>3V3</b>, not to 5V. Never run the -32U module on Wi-Fi without an antenna.</div>
+<b>5V</b>, the real-time clock to 3V3. Never run the -32U module on Wi-Fi without an antenna.</div>
 <div class="step"><b class="n">8</b><div><b>Connect the pigtails:</b> the free resistor leg of X into terminal P25, of Y into P26. Both black leads (shield)
 together into the GND terminal of the left row – ideally twisted together or in a twin wire-end ferrule.</div></div>
 <div class="step"><b class="n">9</b><div><b>Connect the OLED.</b> Fix the module behind the window in the lid with four M2.5 standoffs. It comes set to 4-wire SPI; do not
 resolder anything. Plug seven wires with DuPont sockets onto the pin header (VCC, GND, DIN, CLK, CS, DC, RST), strip the other ends and
-put them into the terminals according to the table: VCC to <b>3V3</b> (not 5V), GND to GND of the right row, DIN → P23, CLK → P18,
+put them into the terminals according to the table: VCC to <b>5V</b> (bottom left), GND to GND of the right row, DIN → P23, CLK → P18,
 CS → P5, DC → P17, RST → P4. Leave the wires long enough for the hinged lid to open fully and bundle them with a cable tie.</div></div>
+<div class="note">The OLED module has its own voltage regulator and works at 3.3 and 5 V. At <b>5V</b> its currents do not load the
+3.3 V that also feed the DACs: on a measuring instrument the interference on X and Y dropped to half. <i>Optionally</i> an
+electrolytic capacitor 100 µF and a ceramic capacitor 100 nF, soldered directly to VCC/GND of the OLED, smooth the rest.</div>
 <div class="step"><b class="n">10</b><div><b>Optional: DS3231 real-time clock.</b> Fix the module next to the board with double-sided tape, insert a CR2032 coin cell and
 connect four wires: VCC to <b>3V3</b>, GND to GND of the right row, SDA → P21, SCL → P22. At 3.3 V the module's charging
 circuit does not charge the coin cell. The firmware queries the module by default; without a module the status shows “Not found” – then switch it off under Settings → Time.</div></div>
@@ -688,7 +692,7 @@ circuit does not charge the coin cell. The firmware queries the module by defaul
  <tr><td>P25 (GPIO25, DAC1)</td><td>via 220 Ω</td><td>pigtail “X”, red lead → oscilloscope channel 1</td><td>analogue output DAC1: voltage for the X deflection</td></tr>
  <tr><td>P26 (GPIO26, DAC2)</td><td>via 220 Ω</td><td>pigtail “Y”, red lead → oscilloscope channel 2</td><td>analogue output DAC2: voltage for the Y deflection</td></tr>
  <tr><td>GND (left row)</td><td>direct</td><td>black leads (shield) of all pigtails</td><td>ground – reference of the deflection voltages</td></tr>
- <tr><td>3V3</td><td>direct</td><td>OLED VCC</td><td>3.3 V supply for the OLED</td></tr>
+ <tr><td>5V</td><td>direct</td><td>OLED VCC</td><td>5 V supply for the OLED (own regulator on the module)</td></tr>
  <tr><td>GND (right row)</td><td>direct</td><td>OLED GND</td><td>OLED ground</td></tr>
  <tr><td>P23</td><td>direct</td><td>OLED DIN</td><td>SPI data (VSPI MOSI): image content to the display</td></tr>
  <tr><td>P18</td><td>direct</td><td>OLED CLK</td><td>SPI clock (VSPI SCK)</td></tr>
@@ -701,7 +705,7 @@ circuit does not charge the coin cell. The firmware queries the module by defaul
 </table>
 <h3>5.5 Checking before the first power-on</h3>
 <div class="step"><b class="n">11</b><div><b>Visual check:</b> is the DevKit the right way round and fully seated in the board (3V3 at 3V3)? Nothing in terminal P0? Is the
-OLED on 3V3? No stray strands between neighbouring terminals? Retighten all screw terminals slightly.</div></div>
+OLED on 5V, the real-time clock on 3V3? No stray strands between neighbouring terminals? Retighten all screw terminals slightly.</div></div>
 <div class="step"><b class="n">12</b><div><b>Measure</b> (multimeter, without USB cable): no continuity between 3V3 and GND and between 5V and GND. Approx. 220 Ω between the
 centre pin of each BNC plug and terminal P25 or P26, no continuity to the outer contact; the outer contact has continuity to GND. Only
 then power on for the first time (chapter 7). Close the <b>lid</b> only after commissioning so that everything stays accessible.</div></div>
@@ -740,8 +744,8 @@ version download and import the ZIP file again.</p>
 <h3>6.4 Partition scheme: two variants</h3>
 <table style="break-inside:avoid">
  <tr><th>Variant</th><th>Arduino IDE: Partition Scheme</th><th>PlatformIO</th><th>Program memory</th></tr>
- <tr><td><b>A – Huge APP</b> (recommended)</td><td>“Huge APP (3MB No OTA/1MB SPIFFS)”</td><td><code>pio run -t upload</code></td><td>1,255,622 of 3,145,728 bytes (<b>39 %</b>)</td></tr>
- <tr><td><b>B – Standard</b></td><td>“Default 4MB with spiffs (1.2MB APP/1.5MB SPIFFS)” – the default, nothing to change</td><td><code>pio run -e standard -t upload</code></td><td>1,255,622 of 1,310,720 bytes (<b>95 %</b>)</td></tr>
+ <tr><td><b>A – Huge APP</b> (recommended)</td><td>“Huge APP (3MB No OTA/1MB SPIFFS)”</td><td><code>pio run -t upload</code></td><td>1,255,398 of 3,145,728 bytes (<b>39 %</b>)</td></tr>
+ <tr><td><b>B – Standard</b></td><td>“Default 4MB with spiffs (1.2MB APP/1.5MB SPIFFS)” – the default, nothing to change</td><td><code>pio run -e standard -t upload</code></td><td>1,255,398 of 1,310,720 bytes (<b>95 %</b>)</td></tr>
 </table>
 <p>Both variants work the same. A leaves about 1.9 MB for extensions; the clock uses neither OTA updates nor SPIFFS,
 so nothing is lost. B works without changing anything but leaves only about 64 KB. You can switch at any time (choose
@@ -886,7 +890,7 @@ figures are start values for section 8.4.</p>
  acquisitions. No intensity grading – hand brightness 100 %. Because of the CRT, leave the picture shift switched on.</li>
  <li><b>Digilent Analog Discovery 2</b> (USB instrument): easiest with the <b>BNC adapter board</b> (Digilent Discovery BNC) – X pigtail to channel 1, Y pigtail to channel 2,
  jumpers JP2 and JP3 set to DC; the board ties the “−” inputs to ground. Without the board (flying wires) the inputs are differential: 1+ to X, 1− to GND, 2+ to Y, 2− to GND, also
- connect GND. WaveForms: 500 mV/div, offset −1.6 V per channel (picture centred), Time → Base 2 ms/div, Samples 8 Ki (Rate 400 kHz), Mode Repeated, trigger Auto, View → XY – the capture window then spans 20 ms. Profile DIGITAL, hand brightness 100 %, <b>Fixed frame rate for measuring instruments</b> on (every capture shows exactly one frame, no flicker), dwell time 6–7 µs: more sample points on the lines, less noticeable jump dots.</li>
+ connect GND. WaveForms: 500 mV/div, offset −1.6 V per channel (picture centred), Time → Base 2 ms/div, Samples 8 Ki (Rate 400 kHz), Mode Repeated, trigger Auto, View → XY – the capture window then spans 20 ms. Profile DIGITAL, hand brightness 100 %, <b>Fixed frame rate for measuring instruments</b> on (every capture shows exactly one frame, no flicker), for precise measurements OLED brightness 0 % (display off, calmest voltages), dwell time 6–7 µs: more sample points on the lines, less noticeable jump dots.</li>
 </ul>
 <figure><img src="images/ad2_waveforms.png" style="width:100%"><figcaption>Fig. 9 – Analog Discovery 2 in WaveForms: left X (orange) and Y (blue) over time, right the XY view. The scattered dots between the numerals are beam jumps.</figcaption></figure>
 
@@ -980,7 +984,7 @@ group has “Reset to defaults”; the change can then be undone with “Undo”
 <table>
  <tr><th style="width:24%">Setting</th><th style="width:16%">Range (default)</th><th>Effect</th></tr>
  <tr><td>OLED brightness</td><td>0–100 % (50 %)</td><td>Brightness of the small display on the clock. Low values protect the OLED (less burn-in, longer life);
- 0 % switches it off completely. While the BOOT button is held, it is still switched on briefly to show the profile change.</td></tr>
+ 0 % switches it off completely – the deflection voltages are then calmest too (precise measurements, flicker-free picture). While the BOOT button is held, it is still switched on briefly to show the profile change.</td></tr>
  <tr><td>Show seconds</td><td>on / off (on)</td><td>Time on the OLED as HH:MM:SS or only HH:MM. Without seconds the picture only changes once per
  minute – which protects the display even more.</td></tr>
  <tr><td>Rotate OLED by 180°</td><td>on / off (off)</td><td>Turns the display upside down if it is mounted upside down in the lid.</td></tr>

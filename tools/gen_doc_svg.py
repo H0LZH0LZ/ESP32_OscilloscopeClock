@@ -146,9 +146,9 @@ def verdrahtung():
     # Beschriftung auf dem DevKit (wie aufgedruckt) – die Klemmen tragen die Namen des Breakout-Boards (L, R)
     DL = ['3V3','EN','VP','VN','34','35','32','33','25','26','27','14','12','GND','13','D2','D3','CMD','5V']
     DR = ['GND','23','22','TX','RX','21','GND','19','18','5','17','16','4','0','2','15','D1','D0','CLK']
-    used = {('L',1):'#d62828',('L',9):'#d62828',('L',10):'#d62828',('L',14):'#111',
+    used = {('L',19):'#d62828',('L',9):'#d62828',('L',10):'#d62828',('L',14):'#111',
             ('R',1):'#111',('R',2):'#1f5fd1',('R',9):'#f2c200',('R',10):'#f07b1d',('R',11):'#1f9d55',('R',13):'#f7f7f7'}   # Farben wie an den Kabeln (OLED)
-    wired = set(used) | {('R',3), ('R',6), ('R',7)}                # dazu die optionalen RTC-Klemmen
+    wired = set(used) | {('L',1), ('R',3), ('R',6), ('R',7)}       # dazu die optionalen RTC-Klemmen (3V3, P22, P21, GND)
     # --- Breakout-Board wie das Original: hellgrün, Klemmleisten außen, Beschriftung am Rand
     BX0, BX1 = X0-40, X1+40
     a(f"<rect x='{BX0}' y='{Y0-56}' width='{BX1-BX0}' height='{18*P+118}' rx='3' fill='#22a54a' stroke='#17803a' stroke-width='2'/>")
@@ -300,14 +300,14 @@ def verdrahtung():
         a(f"<text x='40' y='{by-22}' font-size='13' font-weight='bold'>{lab}</text>")
         a(f"<text x='10' y='{by+30}' font-size='11' fill='#444'>BNC-Stecker</text>")               # links der Gehäusewand,
         a(f"<text x='10' y='{by+44}' font-size='11' fill='#444'>{sub}</text>")                       # zweizeilig (keine Überlappung)
-        cx = 300 + (pin - 9) * 18
+        cx = 300                                                # Knick beider Pigtails auf gleicher Höhe
         res(262, by, col)
         wire([(212, by), (240, by)], '#d62828', dash)                                           # rote Ader
         wire([(284, by), (cx, by), (cx, y(pin)), (X0 - 10, y(pin))], col, dash)
         wire([(212, by), (212, by + 18)], '#111', dash); gnd(212, by + 18)                     # schwarze Ader = Schirm
     a(f"<text x='{WX+10}' y='212' font-size='10' fill='#555'>Lapp SKINDICHT MINI M6</text>")
     # GND-Klemme
-    wire([(X0 - 10, y(14)), (318, y(14)), (318, y(14) + 16)], '#111'); gnd(318, y(14) + 16)
+    wire([(X0 - 10, y(14)), (290, y(14)), (290, y(14) + 16)], '#111'); gnd(290, y(14) + 16)
     a(f"<text x='10' y='590' font-size='11' fill='#111'>⏚ = Klemme GND</text>")
     a(f"<text x='10' y='606' font-size='11' fill='#111'>Pigtail: rot = Innenleiter (Signal),</text>")
     a(f"<text x='10' y='622' font-size='11' fill='#111'>schwarz = Schirm (Masse)</text>")
@@ -329,7 +329,7 @@ def verdrahtung():
     for hx, hy in ((OX+6, oy0+6), (OX+ow-6, oy0+6), (OX+6, oy0+oh-6), (OX+ow-6, oy0+oh-6)):
         a(f"<circle cx='{hx}' cy='{hy}' r='3' fill='#d7dde6' stroke='#9aa6b8'/>")
     a(f"<text x='{OX}' y='{oy0+oh+24}' font-size='12' fill='#222'>Waveshare 2.42\" OLED · SSD1309 · SPI (4-Wire) – optional</text>")
-    a(f"<text x='{OX+ow+116}' y='{oy0+oh-4}' text-anchor='end' font-size='9' fill='#555'>Stiftleiste auf der Rückseite</text>")
+    a(f"<text x='{OX+ow}' y='{oy0+oh+12}' text-anchor='end' font-size='9' fill='#555'>Stiftleiste auf der Rückseite</text>")
     names = ['RST', 'DC', 'CS', 'CLK', 'DIN', 'GND', 'VCC']
     pins = {}
     a(f"<rect x='{OX+ow-12}' y='{oy0+12}' width='10' height='{6*22+16}' fill='#111' fill-opacity='.85' rx='1'/>")
@@ -346,10 +346,24 @@ def verdrahtung():
     for k, (n, rp, col) in enumerate(order):
         cx, by, dx = 826 - k * 16, oy0 - 10 - k * 10, OX + ow + 50 + k * 10
         wire([(X1 + 10, y(rp)), (cx, y(rp)), (cx, by), (dx, by), (dx, pins[n]), (OX + ow + 12, pins[n])], col)
-    # VCC von 3V3 (links oben) ganz außen herum
-    vb, vdx = oy0 - 10 - 6 * 10, OX + ow + 50 + 6 * 10
-    wire([(X0 - 10, y(1)), (322, y(1)), (322, vb), (vdx, vb), (vdx, pins['VCC']), (OX + ow + 12, pins['VCC'])], '#d62828')
-    a(f"<circle cx='840' cy='{vb}' r='4' fill='#d62828'/>")                   # Abzweig 3V3 → RTC VCC
+    # VCC von 5V (links unten): links am Board hoch, oben herum, rechts außen hinunter zur Stiftleiste –
+    # die Zeilenströme des OLED belasten so nicht die 3,3 V, an denen die DACs hängen.
+    vb, vdx, vx, vt = oy0 - 10 - 6 * 10 + 4, OX + ow + 50 + 6 * 10 + 4, 314, oy0 - 10 - 6 * 10 - 6
+    wire([(X0 - 10, y(19)), (vx, y(19)), (vx, vt), (vdx, vt), (vdx, pins['VCC']), (OX + ow + 12, pins['VCC'])], '#d62828')
+    # Optional: Elko 100 µF und Keramik 100 nF direkt zwischen VCC und GND an der Stiftleiste
+    gy, vy = pins['GND'], pins['VCC']
+    for cx_, elko in ((OX + ow + 50, True), (OX + ow + 68, False)):
+        a(f"<line x1='{cx_}' y1='{gy}' x2='{cx_}' y2='{gy + 8}' stroke='#555' stroke-width='1.5' stroke-dasharray='3 2'/>")
+        a(f"<line x1='{cx_}' y1='{vy - 8}' x2='{cx_}' y2='{vy}' stroke='#555' stroke-width='1.5' stroke-dasharray='3 2'/>")
+        a(f"<line x1='{cx_ - 6}' y1='{gy + 8}' x2='{cx_ + 6}' y2='{gy + 8}' stroke='#222' stroke-width='2.5'/>")   # Minus-/GND-Seite
+        if elko:                                                  # Elko: Pluspol als gefüllter Balken, „+“ daneben
+            a(f"<rect x='{cx_ - 6}' y='{vy - 11}' width='12' height='3.5' fill='#222'/>")
+            a(f"<text x='{cx_ - 9}' y='{vy - 9}' text-anchor='end' font-size='9' font-weight='bold' fill='#222'>+</text>")
+        else:
+            a(f"<line x1='{cx_ - 6}' y1='{vy - 9}' x2='{cx_ + 6}' y2='{vy - 9}' stroke='#222' stroke-width='2.5'/>")
+        a(f"<circle cx='{cx_}' cy='{gy}' r='2.2' fill='#111'/><circle cx='{cx_}' cy='{vy}' r='2.2' fill='#d62828'/>")
+    a(f"<text x='{OX + ow + 59}' y='{vy + 14}' text-anchor='middle' font-size='9' fill='#444'>100 µF · 100 nF</text>")
+    a(f"<text x='{OX + ow + 59}' y='{vy + 25}' text-anchor='middle' font-size='9' fill='#444'>(optional)</text>")
     # Antenne: IPEX-Kabel zur SMA-Buchse, Bingfu-Antenne (schwarz, abwinkelbar) waagerecht
     a(f"<path d='M{IX},{IY} C{IX},10 {X1+60},26 {X1+108},26' fill='none' stroke='#777' stroke-width='4'/>")
     a(f"<path d='M{X1+104},20 L{X1+108},16 L{X1+116},16 L{X1+120},20 L{X1+120},32 L{X1+116},36 L{X1+108},36 L{X1+104},32 Z' fill='#d8b14a' stroke='#8a6d1d'/>")  # SMA-Buchse (Sechskant)
@@ -375,13 +389,14 @@ def verdrahtung():
     for n, rp, col, vx, hy, dx2 in (('SCL', 3, SCL, 734, 450, 824), ('SDA', 6, SDA, 726, 462, 816), ('GND', 7, '#111', 718, 474, 808)):
         terminal(X1, y(rp), col)
         wire([(X1 + 10, y(rp)), (vx, y(rp)), (vx, hy), (dx2, hy), (dx2, rpins[n]), (RX - 6, rpins[n])], col, True)
-    # VCC von 3V3: von der roten Leitung oben gerade nach unten (zwischen Board und OLED),
+    # VCC von 3V3 (links oben): oben über das Board, zwischen Board und OLED gerade nach unten,
     # dann von links an VCC – wie die übrigen RTC-Leitungen
-    wire([(840, vb), (846, vb), (846, rpins['VCC']), (RX - 6, rpins['VCC'])], '#d62828', True)
-    leg = [('#d62828', '3V3 → OLED VCC'), ('#111', 'GND (Masse)'), ('#d62828', 'P25 (DAC1) → X'),
+    terminal(X0, y(1), '#d62828')
+    wire([(X0 - 10, y(1)), (323, y(1)), (323, vb), (846, vb), (846, rpins['VCC']), (RX - 6, rpins['VCC'])], '#d62828', True)
+    leg = [('#d62828', '5V → OLED VCC'), ('#111', 'GND (Masse)'), ('#d62828', 'P25 (DAC1) → X'),
            ('#d62828', 'P26 (DAC2) → Y'), ('#1f5fd1', 'P23 → DIN'), ('#f2c200', 'P18 → CLK'),
            ('#f07b1d', 'P5 → CS'), ('#1f9d55', 'P17 → DC'), (WHITE, 'P4 → RST'),
-           (SDA, 'P21 → SDA (RTC)'), (SCL, 'P22 → SCL (RTC)')]
+           (SDA, 'P21 → SDA (RTC)'), (SCL, 'P22 → SCL (RTC)'), ('#d62828', '3V3 → VCC (RTC)')]
     for k, (c, t) in enumerate(leg):
         lx, ly = 862 + (k // 6) * 166, 420 + (k % 6) * 22
         if c == WHITE: a(f"<line x1='{lx}' y1='{ly}' x2='{lx+26}' y2='{ly}' stroke='#8a8f94' stroke-width='6'/>")
