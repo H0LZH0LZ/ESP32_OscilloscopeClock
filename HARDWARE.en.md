@@ -207,7 +207,8 @@ Older digital instruments with a CRT (e.g. HP 54200A) should leave it switched o
   over several acquisitions, even if a single acquisition only contains few points.
 
 **Digilent Analog Discovery 2**
-- With the **BNC adapter board**: X pigtail to channel 1, Y pigtail to channel 2, coupling jumpers on DC.
+- With the **BNC adapter board** (Digilent Discovery BNC): X pigtail to channel 1, Y pigtail to channel 2,
+  jumpers JP2 and JP3 on DC (with AC the picture drifts to the centre and distorts).
   The board ties the “−” inputs to ground and the BNC shield is GND – nothing else to connect.
 - Without the board (flying wires) the inputs are **differential**: 1+ to GPIO25 (X), **1− to GND**;
   2+ to GPIO26 (Y), **2− to GND**. Also connect the AD2's GND wire to the ESP32's GND.

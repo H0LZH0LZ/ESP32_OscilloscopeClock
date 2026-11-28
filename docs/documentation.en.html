@@ -884,8 +884,8 @@ figures are start values for section 8.4.</p>
  about 1 ms/div beforehand. Under “Display” short persistence and display type “dots”. DIGITAL profile, hand brightness 50–65 %.</li>
  <li><b>HP 54200A</b> (digital, with CRT): check the X/Y options in the manual; infinite persistence collects the picture over several
  acquisitions. No intensity grading – hand brightness 100 %. Because of the CRT, leave the picture shift switched on.</li>
- <li><b>Digilent Analog Discovery 2</b> (USB instrument): easiest with the <b>BNC adapter board</b> – X pigtail to channel 1, Y pigtail to channel 2,
- coupling jumpers set to DC; the board ties the “−” inputs to ground. Without the board (flying wires) the inputs are differential: 1+ to X, 1− to GND, 2+ to Y, 2− to GND, also
+ <li><b>Digilent Analog Discovery 2</b> (USB instrument): easiest with the <b>BNC adapter board</b> (Digilent Discovery BNC) – X pigtail to channel 1, Y pigtail to channel 2,
+ jumpers JP2 and JP3 set to DC; the board ties the “−” inputs to ground. Without the board (flying wires) the inputs are differential: 1+ to X, 1− to GND, 2+ to Y, 2− to GND, also
  connect GND. WaveForms: 500 mV/div, offset −1.6 V per channel (picture centred), Time → Base 2 ms/div, Samples 8 Ki (Rate 400 kHz), Mode Repeated, trigger Auto, View → XY – the capture window then spans 20 ms. Profile DIGITAL, hand brightness 100 %, <b>Fixed frame rate for measuring instruments</b> on (every capture shows exactly one frame, no flicker), dwell time 6–7 µs: more sample points on the lines, less noticeable jump dots.</li>
 </ul>
 <figure><img src="images/ad2_waveforms.png" style="width:100%"><figcaption>Fig. 9 – Analog Discovery 2 in WaveForms: left X (orange) and Y (blue) over time, right the XY view. The scattered dots between the numerals are beam jumps.</figcaption></figure>

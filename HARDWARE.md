@@ -208,7 +208,8 @@ Ein Bild dauert ca. 4,9 ms, mit römischen Ziffern ca. 5,6 ms.
   über mehrere Aufnahmen, auch wenn eine einzelne Aufnahme nur wenige Punkte hat.
 
 **Digilent Analog Discovery 2**
-- Mit der **BNC-Adapterplatine**: X-Pigtail an Kanal 1, Y-Pigtail an Kanal 2, Kopplungs-Jumper auf DC.
+- Mit der **BNC-Adapterplatine** (Digilent Discovery BNC): X-Pigtail an Kanal 1, Y-Pigtail an Kanal 2,
+  Jumper JP2 und JP3 auf DC (bei AC rutscht das Bild zur Mitte und verzerrt sich).
   Die Platine legt die „−“-Eingänge auf Masse, der BNC-Außenleiter ist GND – mehr ist nicht zu verbinden.
 - Ohne Platine (Steckdrähte) sind die Eingänge **differenziell**: 1+ an GPIO25 (X), **1− an GND**;
   2+ an GPIO26 (Y), **2− an GND**. Zusätzlich das GND-Kabel des AD2 an GND des ESP32.
