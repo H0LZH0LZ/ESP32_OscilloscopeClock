@@ -44,6 +44,16 @@ static void dialAutoUpdate()
   saveSetting("dial", g_dialStyle);
 }
 
+// Darf das OLED jetzt aufgefrischt werden? Bei fester Bildrate (Profil DIGITAL) nur in der
+// Bildpause mit genügend Restzeit; nach OLED_PAUSE_WAIT_MS Verspätung in jedem Fall.
+static bool oledSlotFree(uint32_t sinceLastMs)
+{
+  if (!(g_fixedFps && g_scopeProfile == 1)) return true;
+  if (sinceLastMs >= OLED_REFRESH_MS + OLED_PAUSE_WAIT_MS) return true;
+  const uint32_t until = g_pauseUntilUs;
+  return until && (int32_t)(until - micros()) >= OLED_PAUSE_MIN_US;
+}
+
 static void uiTask(void *)
 {
   // WICHTIG: OLED (SPI) und WLAN werden HIER initialisiert, nicht in setup():
@@ -66,7 +76,9 @@ static void uiTask(void *)
     webLoop();
 
     const uint32_t now = millis();
-    if (now - lastOled >= OLED_REFRESH_MS) {
+    const bool oledDue = now - lastOled >= OLED_REFRESH_MS;
+    const bool oledWait = oledDue && !oledSlotFree(now - lastOled);   // wartet auf die Bildpause
+    if (oledDue && !oledWait) {
       lastOled = now;
       oledUpdate();                       // ~1 ms SPI-Transfer, nur Core 0
     }
@@ -102,7 +114,7 @@ static void uiTask(void *)
       static uint32_t lastRtc = 0;
       if (s_rtcEnabled && !g_ntpSynced && now - lastRtc >= 600000UL) { lastRtc = now; rtcToSystem(); }
     }
-    vTaskDelay(pdMS_TO_TICKS(10));        // Rechenzeit an WLAN-Stack & Co. abgeben
+    vTaskDelay(pdMS_TO_TICKS(oledWait ? 2 : 10));   // Rechenzeit abgeben; beim Warten auf die Bildpause öfter nachsehen
   }
 }
 

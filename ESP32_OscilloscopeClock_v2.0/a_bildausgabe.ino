@@ -576,7 +576,11 @@ static void IRAM_ATTR frameDone()
   if (g_fixedFps && g_scopeProfile == 1) {
     const uint32_t end = s_frameStart + s_frameCycles;
     if ((int32_t)(now - end) < 0) {
+      // Pausenende für den uiTask veröffentlichen: Er frischt das OLED nur in der Pause auf
+      // (dessen SPI-Übertragung und Rechenlast stören dann keine gezeichnete Linie)
+      g_pauseUntilUs = (micros() + (end - now) / s_cpuMhz) | 1;      // nie 0
       while ((int32_t)(ESP.getCycleCount() - end) < 0) { }
+      g_pauseUntilUs = 0;
       now = end;
     }
     s_deadline = ESP.getCycleCount();                  // Zeitplan nach dem Warten neu setzen

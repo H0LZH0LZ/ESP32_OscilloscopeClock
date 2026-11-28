@@ -433,6 +433,7 @@ static void handleDial()
 //   h12        12-Stunden-Format             0/1
 //   rtc        Echtzeituhr DS3231 nutzen     0/1
 //   oledp      OLED-Helligkeit               0…100 % (0 = aus; früher "oled" 1…255)
+//   opre, oclk, ovcm  SSD1309-Vorladung/Takt/VCOMH (nur über /api/settings)
 //   osec       Sekunden auf dem OLED         0/1
 //   shift      OLED-Pixel-Shift              0/1
 //   flip       OLED um 180° gedreht          0/1
@@ -508,6 +509,10 @@ static void loadSettings()
   // OLED-Helligkeit in Prozent; ältere Firmware speicherte den Kontrast 1–255 ("oled")
   if (p.isKey("oledp")) s_oledPct = min((int)p.getUChar("oledp", OLED_BRIGHT_PCT), 100);
   else if (p.isKey("oled")) s_oledPct = (p.getUChar("oled", 128) * 100 + 127) / 255;
+  s_oledPre   = p.getUChar("opre", OLED_PRECHARGE);
+  if (!(s_oledPre & 0x0F) || !(s_oledPre & 0xF0)) s_oledPre = OLED_PRECHARGE;   // Phasen 1–15
+  s_oledClk   = p.getUChar("oclk", OLED_CLOCK);
+  s_oledVcomh = p.getUChar("ovcm", OLED_VCOMH);
   s_oledSec      = p.getUChar("osec", OLED_SECONDS) != 0;
   char hb[33];
   if (p.getString("host", hb, sizeof(hb)) && hostValid(String(hb))) strlcpy(s_host, hb, sizeof(s_host));
@@ -569,6 +574,9 @@ static void settingsJson(String &o)
   o += ",\"tz\":";           jsonStr(o, TZ_INFO);
   o += ",\"ntp\":";          jsonStr(o, NTP_SERVER_1);
   o += ",\"oledPct\":";      o += OLED_BRIGHT_PCT;
+  o += ",\"oledPre\":";      o += OLED_PRECHARGE;
+  o += ",\"oledClk\":";      o += OLED_CLOCK;
+  o += ",\"oledVcomh\":";    o += OLED_VCOMH;
   o += ",\"oledSec\":";      o += OLED_SECONDS ? "true" : "false";
   o += ",\"host\":";         jsonStr(o, WIFI_HOSTNAME);
   o += ",\"oledShift\":";    o += OLED_SHIFT_EVERY_S > 0 ? "true" : "false";
@@ -712,23 +720,23 @@ static void handleSettingsPost()
     if (v >= 0 && v <= 100) { s_oledPct = v; p.putUChar("oledp", v); changed++; }
     else bad(tr("OLED-Helligkeit: 0 bis 100 %", "OLED brightness: 0 to 100 %"));
   }
-  // Messtest: Register des OLED-Controllers (SSD1309) ohne Neustart setzen – nicht gespeichert,
-  // nicht im Webinterface; Werte dezimal oder als 0x.. (siehe config.h, OLED_PRECHARGE …)
+  // Register des OLED-Controllers (SSD1309): wirken sofort und werden gespeichert; nicht im
+  // Webinterface. Werte dezimal oder als 0x.. (siehe config.h, OLED_PRECHARGE …)
   {
     bool tune = false;
-    auto reg = [&](const char *k, uint8_t &dst, bool pre) {
+    auto reg = [&](const char *k, const char *key, uint8_t &dst, bool pre) {
       if (!web.hasArg(k)) return;
       const long v = strtol(web.arg(k).c_str(), nullptr, 0);
       const bool ok = v >= 0 && v <= 255 && (!pre || ((v & 0x0F) && (v & 0xF0)));
-      if (ok) { dst = (uint8_t)v; tune = true; } else bad(tr("OLED-Register ungültig", "Invalid OLED register"));
+      if (ok) { dst = (uint8_t)v; p.putUChar(key, dst); tune = true; } else bad(tr("OLED-Register ungültig", "Invalid OLED register"));
     };
-    reg("oledPre", s_oledPre, true);
-    reg("oledClk", s_oledClk, false);
-    reg("oledVcomh", s_oledVcomh, false);
+    reg("oledPre", "opre", s_oledPre, true);
+    reg("oledClk", "oclk", s_oledClk, false);
+    reg("oledVcomh", "ovcm", s_oledVcomh, false);
     if (tune) {
       changed++;
       oledTune();
-      logMsg("[Test] OLED: Vorladung 0x%02X, Takt 0x%02X, VCOMH 0x%02X", s_oledPre, s_oledClk, s_oledVcomh);
+      logMsg("[Web] OLED-Register: Vorladung 0x%02X, Takt 0x%02X, VCOMH 0x%02X", s_oledPre, s_oledClk, s_oledVcomh);
     }
   }
   // Gerätename: wirkt sofort für http://<name>.local, im Router nach dem nächsten Verbinden
@@ -805,7 +813,7 @@ static void handleSettingsReset()
   if (p.begin("scopeclock", false)) {
     if (scope) for (const char *k : { "profile", "dial", "beam", "hand", "tick", "digit", "jump", "zbl", "zhi", "ffps", "jset", "sshift", "dauto" }) p.remove(k);
     if (tim)   for (const char *k : { "tz", "ntp", "h12", "rtc" }) p.remove(k);
-    if (disp)  for (const char *k : { "oled", "oledp", "osec", "night", "nfrom", "nto", "npct", "shift", "flip" }) p.remove(k);
+    if (disp)  for (const char *k : { "oled", "oledp", "osec", "night", "nfrom", "nto", "npct", "shift", "flip" }) p.remove(k);   // OLED-Register (opre …) bleiben erhalten
     if (all)   { p.remove("lang"); p.remove("host"); }
     p.end();
   }

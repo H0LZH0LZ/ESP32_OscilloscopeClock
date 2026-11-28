@@ -201,7 +201,7 @@ static uint8_t           s_dialAutoMin = DIAL_AUTO_MIN;       // Zifferblatt-Wec
 static char    s_tz[48]        = TZ_INFO;                  // POSIX-Zeitzone
 static char    s_ntpServer[64] = NTP_SERVER_1;             // erster NTP-Server (muss dauerhaft gültig bleiben)
 static uint8_t s_oledPct       = OLED_BRIGHT_PCT;          // OLED-Helligkeit 0–100 % (0 = aus)
-static uint8_t s_oledPre = OLED_PRECHARGE, s_oledClk = OLED_CLOCK, s_oledVcomh = OLED_VCOMH;   // SSD1309-Register (Messtest, nicht gespeichert)
+static uint8_t s_oledPre = OLED_PRECHARGE, s_oledClk = OLED_CLOCK, s_oledVcomh = OLED_VCOMH;   // SSD1309-Register (config.h, gespeichert)
 static bool    s_oledSec       = OLED_SECONDS;             // Uhrzeit mit Sekunden
 static char    s_host[33]      = WIFI_HOSTNAME;            // Gerätename (Router, http://<name>.local)
 // Meldung am Oszilloskop, solange der BOOT-Taster gehalten wird (wie am OLED – auch ohne OLED):
@@ -242,6 +242,7 @@ static time_t lastSyncEpoch()
 // Bildzähler: scopeTask erhöht ihn pro Bild (32 Bit, atomar), der uiTask
 // berechnet daraus die Bildrate für das Webinterface.
 static volatile uint32_t g_frameCount = 0;
+static volatile uint32_t g_pauseUntilUs = 0; // feste Bildrate: Ende der laufenden Bildpause (micros(), 0 = keine Pause) – OLED nur dann auffrischen
 static volatile uint32_t g_drawUs = 0;      // Zeichendauer des letzten Bildes ohne Wartezeit (µs), für die Schätzung im Webinterface
 
 //*****************************************************************************

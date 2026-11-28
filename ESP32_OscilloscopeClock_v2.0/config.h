@@ -192,6 +192,11 @@ static_assert(BUTTON_FACTORY_MS >= BUTTON_LONG_MS + 5000, "config.h: BUTTON_FACT
 #define OLED_SPI_HZ  8000000 // 8 MHz (SSD1309: max. 10 MHz)
 
 #define OLED_REFRESH_MS   200        // Displayaktualisierung in ms (Sekunden laufen flüssig)
+// Feste Bildrate (Profil DIGITAL): Das OLED wird nur in der Bildpause aufgefrischt, wenn davon noch
+// mindestens OLED_PAUSE_MIN_US übrig sind (Übertragung ≈ 1 ms). Findet sich OLED_PAUSE_WAIT_MS lang
+// keine passende Pause, wird trotzdem aufgefrischt.
+#define OLED_PAUSE_MIN_US 3000
+#define OLED_PAUSE_WAIT_MS 500
 #define OLED_SHIFT_EVERY_S 60        // Pixel-Shift gegen Einbrennen: alle n Sekunden (0 = aus)
 #define OLED_BRIGHT_PCT   50         // Helligkeit 0–100 % (0 = aus; niedriger = langlebiger)
 #define OLED_SECONDS      1          // 1 = Uhrzeit mit Sekunden, 0 = nur HH:MM
@@ -204,11 +209,14 @@ static_assert(BUTTON_FACTORY_MS >= BUTTON_LONG_MS + 5000, "config.h: BUTTON_FACT
 //   OLED_PRECHARGE  Register 0xD9: Vorladung Phase 1 (Bits 0–3) und 2 (Bits 4–7) in Takten, je 1–15
 //   OLED_CLOCK      Register 0xD5: Teiler (Bits 0–3, 0 = 1) und Oszillatorfrequenz (Bits 4–7, F = höchste)
 //   OLED_VCOMH      Register 0xDB: Abschaltpegel der Zeilen (0x00 … 0x3C)
-// Zum Messen lassen sie sich ohne Neustart über /api/settings ändern (oledPre, oledClk,
-// oledVcomh; nicht gespeichert, nicht im Webinterface).
-#define OLED_PRECHARGE 0xD3          // wie U8g2: 3 + 13 Takte (≈ 30 µs)
-#define OLED_CLOCK     0xA0
-#define OLED_VCOMH     0x20
+// Gemessen am Analog Discovery 2 (OLED an 5 V, Helligkeit 50 %): mit 0x11 / 0xF0 / 0x00 sinkt die
+// Störung in der Bildpause von 2,6 auf 1,45 mV (Standardabweichung), das 150-µs-Raster verschwindet;
+// das OLED sieht unverändert aus. U8g2 setzt sonst 0xD3 / 0xA0 / 0x20.
+// Ändern lassen sie sich auch über /api/settings (oledPre, oledClk, oledVcomh; dezimal oder 0x..),
+// wirken sofort und werden gespeichert – nicht im Webinterface.
+#define OLED_PRECHARGE 0x11          // Vorladung 1 + 1 Takte (U8g2: 0xD3 = 3 + 13 Takte ≈ 30 µs)
+#define OLED_CLOCK     0xF0          // höchster Oszillatortakt, Teiler 1 (U8g2: 0xA0)
+#define OLED_VCOMH     0x00          // niedrigster Abschaltpegel (U8g2: 0x20)
 #define OLED_FLIP         0          // 1 = Anzeige um 180° drehen (Display kopfüber eingebaut)
 
 // Sprache für Webinterface, OLED und Protokoll: 0 = Deutsch, 1 = English.
