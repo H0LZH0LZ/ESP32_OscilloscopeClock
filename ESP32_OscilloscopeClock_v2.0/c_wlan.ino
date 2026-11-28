@@ -109,7 +109,7 @@ static void wifiStart()
   WiFi.onEvent([](WiFiEvent_t, WiFiEventInfo_t info) { s_discReason = info.wifi_sta_disconnected.reason; },
                ARDUINO_EVENT_WIFI_STA_DISCONNECTED);
   WiFi.mode(WIFI_STA);                 // Client; das Setup-WLAN kommt bei Bedarf dazu
-  WiFi.setSleep(false);                // kein Modem-Stromsparen: stabilere Verbindung (weniger BEACON_TIMEOUT), ca. 0,1 W mehr
+  WiFi.setSleep(s_wifiPs);             // Standard: kein Modem-Stromsparen – stabilere Verbindung (weniger BEACON_TIMEOUT), ca. 0,1 W mehr
   WiFi.setHostname(s_host);            // Name in der Geräteliste des Routers (Einstellungen → System)
 
   // Gespeicherte Netze laden (bei WiFiMulti trägt sie der wifiTask ein)

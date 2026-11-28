@@ -187,6 +187,7 @@ static volatile uint8_t  g_handPct   = HAND_BRIGHT_PCT;    // Helligkeit Stunden
 static volatile uint8_t  g_tickPct   = TICK_BRIGHT_PCT;    // Helligkeit Minutenstriche (%)
 static volatile uint8_t  g_digitPct  = DIGIT_BRIGHT_PCT;   // Helligkeit Ziffern (%)
 static volatile uint8_t  g_jumpSpeed = JUMP_SPEED;         // Rücklauf-Tempo (Profil ANALOG), 0 = hart
+static bool              s_wifiPs    = WIFI_PS_DEFAULT;    // WLAN-Modem-Sleep an (nur über /api/settings)
 static volatile bool     g_fixedFps  = FIXED_FPS_ENABLE;   // feste Bildrate für Messgeräte (nur Profil DIGITAL)
 static volatile uint16_t g_jumpSettleNs = JUMP_SETTLE_NS; // Verweilen am Sprungziel in ns (nur Profil DIGITAL)
 static volatile bool     g_zblank    = ZBLANK_ENABLE;      // Dunkeltastung über den Z-Eingang an (GPIO ZBLANK_PIN)

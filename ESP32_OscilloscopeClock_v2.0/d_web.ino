@@ -434,6 +434,7 @@ static void handleDial()
 //   rtc        Echtzeituhr DS3231 nutzen     0/1
 //   oledp      OLED-Helligkeit               0…100 % (0 = aus; früher "oled" 1…255)
 //   opre, oclk, ovcm  SSD1309-Vorladung/Takt/VCOMH (nur über /api/settings)
+//   wps        WLAN-Modem-Sleep              0/1 (nur über /api/settings)
 //   osec       Sekunden auf dem OLED         0/1
 //   shift      OLED-Pixel-Shift              0/1
 //   flip       OLED um 180° gedreht          0/1
@@ -513,6 +514,7 @@ static void loadSettings()
   if (!(s_oledPre & 0x0F) || !(s_oledPre & 0xF0)) s_oledPre = OLED_PRECHARGE;   // Phasen 1–15
   s_oledClk   = p.getUChar("oclk", OLED_CLOCK);
   s_oledVcomh = p.getUChar("ovcm", OLED_VCOMH);
+  s_wifiPs    = p.getUChar("wps", WIFI_PS_DEFAULT) != 0;
   s_oledSec      = p.getUChar("osec", OLED_SECONDS) != 0;
   char hb[33];
   if (p.getString("host", hb, sizeof(hb)) && hostValid(String(hb))) strlcpy(s_host, hb, sizeof(s_host));
@@ -548,6 +550,7 @@ static void settingsJson(String &o)
   o += ",\"oledPre\":";      o += (int)s_oledPre;
   o += ",\"oledClk\":";      o += (int)s_oledClk;
   o += ",\"oledVcomh\":";    o += (int)s_oledVcomh;
+  o += ",\"wifiPs\":";       o += s_wifiPs ? 1 : 0;
   o += ",\"oledSec\":";      o += s_oledSec ? "true" : "false";
   o += ",\"host\":";         jsonStr(o, s_host);
   o += ",\"test\":";         o += g_testPattern ? "true" : "false";
@@ -577,6 +580,7 @@ static void settingsJson(String &o)
   o += ",\"oledPre\":";      o += OLED_PRECHARGE;
   o += ",\"oledClk\":";      o += OLED_CLOCK;
   o += ",\"oledVcomh\":";    o += OLED_VCOMH;
+  o += ",\"wifiPs\":";       o += WIFI_PS_DEFAULT;
   o += ",\"oledSec\":";      o += OLED_SECONDS ? "true" : "false";
   o += ",\"host\":";         jsonStr(o, WIFI_HOSTNAME);
   o += ",\"oledShift\":";    o += OLED_SHIFT_EVERY_S > 0 ? "true" : "false";
@@ -738,6 +742,12 @@ static void handleSettingsPost()
       oledTune();
       logMsg("[Web] OLED-Register: Vorladung 0x%02X, Takt 0x%02X, VCOMH 0x%02X", s_oledPre, s_oledClk, s_oledVcomh);
     }
+  }
+  // WLAN-Stromsparen (Modem-Sleep): wirkt sofort, wird gespeichert; nicht im Webinterface
+  if (web.hasArg("wifiPs")) {
+    const bool on = web.arg("wifiPs") == "1" || web.arg("wifiPs") == "true";
+    s_wifiPs = on; p.putUChar("wps", on); WiFi.setSleep(on); changed++;
+    logMsg(tr("[Web] WLAN-Stromsparen: %s", "[Web] Wi-Fi power saving: %s"), on ? tr("an (Modem-Sleep)", "on (modem sleep)") : tr("aus", "off"));
   }
   // Gerätename: wirkt sofort für http://<name>.local, im Router nach dem nächsten Verbinden
   if (web.hasArg("host")) {

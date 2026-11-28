@@ -242,6 +242,11 @@ static_assert(BUTTON_FACTORY_MS >= BUTTON_LONG_MS + 5000, "config.h: BUTTON_FACT
 //                         8 KB ≈ 120 Zeilen, belegt 2 × diesen Wert im RAM)
 #define WEB_SETUP_AP_SSID    "ScopeClock-Setup"
 #define WEB_SETUP_AP_AFTER_S 60
+
+// WLAN-Stromsparen (Modem-Sleep): 0 = aus (Standard, stabilere Verbindung), 1 = WIFI_PS_MIN_MODEM.
+// Änderbar über /api/settings (wifiPs, wird gespeichert; nicht im Webinterface) – zum Messen, ob die
+// WLAN-Aktivität (Beacons alle 102,4 ms) die DAC-Spannungen verschiebt.
+#define WIFI_PS_DEFAULT 0
 #define WEB_MAX_NETWORKS     10
 #define LOG_BUFFER_SIZE      8192
 
