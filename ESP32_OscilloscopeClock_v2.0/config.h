@@ -126,8 +126,9 @@ static_assert(BUTTON_FACTORY_MS >= BUTTON_LONG_MS + 5000, "config.h: BUTTON_FACT
 
 // Profil DIGITAL: Nach jedem harten Sprung bleibt der Strahl JUMP_SETTLE_NS am Ziel
 // stehen, bis die Ausgangsstufe nachgekommen ist. Sonst zeigt ein digitales
-// Oszilloskop den Anfang jedes Linienzugs als Abtastpunkte zwischen Start und Ziel.
-// 0 = kein Verweilen (harter Sprung wie im Original).
+// Oszilloskop den Anfang jedes Linienzugs verbogen oder als Abtastpunkte zwischen
+// Start und Ziel. Startwert; einstellbar im Webinterface (0–20 µs, „Verweilen nach
+// Sprüngen“). 0 = kein Verweilen (harter Sprung wie im Original).
 #define JUMP_SETTLE_NS 2000
 
 // ---- Feste Bildrate für Messgeräte (nur Profil DIGITAL) --------------------

@@ -218,6 +218,7 @@ Ein Bild dauert ca. 4,9 ms, mit römischen Ziffern ca. 5,6 ms.
   umfasst 20 ms.
 - Im Webinterface **Feste Bildrate für Messgeräte** einschalten (nur im Profil DIGITAL): Jedes Bild
   dauert dann genau 20 ms, jede Aufnahme zeigt genau ein ganzes Bild – das Flackern verschwindet.
+- Sind Ziffern oder Linienanfänge verbogen (z. B. III, IV), **Verweilen nach Sprüngen** erhöhen.
 - Im Webinterface Profil DIGITAL und Verweilzeit 6–7 µs: Bei 400 kHz fallen so gut zwei Messwerte auf
   jeden Schritt der Uhr; die einzelnen Punkte auf den Sprüngen zwischen den Linien werden seltener
   (ganz verschwinden sie ohne Z-Eingang nicht). Mehr Punkte liefert die Gerätekonfiguration mit

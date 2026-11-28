@@ -128,6 +128,7 @@ static void handleStatus()
   o += "},\"profile\":";             jsonStr(o, profileName(g_scopeProfile));
   o += ",\"dial\":";                 o += (int)g_dialStyle;
   o += ",\"fps\":";                  o += s_fps;
+  o += ",\"drawUs\":";               o += (unsigned)g_drawUs;   // Zeichendauer eines Bildes ohne Wartezeit (µs)
   o += ",\"beamMax\":";              o += (int)g_beamMaxNs;     // Flimmerschutz: längste flimmerfreie Verweilzeit (ns)
   o += ",\"uptime\":";               o += (uint32_t)(millis() / 1000UL);
   o += ",\"heap\":";                 o += (uint32_t)ESP.getFreeHeap();        // RAM frei (Byte)
@@ -424,6 +425,7 @@ static void handleDial()
 //   jump       Rücklauf-Tempo                0 (hart) … 48 (nur Profil ANALOG)
 //   zbl, zhi   Dunkeltastung an / High = dunkel   0/1
 //   ffps       feste Bildrate (nur DIGITAL)        0/1
+//   jset       Verweilen nach Sprüngen (DIGITAL)   0…20000 ns
 //   sshift     Bildverschiebung Oszilloskop  0/1
 //   dauto      Zifferblatt-Wechsel           0 (aus), 1, 5, 15, 60 Minuten
 //   tz         Zeitzone                      eine aus TIMEZONES[] bzw. TZ_INFO
@@ -495,6 +497,8 @@ static void loadSettings()
   g_zblank     = p.getUChar("zbl", ZBLANK_ENABLE) != 0;
   g_zblankHigh = p.getUChar("zhi", ZBLANK_ACTIVE_HIGH) != 0;
   g_fixedFps   = p.getUChar("ffps", FIXED_FPS_ENABLE) != 0;
+  const uint16_t js = p.getUShort("jset", JUMP_SETTLE_NS);
+  g_jumpSettleNs = js <= 20000 ? js : JUMP_SETTLE_NS;
   s_scopeShift = p.getUChar("sshift", SCOPE_SHIFT) != 0;
   const uint8_t da = p.getUChar("dauto", DIAL_AUTO_MIN);
   s_dialAutoMin = (da == 0 || da == 1 || da == 5 || da == 15 || da == 60) ? da : DIAL_AUTO_MIN;
@@ -530,6 +534,7 @@ static void settingsJson(String &o)
   o += ",\"zblankPin\":";    o += ZBLANK_PIN;
   o += ",\"fixedFps\":";     o += g_fixedFps ? "true" : "false";
   o += ",\"fixedFpsHz\":";   o += FIXED_FPS;
+  o += ",\"jumpSettleNs\":";  o += (int)g_jumpSettleNs;
   o += ",\"scopeShift\":";   o += s_scopeShift ? "true" : "false";
   o += ",\"dialAuto\":";     o += (int)s_dialAutoMin;
   o += ",\"tz\":";           jsonStr(o, s_tz);
@@ -555,6 +560,7 @@ static void settingsJson(String &o)
   o += ",\"zblank\":";       o += ZBLANK_ENABLE ? "true" : "false";
   o += ",\"zblankHigh\":";   o += ZBLANK_ACTIVE_HIGH ? "true" : "false";
   o += ",\"fixedFps\":";     o += FIXED_FPS_ENABLE ? "true" : "false";
+  o += ",\"jumpSettleNs\":";  o += JUMP_SETTLE_NS;
   o += ",\"scopeShift\":";   o += SCOPE_SHIFT ? "true" : "false";
   o += ",\"dialAuto\":";     o += DIAL_AUTO_MIN;
   o += ",\"tz\":";           jsonStr(o, TZ_INFO);
@@ -666,6 +672,12 @@ static void handleSettingsPost()
     logMsg(tr("[Web] Feste Bildrate (%d Bilder/s, nur DIGITAL): %s", "[Web] fixed frame rate (%d frames/s, DIGITAL only): %s"),
            FIXED_FPS, on ? tr("an", "on") : tr("aus", "off"));
   }
+  if (web.hasArg("jumpSettleNs")) {
+    const int v = web.arg("jumpSettleNs").toInt();
+    if (v >= 0 && v <= 20000) { g_jumpSettleNs = v; p.putUShort("jset", v); changed++;
+      logMsg(tr("[Web] Verweilen nach Spruengen (nur DIGITAL): %d ns", "[Web] dwell after jumps (DIGITAL only): %d ns"), v); }
+    else bad(tr("Verweilen nach Sprüngen: 0 bis 20 µs", "Dwell after jumps: 0 to 20 µs"));
+  }
   if (web.hasArg("scopeShift")) {
     const bool on = web.arg("scopeShift") == "1" || web.arg("scopeShift") == "true";
     s_scopeShift = on; p.putUChar("sshift", on); changed++;
@@ -769,7 +781,7 @@ static void handleSettingsReset()
   if (!scope && !tim && !disp) { sendSettings(false, tr("Unbekannte Gruppe", "Unknown group")); return; }
   Preferences p;
   if (p.begin("scopeclock", false)) {
-    if (scope) for (const char *k : { "profile", "dial", "beam", "hand", "tick", "digit", "jump", "zbl", "zhi", "ffps", "sshift", "dauto" }) p.remove(k);
+    if (scope) for (const char *k : { "profile", "dial", "beam", "hand", "tick", "digit", "jump", "zbl", "zhi", "ffps", "jset", "sshift", "dauto" }) p.remove(k);
     if (tim)   for (const char *k : { "tz", "ntp", "h12", "rtc" }) p.remove(k);
     if (disp)  for (const char *k : { "oled", "oledp", "osec", "night", "nfrom", "nto", "npct", "shift", "flip" }) p.remove(k);
     if (all)   { p.remove("lang"); p.remove("host"); }
@@ -780,7 +792,7 @@ static void handleSettingsReset()
     g_beamNs = BEAM_NS_PER_UNIT;     g_handPct = HAND_BRIGHT_PCT;   g_jumpSpeed = JUMP_SPEED;
     g_tickPct = TICK_BRIGHT_PCT;     g_digitPct = DIGIT_BRIGHT_PCT;
     s_scopeShift = SCOPE_SHIFT;      s_dialAutoMin = DIAL_AUTO_MIN;
-    g_fixedFps = FIXED_FPS_ENABLE;
+    g_fixedFps = FIXED_FPS_ENABLE;   g_jumpSettleNs = JUMP_SETTLE_NS;
     zblankApply(ZBLANK_ENABLE, ZBLANK_ACTIVE_HIGH);
   }
   if (tim) {

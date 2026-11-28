@@ -324,7 +324,8 @@ that group; Wi-Fi networks are kept.
 | Tick mark brightness („Helligkeit Minutenstriche“) | `tick` | 0–100 % (0 = off) | `g_tickPct`: dwell time of the marks (tables `DialData`, `DialHours`, `DialStation`) in the round trip, in percent of the normal dwell time |
 | Numeral brightness („Helligkeit Ziffern“) | `digit` | 0–100 % (0 = off) | `g_digitPct`: dwell time of the numerals in the round trip |
 | Z blanking („Dunkeltastung (Z-Eingang)“) | `zbl`, `zhi` | on/off; high or low = dark | `g_zblank`, `g_zblankHigh`: `zblankApply()` switches GPIO `ZBLANK_PIN` (27) to output or high impedance; `beamJump()` then jumps in the dark. Only with a third wire to the Z input |
-| Fixed frame rate („Feste Bildrate für Messgeräte“) | `ffps` | on/off | `g_fixedFps`: effective only in profile DIGITAL; `frameDone()` waits at the end of the frame until 1/`FIXED_FPS` (50) s has passed since the frame began |
+| Dwell after jumps („Verweilen nach Sprüngen“) | `jset` | 0–20000 ns | `g_jumpSettleNs`: profile DIGITAL without Z blanking only; `beamJump()` holds the beam at the jump target this long |
+| Fixed frame rate („Feste Bildrate für Messgeräte“) | `ffps` | on/off | `g_fixedFps`: effective only in profile DIGITAL; `frameDone()` waits at the end of the frame until 1/`FIXED_FPS` (50) s has passed since the frame began; the flicker guard then works with 50 instead of 75 frames/s |
 | Retrace speed („Rücklauf-Tempo“) | `jump` | 0 (instant jump) – 48 (× drawing speed) | `g_jumpSpeed`, only effective in profile ANALOG. With DIGITAL the slider shows a greyed-out 0 (instant jump); the ANALOG value stays saved and reappears when switching back |
 | Time zone („Zeitzone“) | `tz` | list `TIMEZONES[]` (or `TZ_INFO`) | `configTzTime()` again |
 | Real-time clock („Echtzeituhr (RTC)“) | `rtc` | on/off | `rtcApply()`: use the DS3231 on I²C GPIO21/22 (see section real-time clock) |
@@ -442,7 +443,7 @@ brightness differences. v2.0 replaces it with a vector engine with constant beam
 | Equal dwell time | Every step exactly `BEAM_NS_PER_UNIT`, using the CPU cycle counter. If a step is delayed by an interrupt, the following ones are shorter | time per point depending on the driver call |
 | Corners | End point of one line = start point of the next, output only **once** | twice, bright dots at corners |
 | Short lines | The rounding remainder is passed on to the next line, a polyline gets exactly its length in time | each line rounded on its own |
-| Oscilloscope profile | DIGITAL: instant jumps, otherwise a sampling oscilloscope shows intermediate points; then 2 µs dwell at the target (`JUMP_SETTLE_NS`), optional fixed frame rate (`FIXED_FPS`, `frameDone()`). ANALOG: braked jumps (see next row). Switched at run time via BOOT button (3 s) or web interface, stored in NVS (`Preferences`, namespace `scopeclock`) | – |
+| Oscilloscope profile | DIGITAL: instant jumps, otherwise a sampling oscilloscope shows intermediate points; then dwell at the target (`JUMP_SETTLE_NS`, web interface 0–20 µs), optional fixed frame rate (`FIXED_FPS`, `frameDone()`). ANALOG: braked jumps (see next row). Switched at run time via BOOT button (3 s) or web interface, stored in NVS (`Preferences`, namespace `scopeclock`) | – |
 | Jumps (ANALOG) | in 1-unit steps at 24× speed (`JUMP_SPEED`), braking over the last 4 units (`JUMP_LANDING`, `JUMP_RAMP`). The retrace line has approx. 1/24 of the line brightness, old amplifiers still land accurately | instant jump |
 | Order | Dial and digits are sorted once at start-up into a round trip with minimal jumps (nearest neighbour + 2-opt), entered where the second hand ends | table order |
 | Second hand | drawn out and back (centre ↔ tip) at half brightness each, which removes the long jump from the edge to the centre | – |

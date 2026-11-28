@@ -217,6 +217,7 @@ Older digital instruments with a CRT (e.g. HP 54200A) should leave it switched o
   spans 20 ms.
 - In the web interface switch on **Fixed frame rate for measuring instruments** (profile DIGITAL only):
   every frame then lasts exactly 20 ms and every capture shows exactly one whole frame – the flicker disappears.
+- If numerals or line starts look bent (e.g. III, IV), increase **Dwell after jumps**.
 - In the web interface profile DIGITAL and dwell time 6–7 µs: at 400 kHz a good two samples fall on
   every step of the clock; the single dots on the jumps between the lines become rarer (without a
   Z input they do not disappear completely). More points are available with the device

@@ -61,9 +61,10 @@ static uint32_t s_stepCycles = 0;   // Verweilzeit eines Schreibschritts (BEAM_N
 // r = JUMP_RAMP und mehr → volle Sprunggeschwindigkeit, r = 0 → JUMP_LANDING
 static uint32_t s_jumpCycles[JUMP_RAMP + 1];
 static uint32_t s_settleCycles = 0; // Einschwingzeit bei Dunkeltastung
-static uint32_t s_jumpSettleCycles = 0; // Verweilen am Sprungziel im Profil DIGITAL (JUMP_SETTLE_NS)
+static uint32_t s_jumpSettleCycles = 0; // Verweilen am Sprungziel im Profil DIGITAL (g_jumpSettleNs)
 static uint32_t s_frameCycles = 0;  // Bilddauer bei fester Bildrate (1/FIXED_FPS)
 static uint32_t s_frameStart  = 0;  // Beginn des laufenden Bildes
+static uint32_t s_cpuMhz      = 240; // CPU-Takt (für µs aus Takten)
 static uint32_t s_deadline   = 0;   // Zieltermin des aktuellen Schritts
 
 // Bildverschiebung gegen Einbrennen: Versatz des laufenden Bildes in DAC-Stufen
@@ -128,9 +129,10 @@ static void dacInit() {
   lastx = lasty = 0x80;
   beamTiming(g_beamNs, g_jumpSpeed);
   s_settleCycles = (uint32_t)((uint64_t)ZBLANK_SETTLE_NS * getCpuFrequencyMhz() / 1000ULL);
-  s_jumpSettleCycles = (uint32_t)((uint64_t)JUMP_SETTLE_NS * getCpuFrequencyMhz() / 1000ULL);
+  s_jumpSettleCycles = (uint32_t)((uint64_t)g_jumpSettleNs * getCpuFrequencyMhz() / 1000ULL);
   static_assert(FIXED_FPS >= 10 && FIXED_FPS <= 1000, "config.h: FIXED_FPS 10 bis 1000");
-  s_frameCycles = getCpuFrequencyMhz() * 1000000UL / FIXED_FPS;
+  s_cpuMhz = getCpuFrequencyMhz();
+  s_frameCycles = s_cpuMhz * 1000000UL / FIXED_FPS;
   s_deadline = s_frameStart = ESP.getCycleCount();
 }
 
@@ -234,7 +236,7 @@ static void zblankApply(bool on, bool activeHigh)
 // Die Sprungart hängt vom Oszilloskop-Profil ab (BOOT-Taster, g_scopeProfile):
 //   digital → harter Sprung: ein digitales Oszilloskop würde jeden Zwischenpunkt
 //             eines gefahrenen Sprungs als hellen Abtastpunkt zeigen. Danach
-//             JUMP_SETTLE_NS am Ziel verweilen, bis die Ausgangsstufe steht.
+//             g_jumpSettleNs am Ziel verweilen, bis die Ausgangsstufe steht.
 //   analog  → gebremster Sprung (JUMP_SPEED/JUMP_LANDING/JUMP_RAMP).
 // Mit Dunkeltastung (g_zblank) wird immer im Dunkeln hart gesprungen.
 static void IRAM_ATTR beamJump(int x2, int y2)
@@ -520,9 +522,17 @@ static float jumpSteps(float len, uint8_t speed)
   return steps;
 }
 
-// Längste flimmerfreie Verweilzeit (ns pro Schritt) für die aktuelle Rundtour
+// Längste flimmerfreie Verweilzeit (ns pro Schritt) für die aktuelle Rundtour.
+// Mit fester Bildrate (nur Profil DIGITAL) gilt statt FLICKER_MIN_FPS die feste
+// Bildrate: Ein Bild muss nur in 1/FIXED_FPS Sekunden passen.
+static int minFps(uint8_t profile, bool fixedFps)
+{
+  return profile == 1 && fixedFps ? FIXED_FPS : FLICKER_MIN_FPS;
+}
+
 static uint16_t flickerLimitNs(uint8_t tickPct, uint8_t digitPct, uint8_t handPct,
-                               uint8_t profile, uint8_t jumpSpeed, bool zblank)
+                               uint8_t profile, uint8_t jumpSpeed, bool zblank,
+                               bool fixedFps, uint16_t jumpSettleNs)
 {
 #if FLICKER_MIN_FPS > 0
   static float hands = -1;                                 // Zeigerlängen ändern sich nie
@@ -541,14 +551,15 @@ static uint16_t flickerLimitNs(uint8_t tickPct, uint8_t digitPct, uint8_t handPc
     jumps++;
     if (braked) steps += jumpSteps(tourGap(st, s_tour[(k + 1) % s_tourLen]), jumpSpeed);
   }
-  const float jumpNs = zblank ? (float)ZBLANK_SETTLE_NS : profile == 1 ? (float)JUMP_SETTLE_NS : 0.0f;
-  const float budgetNs = 1e9f / FLICKER_MIN_FPS * 0.85f - jumps * jumpNs;
+  const float jumpNs = zblank ? (float)ZBLANK_SETTLE_NS : profile == 1 ? (float)jumpSettleNs : 0.0f;
+  const float budgetNs = 1e9f / minFps(profile, fixedFps) * 0.85f - jumps * jumpNs;
   float lim = budgetNs / steps;
   if (lim < 1000) lim = 1000;                               // Untergrenze des Reglers
   if (lim > 10000) lim = 10000;
   return (uint16_t)lim;
 #else
   (void)tickPct; (void)digitPct; (void)handPct; (void)profile; (void)jumpSpeed; (void)zblank;
+  (void)fixedFps; (void)jumpSettleNs;
   return 10000;                                             // Flimmerschutz aus
 #endif
 }
@@ -561,6 +572,7 @@ static void IRAM_ATTR frameDone()
   g_frameCount = g_frameCount + 1;                     // für die Bildrate im Webinterface
 #if !defined EXCEL
   uint32_t now = ESP.getCycleCount();
+  g_drawUs = (now - s_frameStart) / s_cpuMhz;          // reine Zeichendauer, ohne Warten
   if (g_fixedFps && g_scopeProfile == 1) {
     const uint32_t end = s_frameStart + s_frameCycles;
     if ((int32_t)(now - end) < 0) {
@@ -605,7 +617,8 @@ static void IRAM_ATTR scopeTask(void *)
   uint8_t  builtJump = g_jumpSpeed;
   uint16_t limitNs = 10000;                               // Flimmerschutz: längste flimmerfreie Verweilzeit
   uint16_t loggedLimit = 0;                               // zuletzt gemeldete Begrenzung (0 = keine)
-  uint8_t  lTick = 0, lDigit = 0, lHand = 0, lProf = 0xFF, lJump = 0; bool lZ = false;
+  uint8_t  lTick = 0, lDigit = 0, lHand = 0, lProf = 0xFF, lJump = 0; bool lZ = false, lFix = false;
+  uint16_t lSettle = g_jumpSettleNs;
 
   for (;;) {
     // Zifferblatt gewechselt (Webinterface)? Rundtour zwischen zwei Bildern neu
@@ -625,10 +638,15 @@ static void IRAM_ATTR scopeTask(void *)
     // Flimmerschutz: Grenzwert neu rechnen, wenn sich Zifferblatt, Helligkeiten,
     // Profil, Rücklauf-Tempo oder Dunkeltastung geändert haben
     const uint8_t tick = g_tickPct, digit = g_digitPct, hand = g_handPct, prof = g_scopeProfile, jump = g_jumpSpeed;
-    const bool zb = g_zblank;
-    if (newLimit || tick != lTick || digit != lDigit || hand != lHand || prof != lProf || jump != lJump || zb != lZ) {
-      lTick = tick; lDigit = digit; lHand = hand; lProf = prof; lJump = jump; lZ = zb;
-      limitNs = flickerLimitNs(tick, digit, hand, prof, jump, zb);
+    const bool zb = g_zblank, fix = g_fixedFps;
+    const uint16_t settle = g_jumpSettleNs;
+    if (settle != lSettle) {                              // Verweilen nach Sprüngen geändert (Webinterface)
+      s_jumpSettleCycles = (uint32_t)((uint64_t)settle * getCpuFrequencyMhz() / 1000ULL);
+    }
+    if (newLimit || tick != lTick || digit != lDigit || hand != lHand || prof != lProf || jump != lJump || zb != lZ ||
+        fix != lFix || settle != lSettle) {
+      lTick = tick; lDigit = digit; lHand = hand; lProf = prof; lJump = jump; lZ = zb; lFix = fix; lSettle = settle;
+      limitNs = flickerLimitNs(tick, digit, hand, prof, jump, zb, fix, settle);
       g_beamMaxNs = limitNs;
     }
 
@@ -647,7 +665,7 @@ static void IRAM_ATTR scopeTask(void *)
       if (quiet) {}                                       // automatischer Zifferblattwechsel: nicht protokollieren
       else if (limited) logMsg(tr("[Scope] Flimmerschutz: Verweilzeit %u statt %u ns (mind. %d Bilder/s)",
                              "[Scope] flicker guard: dwell time %u instead of %u ns (at least %d frames/s)"),
-                          (unsigned)limited, (unsigned)setNs, FLICKER_MIN_FPS);
+                          (unsigned)limited, (unsigned)setNs, minFps(prof, fix));
       else         logMsg(tr("[Scope] Flimmerschutz: eingestellte Verweilzeit gilt wieder",
                              "[Scope] flicker guard: set dwell time applies again"));
     }
