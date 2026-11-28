@@ -80,7 +80,7 @@ h2.coll::after{content:"";width:8px;height:8px;margin:0 10px 4px 0;border:solid 
 .doc th{font-weight:600;text-align:left;color:var(--mute);border-bottom:1px solid var(--line);padding:6px 8px 6px 0}
 .doc td{border-top:1px solid var(--line);padding:6px 8px 6px 0;vertical-align:top}
 .doc tr:first-child td{border-top:0}
-.doc figure{margin:12px 0}.doc figure img{max-width:100%;height:auto;border-radius:8px}
+.doc figure{margin:12px 0}.doc figure img{max-width:100%;height:auto;border-radius:8px}.doc figure img.narrow{width:100%;max-width:340px;margin:0 auto}
 .doc figure img[src$=".svg"]{background:#fff}
 figure svg{display:block;margin:0 auto;max-width:100%}   /* eingebettete Grafiken (Farben und Schrift der Seite) */
 figure svg.thfig{width:min(100%,760px)!important}   /* Aufbauplan (Querformat): auf der Webseite höchstens 760 px breit */
@@ -341,7 +341,7 @@ Quellenverzeichnis, Anhang A (Startwerte, Schnittstellen, Dateien) und Anhang B 
  <li><b>Webinterface</b> für Handy und PC: Live-Vorschau, Status, alle Einstellungen, WLAN-Verwaltung, Debug-Protokoll. Deutsch und Englisch, hell und dunkel, als App auf dem Startbildschirm.</li>
  <li><b>Testbild</b> zum Einstellen des Oszilloskops, nach jedem Einschalten automatisch 10 Sekunden lang.</li>
 </ul>
-<figure><img loading="lazy" src="images/oled_normal.png"><figcaption>Abb. 2 – OLED im Betrieb</figcaption></figure>
+<figure><img loading="lazy" src="images/oled_normal.png" class="narrow"><figcaption>Abb. 2 – OLED im Betrieb</figcaption></figure>
 <figure><img loading="lazy" src="images/web_pc_hell.png"><figcaption>Abb. 3 – Webinterface am PC (helles Design)</figcaption></figure>
 </div><div data-l="en">
 <p>The <b>ESP32 Oscilloscope Clock</b> draws an analogue clock on the screen of an oscilloscope. The oscilloscope works in
@@ -366,7 +366,7 @@ interfaces, files) and appendix B (drilling template for printing).</p>
  <li><b>Web interface</b> for phone and PC: live preview, status, all settings, Wi-Fi management, debug log. German and English, light and dark, installable as an app on the home screen.</li>
  <li><b>Test pattern</b> for adjusting the oscilloscope, shown automatically for 10 seconds after every power-on.</li>
 </ul>
-<figure><img loading="lazy" src="images/oled_normal_en.png"><figcaption>Fig. 2 – OLED in operation</figcaption></figure>
+<figure><img loading="lazy" src="images/oled_normal_en.png" class="narrow"><figcaption>Fig. 2 – OLED in operation</figcaption></figure>
 <figure><img loading="lazy" src="images/web_pc_hell_en.png"><figcaption>Fig. 3 – Web interface on a PC (light theme)</figcaption></figure>
 </div></section></div>
 
@@ -1825,7 +1825,7 @@ Handy gemacht und lässt sich über „Zum Startbildschirm hinzufügen“ wie ei
 <p>Oben die Uhrzeit im 7-Segment-Stil, darunter Kalenderwoche und Datum mit kleinen 7-Segment-Ziffern, dann das WLAN und die Signalstärke. Ohne gültige Zeit steht
 dort „Keine NTP-Verbindung“, im Setup-WLAN der Netzname „ScopeClock-Setup“ und die Adresse. Helligkeit 0–100 %, Sekunden,
 Drehung um 180° und Pixelverschiebung gegen Einbrennen sind einstellbar.</p>
-<figure><img loading="lazy" src="images/oled_englisch_12h.png"><figcaption>Abb. 12 – OLED auf Englisch im 12-Stunden-Format</figcaption></figure>
+<figure><img loading="lazy" src="images/oled_englisch_12h.png" class="narrow"><figcaption>Abb. 12 – OLED auf Englisch im 12-Stunden-Format</figcaption></figure>
 <h3 id="kap9-3">9.3 BOOT-Taster</h3>
 <p><b>Kurz drücken</b> (unter 1 Sekunde) schaltet zum nächsten Zifferblatt – wie Wischen über die Vorschau im Webinterface; das Zifferblatt wird gespeichert.</p>
 <p><b>3 Sekunden halten</b> schaltet das Oszilloskop-Profil um (DIGITAL ↔ ANALOG). Ab 1 Sekunde zeigt das OLED den Wechsel mit Countdown 2, 1;
@@ -1857,7 +1857,7 @@ phones and can be added to the home screen like an app (“Add to home screen”
 <p>At the top the time in 7-segment style, below it the calendar week and date with small 7-segment digits, then the Wi-Fi network and the signal strength.
 Without a valid time it shows “No NTP connection”; in the setup network it shows the network name “ScopeClock-Setup” and the address.
 Brightness 0–100 %, seconds, rotation by 180° and pixel shifting against burn-in can be set.</p>
-<figure><img loading="lazy" src="images/oled_englisch_12h.png"><figcaption>Fig. 12 – OLED in English in 12-hour format</figcaption></figure>
+<figure><img loading="lazy" src="images/oled_englisch_12h.png" class="narrow"><figcaption>Fig. 12 – OLED in English in 12-hour format</figcaption></figure>
 <h3 id="kap9-3-en">9.3 BOOT button</h3>
 <p><b>A short press</b> (under 1 second) switches to the next dial – like swiping over the preview in the web interface; the dial is saved.</p>
 <p><b>Holding it for 3 seconds</b> switches the oscilloscope profile (DIGITAL ↔ ANALOG). From 1 second the OLED shows the change with a countdown

@@ -110,6 +110,8 @@ def chapters(path):
         # feste Breiten der PDF-Bilder entfernen
         content = re.sub(r'<table([^>]*)>', r'<div class="tw"><table\1>', content)
         content = content.replace('</table>', '</table></div>')
+        # schmale Bilder (unter 50 %, z. B. OLED-Fotos) bleiben schmal – so groß wie die OLED-Bilder im Raster (Abb. 13–15)
+        content = re.sub(r'(<img [^>]*?) style="width:([1-4]?\d)%"', r'\1 class="narrow"', content)
         content = re.sub(r'(<img [^>]*?) style="width:\d+%"', r'\1', content)
         content = re.sub(r'<img (?![^>]*loading=)', '<img loading="lazy" ', content)
         # Links auf die Projektseite selbst werden relativ (kein neuer Tab), z. B. Sketch-ZIP
