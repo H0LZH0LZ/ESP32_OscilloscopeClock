@@ -386,11 +386,11 @@ def verdrahtung():
     a(f"<text x='{RX-18}' y='{RY-28}' font-size='12' font-weight='bold' fill='#444'>Optional: Echtzeituhr DS3231 (ZS-042)</text>")
     a(f"<text x='{RX-18}' y='{RY-12}' font-size='11' fill='#444'>Knopfzelle CR2032 auf der Rückseite</text>")
     rpins = zs042(a, RX, RY, rw, rh)
-    # Klemmen P22 (rechts 3), P21 (rechts 6), GND (rechts 7): erst neben dem Board nach unten,
-    # unterhalb der OLED-Leitungen nach rechts, dann links an der Legende vorbei zum Modul
+    # Klemmen P22 (rechts 3), P21 (rechts 6), GND (rechts 7): neben dem Board gerade nach unten,
+    # unten mit einem Knick nach rechts ins Modul
     for n, rp, col, vx, hy, dx2 in (('SCL', 3, SCL, 734, 450, 824), ('SDA', 6, SDA, 726, 462, 816), ('GND', 7, '#111', 718, 474, 808)):
         terminal(X1, y(rp), col)
-        wire([(X1 + 10, y(rp)), (vx, y(rp)), (vx, hy), (dx2, hy), (dx2, rpins[n]), (RX - 6, rpins[n])], col, True)
+        wire([(X1 + 10, y(rp)), (vx, y(rp)), (vx, rpins[n]), (RX - 6, rpins[n])], col, True)   # nur ein Knick unten vor dem Modul
     # VCC von 3V3 (links oben): oben über das Board, zwischen Board und OLED gerade nach unten,
     # dann von links an VCC – wie die übrigen RTC-Leitungen
     terminal(X0, y(1), '#d62828')
