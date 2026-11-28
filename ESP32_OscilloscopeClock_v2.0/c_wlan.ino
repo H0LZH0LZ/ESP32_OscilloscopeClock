@@ -110,6 +110,7 @@ static void wifiStart()
                ARDUINO_EVENT_WIFI_STA_DISCONNECTED);
   WiFi.mode(WIFI_STA);                 // Client; das Setup-WLAN kommt bei Bedarf dazu
   WiFi.setSleep(false);                // kein Modem-Stromsparen: stabilere Verbindung (weniger BEACON_TIMEOUT), ca. 0,1 W mehr
+                                       // (Ausnahme Messbetrieb, siehe wifiPowerUpdate)
   WiFi.setHostname(s_host);            // Name in der Geräteliste des Routers (Einstellungen → System)
 
   // Gespeicherte Netze laden (bei WiFiMulti trägt sie der wifiTask ein)
@@ -189,6 +190,23 @@ static void mdnsStart()
   if (s_mdnsBusy) { s_mdnsAgain = true; return; }
   s_mdnsBusy = true;
   if (xTaskCreatePinnedToCore(mdnsTask, "mdns", 4096, nullptr, 1, nullptr, 0) != pdPASS) s_mdnsBusy = false;
+}
+
+// WLAN-Stromsparen nur im Messbetrieb (Profil DIGITAL mit fester Bildrate): Ein ständig
+// empfangendes Funkteil zieht unregelmäßig Strom, die Versorgung der DACs schwankt dann um
+// einige 10 mV – an einem Messgerät verschwimmen eng stehende Striche (III, IV). Mit
+// Modem-Stromsparen ist das Funkteil meist aus. Sonst bleibt es aus (stabilere Verbindung).
+// Läuft im uiTask einmal pro Sekunde.
+static void wifiPowerUpdate()
+{
+  static int8_t applied = -1;                          // -1 = noch nicht gesetzt (Start: aus)
+  const bool save = g_scopeProfile == 1 && g_fixedFps;
+  if (applied == (int8_t)save) return;
+  if (applied < 0 && !save) { applied = 0; return; }   // Startzustand aus wifiStart()
+  WiFi.setSleep(save);
+  applied = save;
+  logMsg(tr("[WiFi] Stromsparen %s (Messbetrieb: DIGITAL mit fester Bildrate)", "[WiFi] power saving %s (measuring mode: DIGITAL with fixed frame rate)"),
+         save ? tr("an", "on") : tr("aus", "off"));
 }
 
 // Schreibt Statusänderungen ins Log (aufgerufen 1× pro Sekunde):

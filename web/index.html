@@ -848,7 +848,7 @@ function renderSettings(){
  const dig=S.profile===1,hz=S.fixedFpsHz||50;
  $('sFfps').checked=!!S.fixedFps&&dig;$('sFfps').disabled=!dig;$('ffRow').classList.toggle('off',!dig);
  // Verweilen nach Sprüngen: nur DIGITAL ohne Dunkeltastung (dort gilt die Einschwingzeit der Dunkeltastung)
- const jsOn=dig&&!zb;$('sJs').value=S.jumpSettleNs??2000;$('vJs').textContent=fmtUs(S.jumpSettleNs??2000);
+ const jsOn=dig&&!zb;$('sJs').value=S.jumpSettleNs??10000;$('vJs').textContent=fmtUs(S.jumpSettleNs??10000);
  $('sJs').disabled=!jsOn;$('jsRow').classList.toggle('off',!jsOn);
  $('jsHint').textContent=jsOn?t('So lange bleibt der Strahl nach jedem Sprung am Ziel stehen, bis der Ausgang nachgekommen ist. Sind Linienanfänge oder Ziffern verbogen, Wert erhöhen.'):t('Nur im Profil DIGITAL ohne Dunkeltastung. Der Wert bleibt gespeichert.');
  $('ffHint').textContent=dig?t('Jedes Bild dauert genau')+' 1/'+hz+' s. '+t('Digitale Oszilloskope und USB-Messgeräte zeigen dann in jeder Aufnahme ein ganzes Bild – das Flackern verschwindet.'):t('Nur im Profil DIGITAL: Auf einer Röhre würde der wartende Strahl einen hellen Punkt einbrennen.')+(S.fixedFps?' '+t('Die Einstellung bleibt gespeichert.'):'');

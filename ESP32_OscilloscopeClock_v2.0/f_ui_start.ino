@@ -95,6 +95,7 @@ static void uiTask(void *)
       lastFrames = f;
       lastLog = now;
       wifiLogChanges();
+      wifiPowerUpdate();
       webApManage();
       scopeShiftUpdate();
       dialAutoUpdate();

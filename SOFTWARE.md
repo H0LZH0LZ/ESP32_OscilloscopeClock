@@ -318,7 +318,7 @@ Knopf „Auf Standardwerte zurücksetzen“: Er löscht nur die gespeicherten We
 | Helligkeit Ziffern | `digit` | 0–100 % (0 = aus) | `g_digitPct`: Verweilzeit der Ziffern in der Rundtour |
 | Dunkeltastung (Z-Eingang) | `zbl`, `zhi` | an/aus; High oder Low = dunkel | `g_zblank`, `g_zblankHigh`: `zblankApply()` schaltet GPIO `ZBLANK_PIN` (27) als Ausgang bzw. hochohmig; `beamJump()` springt dann im Dunkeln. Nur mit drittem Kabel zum Z-Eingang |
 | Verweilen nach Sprüngen | `jset` | 0–20000 ns | `g_jumpSettleNs`: nur Profil DIGITAL ohne Dunkeltastung; `beamJump()` hält den Strahl so lange am Sprungziel |
-| Feste Bildrate für Messgeräte | `ffps` | an/aus | `g_fixedFps`: nur im Profil DIGITAL wirksam; `frameDone()` wartet am Bildende, bis 1/`FIXED_FPS` (50) s seit Bildbeginn vergangen ist; der Flimmerschutz rechnet dann mit 50 statt 75 Bildern/s |
+| Feste Bildrate für Messgeräte | `ffps` | an/aus | `g_fixedFps`: nur im Profil DIGITAL wirksam; `frameDone()` wartet am Bildende, bis 1/`FIXED_FPS` (50) s seit Bildbeginn vergangen ist; der Flimmerschutz rechnet dann mit 50 statt 75 Bildern/s; `wifiPowerUpdate()` schaltet dann das WLAN-Stromsparen ein |
 | Rücklauf-Tempo | `jump` | 0 (sofortiger Sprung) – 48 (× Zeichentempo) | `g_jumpSpeed`, nur im Profil ANALOG wirksam. Bei DIGITAL zeigt der Regler ausgegraut 0 (sofortiger Sprung); der ANALOG-Wert bleibt gespeichert und erscheint beim Zurückschalten wieder |
 | Zeitzone | `tz` | Liste `TIMEZONES[]` (bzw. `TZ_INFO`) | `configTzTime()` neu |
 | Echtzeituhr (RTC) | `rtc` | an/aus | `rtcApply()`: DS3231 an I²C GPIO21/22 nutzen (siehe Abschnitt Echtzeituhr) |

@@ -325,7 +325,7 @@ that group; Wi-Fi networks are kept.
 | Numeral brightness („Helligkeit Ziffern“) | `digit` | 0–100 % (0 = off) | `g_digitPct`: dwell time of the numerals in the round trip |
 | Z blanking („Dunkeltastung (Z-Eingang)“) | `zbl`, `zhi` | on/off; high or low = dark | `g_zblank`, `g_zblankHigh`: `zblankApply()` switches GPIO `ZBLANK_PIN` (27) to output or high impedance; `beamJump()` then jumps in the dark. Only with a third wire to the Z input |
 | Dwell after jumps („Verweilen nach Sprüngen“) | `jset` | 0–20000 ns | `g_jumpSettleNs`: profile DIGITAL without Z blanking only; `beamJump()` holds the beam at the jump target this long |
-| Fixed frame rate („Feste Bildrate für Messgeräte“) | `ffps` | on/off | `g_fixedFps`: effective only in profile DIGITAL; `frameDone()` waits at the end of the frame until 1/`FIXED_FPS` (50) s has passed since the frame began; the flicker guard then works with 50 instead of 75 frames/s |
+| Fixed frame rate („Feste Bildrate für Messgeräte“) | `ffps` | on/off | `g_fixedFps`: effective only in profile DIGITAL; `frameDone()` waits at the end of the frame until 1/`FIXED_FPS` (50) s has passed since the frame began; the flicker guard then works with 50 instead of 75 frames/s; `wifiPowerUpdate()` then enables Wi-Fi power saving |
 | Retrace speed („Rücklauf-Tempo“) | `jump` | 0 (instant jump) – 48 (× drawing speed) | `g_jumpSpeed`, only effective in profile ANALOG. With DIGITAL the slider shows a greyed-out 0 (instant jump); the ANALOG value stays saved and reappears when switching back |
 | Time zone („Zeitzone“) | `tz` | list `TIMEZONES[]` (or `TZ_INFO`) | `configTzTime()` again |
 | Real-time clock („Echtzeituhr (RTC)“) | `rtc` | on/off | `rtcApply()`: use the DS3231 on I²C GPIO21/22 (see section real-time clock) |

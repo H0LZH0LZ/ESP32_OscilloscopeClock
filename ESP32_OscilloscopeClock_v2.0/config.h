@@ -129,7 +129,7 @@ static_assert(BUTTON_FACTORY_MS >= BUTTON_LONG_MS + 5000, "config.h: BUTTON_FACT
 // Oszilloskop den Anfang jedes Linienzugs verbogen oder als Abtastpunkte zwischen
 // Start und Ziel. Startwert; einstellbar im Webinterface (0–20 µs, „Verweilen nach
 // Sprüngen“). 0 = kein Verweilen (harter Sprung wie im Original).
-#define JUMP_SETTLE_NS 2000
+#define JUMP_SETTLE_NS 10000
 
 // ---- Feste Bildrate für Messgeräte (nur Profil DIGITAL) --------------------
 // Jedes Bild dauert genau 1/FIXED_FPS Sekunden: Danach wartet der Strahl am Endpunkt
