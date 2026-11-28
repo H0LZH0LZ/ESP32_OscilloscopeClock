@@ -1072,7 +1072,7 @@ says “[RTC] no DS3231 found” although the module is fitted, check the SDA an
 <p>The clock also sends the same messages over USB – already at start-up and even without Wi-Fi. On the
 <a href="https://h0lzh0lz.github.io/ESP32_OscilloscopeClock/#kap11">project page</a> you can read them directly in the browser
 (Chrome or Edge on a PC): connect the ESP32 via USB, click <b>“Connect console”</b> and choose the port. <b>“Restart”</b> restarts the
-clock so the first lines are visible too; <b>“Download”</b> saves the messages as a text file, e.g. for a bug report. Close programs
+clock so the first lines are visible too; <b>“Download”</b> saves the messages as a text file, e.g. for a bug report. If the clock restarts as soon as you connect, the USB driver toggled the reset line – harmless. Close programs
 that are using the port (such as the serial monitor of the Arduino IDE) first.</p>
 <!-- KONSOLE -->
 
