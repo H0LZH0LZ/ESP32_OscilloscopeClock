@@ -10,7 +10,7 @@ name: Firmware und Doku bauen
 
 on:
   push:
-    branches: [main, claude/esp32-oscilloscope-clock-8t207x]   # nach dem Umbenennen gilt main
+    branches: [main]
     paths:
       - 'ESP32_OscilloscopeClock_v2.0/**'
       - 'web/**'

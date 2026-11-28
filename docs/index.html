@@ -9,6 +9,7 @@
      Seitenmenü (Abschnitte, Sprache, Darstellung), Abschnitte als Karten. Die interaktive Vorschau gibt es
      auf der Testseite (demo/). Deutsch/Englisch: Texte stehen doppelt (data-l). -->
 <script>try{const m=localStorage.getItem('theme');if(m==='light'||m==='dark'){document.documentElement.dataset.theme=m;document.documentElement.style.colorScheme=m}
+ if(localStorage.getItem('navoff')==='1')document.documentElement.classList.add('navoff');   // Seitenmenü eingeklappt (breite Bildschirme)
  const l=localStorage.getItem('lang');document.documentElement.lang=l==='de'||l==='en'?l:((navigator.language||'de').slice(0,2)==='de'?'de':'en')}catch(e){}</script>
 <style>
 /* Schrift: Raleway (SIL OFL 1.1), verkleinert wie im Webinterface als "ScopeClock Sans";
@@ -189,8 +190,11 @@ a.row>span:last-child{font-size:18px}
 /* Breite Bildschirme: Menü bleibt links stehen */
 @media (min-width:1100px){
  #nav{transform:none;width:280px;z-index:20;top:calc(env(safe-area-inset-top) + 64px);padding-top:16px}   /* unter der Titelleiste: scrollt nicht dahinter */
- #menuBtn{display:none}
- h1{padding-left:24px}
+ /* Menü lässt sich mit ☰ einklappen (html.navoff, gemerkt in localStorage) – der Inhalt rückt dann nach links */
+ #nav{transition:transform .25s ease,visibility 0s}
+ main,footer.copy{transition:margin-left .25s ease}
+ html.navoff #nav{transform:translateX(-105%);visibility:hidden;transition:transform .25s ease,visibility 0s .25s}
+ html.navoff main,html.navoff footer.copy{margin-left:0}
  main{margin-left:280px;max-width:none;padding:calc(80px + env(safe-area-inset-top)) 40px 40px}
  main>*:not(h1){max-width:900px;margin-left:auto;margin-right:auto}   /* Inhalt mittig wie im Webinterface */
  #shade{display:none}}
@@ -205,7 +209,7 @@ footer.copy{text-align:center;font-size:12px;color:var(--mute);opacity:.7;paddin
    Farbe der Titelleiste bzw. Fußzeile; die Seite selbst trägt ihren Hintergrund auf <body> */
 html{background:var(--card)}body{min-height:100vh}   /* Safari zeigt beim Herunterziehen (Aktualisieren) über dem Seitenrand die Farbe von <html>:
    so wirkt die Titelleiste dabei nur höher statt einer Lücke; die Seite selbst trägt ihren Hintergrund auf <body> */
-@media (min-width:1100px){footer.copy{margin-left:280px}}
+@media (min-width:1100px){footer.copy{margin-left:280px}html.navoff footer.copy{margin-left:0}}
 </style>
 </head>
 <body>
@@ -2473,9 +2477,15 @@ byte the same image as the Arduino software. The firmware now runs on the first 
 <script>
 const $=id=>document.getElementById(id),root=document.documentElement;
 // Seitenmenü öffnen/schließen
-function menu(o){$('nav').classList.toggle('open',o);$('shade').classList.toggle('open',o);$('menuBtn').setAttribute('aria-expanded',o);
- $('nav').setAttribute('aria-hidden',!o);$('menuBtn').textContent=o?'✕':'☰'}
-$('menuBtn').onclick=()=>menu(!$('nav').classList.contains('open'));$('shade').onclick=()=>menu(false);$('navClose').onclick=()=>{menu(false);$('menuBtn').focus()};
+// Seitenmenü: auf dem Handy eine Schublade (.open), auf breiten Bildschirmen fest links –
+// dort klappt ☰ es ein und aus (html.navoff, gemerkt in localStorage)
+const wideNav=matchMedia('(min-width:1100px)'),docEl=document.documentElement;
+function syncNav(){const w=wideNav.matches,on=w?!docEl.classList.contains('navoff'):$('nav').classList.contains('open');
+ $('menuBtn').setAttribute('aria-expanded',on);$('nav').setAttribute('aria-hidden',!on);$('menuBtn').textContent=!w&&on?'✕':'☰'}
+function menu(o){$('nav').classList.toggle('open',o);$('shade').classList.toggle('open',o);syncNav()}
+wideNav.addEventListener('change',syncNav);syncNav();
+$('menuBtn').onclick=()=>{if(wideNav.matches){const off=docEl.classList.toggle('navoff');try{localStorage.setItem('navoff',off?'1':'0')}catch(x){}syncNav()}
+ else menu(!$('nav').classList.contains('open'))};$('shade').onclick=()=>menu(false);$('navClose').onclick=()=>{menu(false);$('menuBtn').focus()};
 addEventListener('keydown',e=>{if(e.key==='Escape'&&$('nav').classList.contains('open'))menu(false)});
 document.addEventListener('keydown',e=>{if(e.key==='Escape')menu(false)});
 // Abschnitte: Klick springt (Überschrift landet unter der Titelzeile), Menü schließt
