@@ -205,8 +205,8 @@ static void wifiPowerUpdate()
   if (applied < 0 && !save) { applied = 0; return; }   // Startzustand aus wifiStart()
   WiFi.setSleep(save);
   applied = save;
-  logMsg(tr("[WiFi] Stromsparen %s (Messbetrieb: DIGITAL mit fester Bildrate)", "[WiFi] power saving %s (measuring mode: DIGITAL with fixed frame rate)"),
-         save ? tr("an", "on") : tr("aus", "off"));
+  if (save) logMsg("%s", tr("[WiFi] Stromsparen an (Messbetrieb: DIGITAL mit fester Bildrate)", "[WiFi] power saving on (measuring mode: DIGITAL with fixed frame rate)"));
+  else      logMsg("%s", tr("[WiFi] Stromsparen aus (normaler Betrieb)", "[WiFi] power saving off (normal operation)"));
 }
 
 // Schreibt Statusänderungen ins Log (aufgerufen 1× pro Sekunde):
