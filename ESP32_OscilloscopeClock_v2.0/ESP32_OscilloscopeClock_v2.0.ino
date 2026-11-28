@@ -2608,7 +2608,7 @@ static void buttonPoll()
         const uint8_t d = (uint8_t)((g_dialStyle + 1) % DIAL_STYLES);
         g_dialStyle = d;
         saveSetting("dial", d);
-        logMsg(tr("[Taster] Zifferblatt %u von %d", "[Button] dial %u of %d"), (unsigned)d + 1, DIAL_STYLES);
+        logMsg(tr("[Taster] Zifferblatt: %s, gespeichert", "[Button] dial: %s, saved"), dialName(d));
       }
     }
     s_btnDownSince = 0; s_btnHandled = false; return;
