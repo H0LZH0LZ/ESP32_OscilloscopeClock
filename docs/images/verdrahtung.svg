@@ -643,7 +643,7 @@
 <circle cx='370' cy='130' r='8' fill='#7fd18c' stroke='#4aa35a'/><circle cx='370' cy='130' r='6' fill='#dfe3e6' stroke='#7b8187'/>
 <line x1='366' y1='130' x2='374' y2='130' stroke='#5b6066' stroke-width='1.6'/><line x1='370' y1='126' x2='370' y2='134' stroke='#5b6066' stroke-width='1.6'/>
 <circle cx='370' cy='130' r='3' fill='#d62828' stroke='#5b6066' stroke-width='.8'/>
-<polyline points='360,130 360,66 726,66 726,763.8303030303031 900,763.8303030303031' fill='none' stroke='#d62828' stroke-width='3' stroke-linejoin='round' stroke-dasharray="8 6"/>
+<polyline points='360,130 323,130 323,66 726,66 726,763.8303030303031 900,763.8303030303031' fill='none' stroke='#d62828' stroke-width='3' stroke-linejoin='round' stroke-dasharray="8 6"/>
 <line x1='862' y1='420' x2='888' y2='420' stroke='#d62828' stroke-width='4'/><text x='894' y='424' font-size='11'>5V → OLED VCC</text>
 <line x1='862' y1='442' x2='888' y2='442' stroke='#111' stroke-width='4'/><text x='894' y='446' font-size='11'>GND (Masse)</text>
 <line x1='862' y1='464' x2='888' y2='464' stroke='#d62828' stroke-width='4'/><text x='894' y='468' font-size='11'>P25 (DAC1) → X</text>
