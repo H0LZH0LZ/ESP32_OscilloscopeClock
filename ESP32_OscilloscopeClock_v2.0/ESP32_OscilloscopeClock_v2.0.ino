@@ -38,7 +38,7 @@
   Von Core 0 nach Core 1 gehen nur einzelne Werte, alle atomar lesbar (≤ 32 Bit):
   g_timePacked (Stunde/Minute/Sekunde, einmal pro Bild gelesen), g_scopeProfile,
   g_dialStyle, g_testPattern sowie die Einstellungen g_beamNs, g_handPct,
-  g_tickPct, g_digitPct, g_jumpSpeed, g_zblank, g_zblankHigh. Der Zeichenpfad
+  g_tickPct, g_digitPct, g_jumpSpeed, g_zblank, g_zblankHigh, g_fixedFps. Der Zeichenpfad
   muss nie warten; geänderte Werte übernimmt er spätestens zwischen zwei Bildern.
 
   ---------------------------------------------------------------------------
@@ -187,6 +187,7 @@ static volatile uint8_t  g_handPct   = HAND_BRIGHT_PCT;    // Helligkeit Stunden
 static volatile uint8_t  g_tickPct   = TICK_BRIGHT_PCT;    // Helligkeit Minutenstriche (%)
 static volatile uint8_t  g_digitPct  = DIGIT_BRIGHT_PCT;   // Helligkeit Ziffern (%)
 static volatile uint8_t  g_jumpSpeed = JUMP_SPEED;         // Rücklauf-Tempo (Profil ANALOG), 0 = hart
+static volatile bool     g_fixedFps  = FIXED_FPS_ENABLE;   // feste Bildrate für Messgeräte (nur Profil DIGITAL)
 static volatile bool     g_zblank    = ZBLANK_ENABLE;      // Dunkeltastung über den Z-Eingang an (GPIO ZBLANK_PIN)
 static volatile bool     g_zblankHigh = ZBLANK_ACTIVE_HIGH; // true = High-Pegel macht dunkel, false = Low-Pegel
 // Bildverschiebung gegen Einbrennen: Versatz des ganzen Bildes in DAC-Stufen.

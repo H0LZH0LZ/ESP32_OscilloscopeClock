@@ -211,8 +211,10 @@ Ein Bild dauert ca. 4,9 ms, mit römischen Ziffern ca. 5,6 ms.
 - Die Eingänge sind **differenziell**: 1+ an GPIO25 (X), **1− an GND**; 2+ an GPIO26 (Y),
   **2− an GND**. Zusätzlich das GND-Kabel des AD2 an GND des ESP32.
 - WaveForms → Scope: Range 500 mV/Div, Offset so, dass das Bild mittig steht, Time → Base 2 ms/Div, Samples 8 Ki
-  (Rate 400 kHz), Mode Repeated, Trigger Auto, XY-Ansicht einschalten (View → XY). Das Fenster von
-  20 ms enthält rund vier ganze Bilder – das Bild flackert kaum noch.
+  (Rate 400 kHz), Mode Repeated, Trigger Auto, XY-Ansicht einschalten (View → XY). Das Fenster
+  umfasst 20 ms.
+- Im Webinterface **Feste Bildrate für Messgeräte** einschalten (nur im Profil DIGITAL): Jedes Bild
+  dauert dann genau 20 ms, jede Aufnahme zeigt genau ein ganzes Bild – das Flackern verschwindet.
 - Im Webinterface Profil DIGITAL und Verweilzeit 6–7 µs: Bei 400 kHz fallen so gut zwei Messwerte auf
   jeden Schritt der Uhr; die einzelnen Punkte auf den Sprüngen zwischen den Linien werden seltener
   (ganz verschwinden sie ohne Z-Eingang nicht). Mehr Punkte liefert die Gerätekonfiguration mit

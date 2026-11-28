@@ -181,7 +181,7 @@ Quellenverzeichnis, Anhang A (Startwerte, Schnittstellen, Dateien) und Anhang B 
  <li><b>Webinterface</b> für Handy und PC: Live-Vorschau, Status, alle Einstellungen, WLAN-Verwaltung, Debug-Protokoll. Deutsch und Englisch, hell und dunkel, als App auf dem Startbildschirm.</li>
  <li><b>Testbild</b> zum Einstellen des Oszilloskops, nach jedem Einschalten automatisch 10 Sekunden lang.</li>
 </ul>
-<figure><img src="images/oled_normal.png" style="width:45%"><figcaption>Abb. 2 – OLED im Betrieb</figcaption></figure>
+<figure><img src="images/oled_normal.png" style="width:34%"><figcaption>Abb. 2 – OLED im Betrieb</figcaption></figure>
 <figure><img src="images/web_pc_hell.png" style="width:100%"><figcaption>Abb. 3 – Webinterface am PC (helles Design)</figcaption></figure>
 
 
@@ -276,7 +276,8 @@ solange das Sprünge spart (2-opt-Verfahren). Das Protokoll meldet das Ergebnis,
 <p>Wie gesprungen wird, bestimmt das <b>Oszilloskop-Profil</b>. Im Profil <b>ANALOG</b> (Röhren-Oszilloskope) fährt der Strahl den
 Sprung mit 24-facher Zeichengeschwindigkeit und bremst auf den letzten Stufen ab, damit auch eine träge Ablenkung sauber am Ziel
 ankommt; die Spur ist dabei nur etwa 1/24 so hell wie eine Linie. Im Profil <b>DIGITAL</b> springt der Strahl hart in einem Schritt –
-ein digitales Oszilloskop würde sonst die Zwischenwerte als Punkte anzeigen. Wer einen Z-Eingang am Oszilloskop hat, kann zusätzlich
+ein digitales Oszilloskop würde sonst die Zwischenwerte als Punkte anzeigen – und bleibt dann 2 µs am Ziel stehen, bis die
+Ausgangsstufe nachgekommen ist. Wer einen Z-Eingang am Oszilloskop hat, kann zusätzlich
 die <b>Dunkeltastung</b> an GPIO27 einschalten: Während eines Sprungs wird der Strahl dunkelgeschaltet, nach dem Sprung wartet die
 Firmware 5 µs, bis die Ablenkung sich beruhigt hat.</p>
 <h3>2.7 Uhrzeit</h3>
@@ -302,8 +303,8 @@ Die Pixelverschiebung versetzt die Anzeige jede Minute um einen Pixel, damit kei
 landen in einem 8-KB-Ringpuffer, den der Debug-Bereich anzeigt.</p>
 <p><b>Vektordaten:</b> Zifferblatt, Ziffern, Zeiger und Testbild sind eigene Zeichnungen, erzeugt mit <code>tools/gen_vectors.py</code>
 (Koordinaten 0–255, 8 Bit je Achse).</p>
-<p><b>Speicher:</b> Programmspeicher 1.252.290 Byte (95 % beim Standard-Partitionsschema, ca. 39 % mit „Huge APP“), globale Variablen
-75.764 Byte (23 %). Die Webseite liegt gzip-komprimiert im Flash (26 KB), die Schrift (Raleway, auf die benötigten Zeichen reduziert) als WOFF2 (30 KB).</p>
+<p><b>Speicher:</b> Programmspeicher 1.253.802 Byte (95 % beim Standard-Partitionsschema, ca. 39 % mit „Huge APP“), globale Variablen
+75.772 Byte (23 %). Die Webseite liegt gzip-komprimiert im Flash (26 KB), die Schrift (Raleway, auf die benötigten Zeichen reduziert) als WOFF2 (30 KB).</p>
 
 <h2>3 Stand der Technik</h2>
 <h3>3.1 Die ursprüngliche Oscilloscope Clock</h3>
@@ -743,8 +744,8 @@ neue Version die ZIP-Datei erneut herunterladen und importieren.</p>
 <h3>6.4 Partitionsschema: zwei Varianten</h3>
 <table style="break-inside:avoid">
  <tr><th>Variante</th><th>Arduino IDE: Partition Scheme</th><th>PlatformIO</th><th>Programmspeicher</th></tr>
- <tr><td><b>A – Huge APP</b> (empfohlen)</td><td>„Huge APP (3MB No OTA/1MB SPIFFS)“</td><td><code>pio run -t upload</code></td><td>1.252.290 von 3.145.728 Byte (<b>39 %</b>)</td></tr>
- <tr><td><b>B – Standard</b></td><td>„Default 4MB with spiffs (1.2MB APP/1.5MB SPIFFS)“ – Voreinstellung, nichts umstellen</td><td><code>pio run -e standard -t upload</code></td><td>1.252.290 von 1.310.720 Byte (<b>95 %</b>)</td></tr>
+ <tr><td><b>A – Huge APP</b> (empfohlen)</td><td>„Huge APP (3MB No OTA/1MB SPIFFS)“</td><td><code>pio run -t upload</code></td><td>1.253.802 von 3.145.728 Byte (<b>39 %</b>)</td></tr>
+ <tr><td><b>B – Standard</b></td><td>„Default 4MB with spiffs (1.2MB APP/1.5MB SPIFFS)“ – Voreinstellung, nichts umstellen</td><td><code>pio run -e standard -t upload</code></td><td>1.253.802 von 1.310.720 Byte (<b>95 %</b>)</td></tr>
 </table>
 <p>Beide Varianten laufen gleich. A lässt rund 1,9 MB Platz für Erweiterungen; die Uhr nutzt weder OTA-Updates noch
 SPIFFS, deshalb fehlt dabei nichts. B funktioniert ohne Umstellen, hat aber nur noch etwa 64 KB Reserve. Ein Wechsel
@@ -888,7 +889,7 @@ sind Startwerte für Abschnitt 8.4.</p>
  <li><b>HP 54200A</b> (digital, mit Bildröhre): X/Y-Möglichkeiten im Handbuch prüfen; unendliches Nachleuchten sammelt das Bild über
  mehrere Aufnahmen. Keine Helligkeitsabstufung – Zeigerhelligkeit 100 %. Wegen der Röhre die Bildverschiebung eingeschaltet lassen.</li>
  <li><b>Digilent Analog Discovery 2</b> (USB-Messgerät): Eingänge sind differenziell – 1+ an X, 1− an GND, 2+ an Y, 2− an GND,
- zusätzlich GND verbinden. WaveForms: 500 mV/Div, Offset so, dass das Bild mittig steht, Time → Base 2 ms/Div, Samples 8 Ki (Rate 400 kHz), Mode Repeated, Trigger Auto, View → XY – das Messfenster umfasst so mehrere ganze Bilder. Profil DIGITAL, Zeigerhelligkeit 100 %, Verweilzeit 6–7 µs: Die Linien bekommen mehr Messpunkte, die einzelnen Punkte auf den Sprüngen zwischen den Linien fallen weniger auf (ganz verschwinden sie ohne Z-Eingang nicht).</li>
+ zusätzlich GND verbinden. WaveForms: 500 mV/Div, Offset so, dass das Bild mittig steht, Time → Base 2 ms/Div, Samples 8 Ki (Rate 400 kHz), Mode Repeated, Trigger Auto, View → XY – das Messfenster umfasst so 20 ms. Profil DIGITAL, Zeigerhelligkeit 100 %, <b>Feste Bildrate für Messgeräte</b> an (dann dauert jedes Bild genau 20 ms und jede Aufnahme zeigt ein ganzes Bild – das Flackern verschwindet), Verweilzeit 6–7 µs: Die Linien bekommen mehr Messpunkte, die einzelnen Punkte auf den Sprüngen zwischen den Linien fallen weniger auf (ganz verschwinden sie ohne Z-Eingang nicht).</li>
 </ul>
 <figure><img src="images/ad2_waveforms.png" style="width:100%"><figcaption>Abb. 9 – Analog Discovery 2 in WaveForms: links der Zeitverlauf von X (orange) und Y (blau), rechts die XY-Ansicht mit dem Zifferblatt; Einstellungen rechts (Base 2 ms/Div, 8 Ki Samples, 400 kHz). Die vereinzelten Punkte zwischen den Ziffern sind die Sprünge des Strahls.</figcaption></figure>
 
@@ -911,7 +912,7 @@ Handy gemacht und lässt sich über „Zum Startbildschirm hinzufügen“ wie ei
 <p>Oben die Uhrzeit im 7-Segment-Stil, darunter Kalenderwoche und Datum mit kleinen 7-Segment-Ziffern, dann das WLAN und die Signalstärke. Ohne gültige Zeit steht
 dort „Keine NTP-Verbindung“, im Setup-WLAN der Netzname „ScopeClock-Setup“ und die Adresse. Helligkeit 0–100 %, Sekunden,
 Drehung um 180° und Pixelverschiebung gegen Einbrennen sind einstellbar.</p>
-<figure><img src="images/oled_englisch_12h.png" style="width:30%"><figcaption>Abb. 12 – OLED auf Englisch im 12-Stunden-Format</figcaption></figure>
+<figure><img src="images/oled_englisch_12h.png" style="width:25%"><figcaption>Abb. 12 – OLED auf Englisch im 12-Stunden-Format</figcaption></figure>
 <h3>9.3 BOOT-Taster</h3>
 <p><b>Kurz drücken</b> (unter 1 Sekunde) schaltet zum nächsten Zifferblatt – wie Wischen über die Vorschau im Webinterface; das Zifferblatt wird gespeichert.</p>
 <p><b>3 Sekunden halten</b> schaltet das Oszilloskop-Profil um (DIGITAL ↔ ANALOG). Ab 1 Sekunde zeigt das OLED den Wechsel mit Countdown 2, 1;
@@ -961,6 +962,7 @@ beschrieben wird. Jede Gruppe hat „Auf Standardwerte zurücksetzen“; danach 
  <tr><td>Rücklauf-Tempo</td><td>0–48 (24)</td><td>Nur im Profil ANALOG: wie schnell der Strahl zwischen zwei Linien springt (Vielfaches des Zeichentempos).
  <b>Schneller</b> = schwächere Rücklaufspur; ist das Oszilloskop dafür zu langsam, entstehen kleine „Haken“ an den
  Linienanfängen – dann Wert verringern (z. B. 12). 0 = harter Sprung. Im Profil DIGITAL und bei Dunkeltastung ausgegraut, der Wert bleibt gespeichert.</td></tr>
+ <tr><td>Feste Bildrate für Messgeräte</td><td>an / aus (aus)</td><td>Nur im Profil <b>DIGITAL</b>: Jedes Bild dauert genau 1/50 s, danach wartet der Strahl in der Mitte. Digitale Oszilloskope und USB-Messgeräte zeigen so in jeder Aufnahme ein ganzes Bild ohne Flackern. Bei ANALOG ausgegraut (heller Punkt auf der Röhre).</td></tr>
  <tr><td>Dunkeltastung (Z-Eingang)</td><td>an / aus (aus); High oder Low = dunkel (High)</td><td>Nur mit einem <b>dritten Kabel</b> von GPIO27 (Klemme P27) zum Z-Eingang des Oszilloskops – im beschriebenen Aufbau nicht vorhanden. Schaltet den Strahl bei jedem Sprung aus, die Rücklaufspuren verschwinden. Pegel laut Handbuch des Oszilloskops; ausgeschaltet ist GPIO27 hochohmig.</td></tr>
 </table>
 

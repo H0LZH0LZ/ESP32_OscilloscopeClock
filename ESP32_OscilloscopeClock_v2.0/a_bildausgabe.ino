@@ -61,6 +61,9 @@ static uint32_t s_stepCycles = 0;   // Verweilzeit eines Schreibschritts (BEAM_N
 // r = JUMP_RAMP und mehr → volle Sprunggeschwindigkeit, r = 0 → JUMP_LANDING
 static uint32_t s_jumpCycles[JUMP_RAMP + 1];
 static uint32_t s_settleCycles = 0; // Einschwingzeit bei Dunkeltastung
+static uint32_t s_jumpSettleCycles = 0; // Verweilen am Sprungziel im Profil DIGITAL (JUMP_SETTLE_NS)
+static uint32_t s_frameCycles = 0;  // Bilddauer bei fester Bildrate (1/FIXED_FPS)
+static uint32_t s_frameStart  = 0;  // Beginn des laufenden Bildes
 static uint32_t s_deadline   = 0;   // Zieltermin des aktuellen Schritts
 
 // Bildverschiebung gegen Einbrennen: Versatz des laufenden Bildes in DAC-Stufen
@@ -125,7 +128,10 @@ static void dacInit() {
   lastx = lasty = 0x80;
   beamTiming(g_beamNs, g_jumpSpeed);
   s_settleCycles = (uint32_t)((uint64_t)ZBLANK_SETTLE_NS * getCpuFrequencyMhz() / 1000ULL);
-  s_deadline = ESP.getCycleCount();
+  s_jumpSettleCycles = (uint32_t)((uint64_t)JUMP_SETTLE_NS * getCpuFrequencyMhz() / 1000ULL);
+  static_assert(FIXED_FPS >= 10 && FIXED_FPS <= 1000, "config.h: FIXED_FPS 10 bis 1000");
+  s_frameCycles = getCpuFrequencyMhz() * 1000000UL / FIXED_FPS;
+  s_deadline = s_frameStart = ESP.getCycleCount();
 }
 
 // Gibt einen Strahlpunkt aus und hält ihn 'cycles' CPU-Takte lang.
@@ -227,7 +233,8 @@ static void zblankApply(bool on, bool activeHigh)
 // Sprung (Rücklauf) zum Punkt (x2,y2) – siehe Regel 5.
 // Die Sprungart hängt vom Oszilloskop-Profil ab (BOOT-Taster, g_scopeProfile):
 //   digital → harter Sprung: ein digitales Oszilloskop würde jeden Zwischenpunkt
-//             eines gefahrenen Sprungs als hellen Abtastpunkt zeigen.
+//             eines gefahrenen Sprungs als hellen Abtastpunkt zeigen. Danach
+//             JUMP_SETTLE_NS am Ziel verweilen, bis die Ausgangsstufe steht.
 //   analog  → gebremster Sprung (JUMP_SPEED/JUMP_LANDING/JUMP_RAMP).
 // Mit Dunkeltastung (g_zblank) wird immer im Dunkeln hart gesprungen.
 static void IRAM_ATTR beamJump(int x2, int y2)
@@ -240,7 +247,12 @@ static void IRAM_ATTR beamJump(int x2, int y2)
     zBlank(false);
     return;
   }
-  if (g_scopeProfile == 1 || g_jumpSpeed == 0) {
+  if (g_scopeProfile == 1) {
+    // Harter Sprung, dann kurz am Ziel verweilen
+    beamPoint(x2, y2, s_jumpSettleCycles);
+    return;
+  }
+  if (g_jumpSpeed == 0) {
     // Harter Sprung wie im Original (ohne Verweilzeit)
     if (x2 != lastx) { lastx = x2; dacOutX((uint8_t)x2); }
     if (y2 != lasty) { lasty = y2; dacOutY((uint8_t)y2); }
@@ -529,7 +541,8 @@ static uint16_t flickerLimitNs(uint8_t tickPct, uint8_t digitPct, uint8_t handPc
     jumps++;
     if (braked) steps += jumpSteps(tourGap(st, s_tour[(k + 1) % s_tourLen]), jumpSpeed);
   }
-  const float budgetNs = 1e9f / FLICKER_MIN_FPS * 0.85f - (zblank ? jumps * (float)ZBLANK_SETTLE_NS : 0.0f);
+  const float jumpNs = zblank ? (float)ZBLANK_SETTLE_NS : profile == 1 ? (float)JUMP_SETTLE_NS : 0.0f;
+  const float budgetNs = 1e9f / FLICKER_MIN_FPS * 0.85f - jumps * jumpNs;
   float lim = budgetNs / steps;
   if (lim < 1000) lim = 1000;                               // Untergrenze des Reglers
   if (lim > 10000) lim = 10000;
@@ -537,6 +550,26 @@ static uint16_t flickerLimitNs(uint8_t tickPct, uint8_t digitPct, uint8_t handPc
 #else
   (void)tickPct; (void)digitPct; (void)handPct; (void)profile; (void)jumpSpeed; (void)zblank;
   return 10000;                                             // Flimmerschutz aus
+#endif
+}
+
+// Ende eines Bildes: Bildzähler erhöhen und – bei fester Bildrate im Profil DIGITAL –
+// am Endpunkt warten, bis 1/FIXED_FPS seit Bildbeginn vergangen ist. War das Bild
+// länger, beginnt das nächste sofort (der Takt wird dann neu gesetzt).
+static void IRAM_ATTR frameDone()
+{
+  g_frameCount = g_frameCount + 1;                     // für die Bildrate im Webinterface
+#if !defined EXCEL
+  uint32_t now = ESP.getCycleCount();
+  if (g_fixedFps && g_scopeProfile == 1) {
+    const uint32_t end = s_frameStart + s_frameCycles;
+    if ((int32_t)(now - end) < 0) {
+      while ((int32_t)(ESP.getCycleCount() - end) < 0) { }
+      now = end;
+    }
+    s_deadline = ESP.getCycleCount();                  // Zeitplan nach dem Warten neu setzen
+  }
+  s_frameStart = now;
 #endif
 }
 
@@ -549,7 +582,7 @@ static uint16_t flickerLimitNs(uint8_t tickPct, uint8_t digitPct, uint8_t handPc
 //   3. Rundtour Zifferblatt + Ziffern    (Einstieg nahe der Sekundenzeiger-Spitze,
 //                                          endet wieder dort)
 //   4. Sekundenzeiger Spitze → Mitte     (halbe Helligkeit, ersetzt den Rücksprung)
-// Danach beginnt sofort das nächste Bild.
+// Danach beginnt sofort das nächste Bild – außer bei fester Bildrate (frameDone).
 //
 // Zeigertabellen (DataTable.h) enthalten je 60 vorberechnete Stellungen:
 //   HrPtrData, MinPtrData: 60 × 9 Byte  (4 Punkte = schmale Nadel + 0xFF)
@@ -636,7 +669,7 @@ static void IRAM_ATTR scopeTask(void *)
       const int d = g_scopeMsgDigit % 10;
       PlotTable(word, wsize, 0x00, 0);
       PlotTable(DIG[d], DIGS[d], 0x00, 0);
-      g_frameCount = g_frameCount + 1;
+      frameDone();
       continue;
     }
 
@@ -644,7 +677,7 @@ static void IRAM_ATTR scopeTask(void *)
     // zum Einstellen von Position, Größe, X/Y-Verhältnis und Fokus am Oszilloskop
     if (g_testPattern) {
       PlotTable(TestData, sizeof(TestData), 0x00, 0);
-      g_frameCount = g_frameCount + 1;
+      frameDone();
       continue;
     }
 
@@ -690,7 +723,7 @@ static void IRAM_ATTR scopeTask(void *)
 
     // 4. Sekundenzeiger zurück zur Mitte (statt eines langen Rücksprungs)
     drawStroke(secBack, secCycles);
-    g_frameCount = g_frameCount + 1;                     // für die Bildrate im Webinterface
+    frameDone();
 
 #if defined EXCEL
     // Diagnosemodus: nach einem Bild anhalten (alle Punkte wurden ausgegeben)

@@ -124,6 +124,25 @@ static_assert(BUTTON_FACTORY_MS >= BUTTON_LONG_MS + 5000, "config.h: BUTTON_FACT
 #define JUMP_LANDING  8
 #define JUMP_RAMP     4
 
+// Profil DIGITAL: Nach jedem harten Sprung bleibt der Strahl JUMP_SETTLE_NS am Ziel
+// stehen, bis die Ausgangsstufe nachgekommen ist. Sonst zeigt ein digitales
+// Oszilloskop den Anfang jedes Linienzugs als Abtastpunkte zwischen Start und Ziel.
+// 0 = kein Verweilen (harter Sprung wie im Original).
+#define JUMP_SETTLE_NS 2000
+
+// ---- Feste Bildrate für Messgeräte (nur Profil DIGITAL) --------------------
+// Jedes Bild dauert genau 1/FIXED_FPS Sekunden: Danach wartet der Strahl am Endpunkt
+// des Bildes (bei der Uhr: in der Mitte), bis die Zeit um ist. Digitale Oszilloskope und USB-Messgeräte (z.B.
+// Analog Discovery bei 2 ms/div = 20 ms pro Aufnahme) zeigen dann in jeder Aufnahme
+// genau ein ganzes Bild – das Bild flackert nicht mehr. Auf einer Röhre würde der
+// wartende Strahl einen hellen Punkt einbrennen; deshalb wirkt die Einstellung nur
+// im Profil DIGITAL. Ein- und ausschalten: Webinterface → Einstellungen → Oszilloskop.
+//   FIXED_FPS_ENABLE  Startwert: 0 = aus (Standard), 1 = an
+//   FIXED_FPS         Bilder pro Sekunde (passt ein Bild nicht hinein, folgt das
+//                     nächste sofort)
+#define FIXED_FPS_ENABLE 0
+#define FIXED_FPS       50
+
 // ---- Optional: Dunkeltastung über den Z-Eingang -----------------------------
 // Viele Röhren-Oszilloskope haben hinten eine BNC-Buchse "Z" / "Z-Mod" / "Intensity".
 // Ein Logikpegel dort schaltet den Strahl aus. Mit einem dritten Kabel
