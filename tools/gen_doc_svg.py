@@ -382,7 +382,7 @@ def verdrahtung():
     # Legende
     # --- Optional: Echtzeituhr DS3231 (Modul ZS-042, 38 × 22 mm), gestrichelt angeschlossen
     SDA, SCL = '#8b5a2b', '#9a9ea3'                               # DuPont-Kabel: SDA braun, SCL grau, VCC rot, GND schwarz
-    RX, RY, rw, rh = 906, 668, 232, 134
+    RX, RY, rw, rh = 906, 510, 232, 134                           # dicht unter den Hinweisen – Grafik kompakter
     a(f"<rect x='{RX-28}' y='{RY-46}' width='{rw+42}' height='{rh+62}' rx='8' fill='none' stroke='#888' stroke-dasharray='6 5'/>")
     a(f"<text x='{RX-18}' y='{RY-28}' font-size='12' font-weight='bold' fill='#444'>Optional: Echtzeituhr DS3231 (ZS-042)</text>")
     a(f"<text x='{RX-18}' y='{RY-12}' font-size='11' fill='#444'>Knopfzelle CR2032 auf der Rückseite</text>")
@@ -400,12 +400,12 @@ def verdrahtung():
     for n, src in (('SCL', 'P22'), ('SDA', 'P21'), ('VCC', '3V3'), ('GND', 'GND')):
         a(f"<text x='{RX - 10}' y='{rpins[n] - 3}' text-anchor='end' font-size='9' fill='#222'>{src} →</text>")
     # Hinweise (die Leitungen tragen ihre Klemmen an den Enden – keine Farblegende nötig)
-    a("<line x1='862' y1='430' x2='888' y2='430' stroke='#555' stroke-width='3' stroke-dasharray='6 4'/><text x='894' y='434' font-size='11'>optional</text>")
-    a("<text x='862' y='456' font-size='11' fill='#444'>Beschriftung wie auf dem Breakout-Board (P25 = GPIO25 …).</text>")
-    a("<text x='862' y='472' font-size='11' fill='#444'>P0 = BOOT-Taster – dort nichts anschließen.</text>")
-    a("<text x='862' y='488' font-size='11' fill='#444'>220 Ω in die rote Ader jedes Pigtails eingelötet.</text>")
-    a("<text x='862' y='504' font-size='11' fill='#444'>Am OLED steht neben jedem Pin die Klemme (DIN ← P23).</text>")
-    save('verdrahtung.svg', 1300, 860, '\n'.join(s))
+    a("<line x1='862' y1='356' x2='888' y2='356' stroke='#555' stroke-width='3' stroke-dasharray='6 4'/><text x='894' y='360' font-size='11'>optional</text>")
+    a("<text x='862' y='382' font-size='11' fill='#444'>Beschriftung wie auf dem Breakout-Board (P25 = GPIO25 …).</text>")
+    a("<text x='862' y='398' font-size='11' fill='#444'>P0 = BOOT-Taster – dort nichts anschließen.</text>")
+    a("<text x='862' y='414' font-size='11' fill='#444'>220 Ω in die rote Ader jedes Pigtails eingelötet.</text>")
+    a("<text x='862' y='430' font-size='11' fill='#444'>Am OLED steht neben jedem Pin die Klemme (DIN ← P23).</text>")
+    save('verdrahtung.svg', 1300, 670, '\n'.join(s))
 
 # ---------------------------------------------------------------- Bohrplan 1:1
 def bohrplan():

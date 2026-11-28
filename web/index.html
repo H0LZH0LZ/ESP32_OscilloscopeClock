@@ -53,6 +53,7 @@
 <title>Scope Clock</title>
 <!-- Gewählte Darstellung (hell/dunkel) sofort setzen, damit nichts aufblitzt -->
 <script>try{const m=localStorage.getItem('theme');if(m==='light'||m==='dark'){document.documentElement.dataset.theme=m;document.documentElement.style.colorScheme=m}
+ if(localStorage.getItem('navoff')==='1')document.documentElement.classList.add('navoff');   // Seitenmenü eingeklappt (breite Bildschirme)
  const c=localStorage.getItem('tint');if(c==='neon'||c==='emerald'||c==='mint'||c==='gray')document.documentElement.dataset.tint=c}catch(e){}</script>
 <style>
 /* Schrift aus der Firmware (Raleway, verkleinert – siehe tools/gen_font.py): zwei feste Schnitte,
@@ -309,16 +310,20 @@ button,input,.set select,.logsel,#nav select,pre,.scope,#nav a{border-radius:var
 #nav a.cur,#nav a.subnav.cur{background:var(--hov)}
 @media (min-width:1100px){
  #nav{transform:none;width:280px;z-index:20;top:calc(env(safe-area-inset-top) + 64px);padding-top:16px}   /* unter der Titelleiste: scrollt nicht dahinter */
- #menuBtn,#shade{display:none}
- h1{padding-left:24px}
+ #shade{display:none}
  main{margin-left:280px;max-width:none;padding:calc(64px + env(safe-area-inset-top)) 40px 40px}
- main>*:not(h1){max-width:760px;margin-left:auto;margin-right:auto}}
+ main>*:not(h1){max-width:760px;margin-left:auto;margin-right:auto}
+ /* ☰ klappt das fest stehende Menü ein und aus (html.navoff, gemerkt in localStorage) – der Inhalt rückt nach links */
+ #nav{transition:transform .25s ease,visibility 0s}
+ main,footer.copy{transition:margin-left .25s ease}
+ html.navoff #nav{transform:translateX(-105%);visibility:hidden;transition:transform .25s ease,visibility 0s .25s}
+ html.navoff main,html.navoff footer.copy{margin-left:0}}
 footer.copy{text-align:center;font-size:12px;color:var(--mute);opacity:.7;padding:8px 16px calc(24px + env(safe-area-inset-bottom))}   /* Fußzeile mit Copyright, ohne eigenen Hintergrund */
 /* Safari zeigt beim Herunterziehen (Aktualisieren) und Hochschieben über den Seitenrand hinaus die Farbe von <html>:
    Farbe der Titelleiste bzw. Fußzeile; die Seite selbst trägt ihren Hintergrund auf <body> */
 html{background:var(--card);scroll-behavior:smooth}body{min-height:100vh}   /* Safari zeigt beim Herunterziehen (Aktualisieren) über dem Seitenrand die Farbe von <html>:
    so wirkt die Titelleiste dabei nur höher statt einer Lücke; die Seite selbst trägt ihren Hintergrund auf <body> */
-@media (min-width:1100px){footer.copy{margin-left:280px}}
+@media (min-width:1100px){footer.copy{margin-left:280px}html.navoff footer.copy{margin-left:0}}
 </style></head>
 <body>
 <!-- Menütaste: öffnet/schließt das Seitenmenü -->
@@ -761,9 +766,14 @@ $('scope').addEventListener('keydown',e=>{if(e.key==='ArrowLeft'||e.key==='Arrow
 // Farbe der Uhr reihum wechseln (Wischen hoch/runter, Pfeiltasten hoch/runter) – wie die Auswahl im Seitenmenü
 function nextTint(d){const s=$('sTint'),n=s.options.length;s.selectedIndex=(s.selectedIndex+d+n)%n;s.onchange({target:s})}
 // Seitenmenü
-function menu(open){$('nav').classList.toggle('open',open);$('shade').classList.toggle('open',open);
- $('menuBtn').setAttribute('aria-expanded',open);$('nav').setAttribute('aria-hidden',!open);$('menuBtn').textContent=open?'✕':'☰'}
-$('menuBtn').onclick=()=>menu(!$('nav').classList.contains('open'));
+// Handy: Schublade (.open); breite Bildschirme: fest links, ☰ klappt es ein und aus (html.navoff, gemerkt)
+const wideNav=matchMedia('(min-width:1100px)'),docEl=document.documentElement;
+function syncNav(){const w=wideNav.matches,on=w?!docEl.classList.contains('navoff'):$('nav').classList.contains('open');
+ $('menuBtn').setAttribute('aria-expanded',on);$('nav').setAttribute('aria-hidden',!on);$('menuBtn').textContent=!w&&on?'✕':'☰'}
+function menu(open){$('nav').classList.toggle('open',open);$('shade').classList.toggle('open',open);syncNav()}
+wideNav.addEventListener('change',syncNav);syncNav();
+$('menuBtn').onclick=()=>{if(wideNav.matches){const off=docEl.classList.toggle('navoff');try{localStorage.setItem('navoff',off?'1':'0')}catch(x){}syncNav()}
+ else menu(!$('nav').classList.contains('open'))};
 $('shade').onclick=()=>menu(false);$('navClose').onclick=()=>{menu(false);$('menuBtn').focus()};
 addEventListener('keydown',e=>{if(e.key==='Escape'&&$('nav').classList.contains('open'))menu(false)});
 document.addEventListener('keydown',e=>{if(e.key==='Escape')menu(false)});
