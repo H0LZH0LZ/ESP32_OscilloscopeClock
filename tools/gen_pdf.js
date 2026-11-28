@@ -15,7 +15,7 @@ const DOCS = {
   // Unterkapitel nummerieren und Inhaltsverzeichnis aktualisieren (tools/number_docs.py)
   require('child_process').execFileSync('python3', [path.join(__dirname, 'number_docs.py')], { stdio: 'inherit' });
   const langs = process.argv[2] ? [process.argv[2]] : Object.keys(DOCS);
-  const b = await chromium.launch();
+  const b = await chromium.launch({ args: ['--font-render-hinting=none'] });   // gleiche Zeichenbreiten auf jedem System (sonst bricht GitHub anders um)
   for (const l of langs) {
     const d = DOCS[l];
     const p = await b.newPage();
