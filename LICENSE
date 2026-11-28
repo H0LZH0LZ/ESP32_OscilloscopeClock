@@ -22,7 +22,8 @@ SOFTWARE.
 
 Not covered by this license (own licenses):
 - fonts/ (Raleway, Inter): SIL Open Font License 1.1, see fonts/OFL.txt and
-  fonts/Inter-LICENSE.txt
+  fonts/Inter-LICENSE.txt; fonts/DejaVu*: Bitstream Vera license, see
+  fonts/DejaVu-LICENSE.txt
 - docs/ewt/ (ESP Web Tools): Apache License 2.0, see docs/ewt/LICENSE
 
 -------------------------------------------------------------------------------
@@ -55,5 +56,6 @@ SOFTWARE ODER SONSTIGER VERWENDUNG DER SOFTWARE ENTSTANDEN.
 
 Nicht von dieser Lizenz erfasst (eigene Lizenzen):
 - fonts/ (Raleway, Inter): SIL Open Font License 1.1, siehe fonts/OFL.txt und
-  fonts/Inter-LICENSE.txt
+  fonts/Inter-LICENSE.txt; fonts/DejaVu*: Bitstream-Vera-Lizenz, siehe
+  fonts/DejaVu-LICENSE.txt
 - docs/ewt/ (ESP Web Tools): Apache License 2.0, siehe docs/ewt/LICENSE

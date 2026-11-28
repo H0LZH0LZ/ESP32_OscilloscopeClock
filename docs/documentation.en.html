@@ -9,9 +9,12 @@
    auf jedem Rechner (auch beim Build auf GitHub) gleich gesetzt wird. Inter, SIL OFL 1.1 (../fonts/Inter-LICENSE.txt) */
 @font-face{font-family:'InterFB';src:url(../fonts/Inter-Regular-subset.otf) format('opentype');font-weight:100 500}
 @font-face{font-family:'InterFB';src:url(../fonts/Inter-Bold-subset.otf) format('opentype');font-weight:600 900}
+@font-face{font-family:'MonoFB';src:url(../fonts/DejaVuSansMono-subset.ttf) format('truetype');font-weight:100 500}
+@font-face{font-family:'MonoFB';src:url(../fonts/DejaVuSansMono-Bold-subset.ttf) format('truetype');font-weight:600 900}
+@font-face{font-family:'SymFB';src:url(../fonts/DejaVuSans-symbols-subset.ttf) format('truetype')}
 @page{size:A4;margin:18mm 17mm 20mm 17mm}
 *{box-sizing:border-box}
-body{font:400 10.2pt/1.5 Raleway,InterFB,"Helvetica Neue",Helvetica,Arial,sans-serif;color:#111;margin:0}
+body{font:400 10.2pt/1.5 Raleway,InterFB,SymFB,"Helvetica Neue",Helvetica,Arial,sans-serif;color:#111;margin:0}
 h1{font-size:22pt;font-weight:700;margin:0 0 4mm;color:#0a5c33}
 h2{break-before:page;font-size:15pt;font-weight:700;color:#0a5c33;border-bottom:1.5px solid #0a5c33;padding-bottom:1.5mm;margin:9mm 0 3mm;break-after:avoid}
 h3{font-size:11.5pt;font-weight:700;margin:5mm 0 1.5mm;padding-left:2.2mm;border-left:2.5px solid #0a7d44;line-height:1.25;break-after:avoid}
@@ -27,8 +30,8 @@ tr{break-inside:avoid}
 table.eng td,table.eng th{padding:.8mm 2mm}
 table.parts{font-size:7.9pt;line-height:1.3}table.parts td:first-child{width:7mm}table.parts td:nth-child(2){width:44%}p.tools{font-size:9pt;line-height:1.4}table.parts td,table.parts th{padding:.6mm 1.6mm}   /* Teileliste: Seite 4 samt Werkzeug auf eine Seite */
 ul.cols2{column-count:2;column-gap:6mm}ul.cols2 li{break-inside:avoid}
-code{font:9pt Menlo,Consolas,monospace;background:#f2f3f5;padding:0 1mm;border-radius:2px}
-pre{font:8.3pt/1.4 Menlo,Consolas,monospace;background:#f5f6f8;border:1px solid #dde0e4;border-radius:1mm;padding:2.5mm;white-space:pre-wrap;break-inside:avoid}
+code{font:9pt Menlo,Consolas,MonoFB,monospace;background:#f2f3f5;padding:0 1mm;border-radius:2px}
+pre{font:8.3pt/1.4 Menlo,Consolas,MonoFB,monospace;background:#f5f6f8;border:1px solid #dde0e4;border-radius:1mm;padding:2.5mm;white-space:pre-wrap;break-inside:avoid}
 figure{margin:3mm 0 4mm;text-align:center;break-inside:avoid}
 figure img{max-width:100%}
 figcaption{font-size:8.8pt;color:#555;margin-top:1.2mm}
@@ -185,7 +188,7 @@ interfaces, files) and appendix B (drilling template for printing).</p>
 
 
 <h2>2 Fundamentals: how the clock works</h2>
-<figure><!-- SVG software --><svg class='swfig' viewBox='0 0 840 300' role='img' aria-label='Distribution of the firmware over the two processor cores' style='width:96%;height:auto;overflow:visible'><style>.swfig text{font-size:15px;font-weight:400}.swfig .sw-h{font-size:19px;font-weight:700;fill:var(--acc,#0a7d44)}.swfig .sw-c{font-size:15px;font-family:Menlo,Consolas,monospace;fill:var(--mute,#5f6368)}.swfig .sw-t{fill:currentColor}.swfig .sw-m{fill:var(--mute,#5f6368);font-size:13px}.swfig .sw-box{fill:var(--acc,#0a7d44);fill-opacity:.07;stroke:var(--acc,#0a7d44);stroke-opacity:.6;stroke-width:1.5}.swfig .sw-l{stroke:var(--acc,#0a7d44);stroke-opacity:.35;stroke-width:1}.swfig .sw-d,.swfig .sw-p{fill:var(--acc,#0a7d44)}.swfig .sw-a{stroke:var(--acc,#0a7d44);stroke-width:2}</style><rect class='sw-box' x='6' y='6' width='370' height='252' rx='8'/>
+<figure><!-- SVG software --><svg class='swfig' viewBox='0 0 840 300' role='img' aria-label='Distribution of the firmware over the two processor cores' style='width:96%;height:auto;overflow:visible'><style>.swfig text{font-size:15px;font-weight:400}.swfig .sw-h{font-size:19px;font-weight:700;fill:var(--acc,#0a7d44)}.swfig .sw-c{font-size:15px;font-family:Menlo,Consolas,MonoFB,monospace;fill:var(--mute,#5f6368)}.swfig .sw-t{fill:currentColor}.swfig .sw-m{fill:var(--mute,#5f6368);font-size:13px}.swfig .sw-box{fill:var(--acc,#0a7d44);fill-opacity:.07;stroke:var(--acc,#0a7d44);stroke-opacity:.6;stroke-width:1.5}.swfig .sw-l{stroke:var(--acc,#0a7d44);stroke-opacity:.35;stroke-width:1}.swfig .sw-d,.swfig .sw-p{fill:var(--acc,#0a7d44)}.swfig .sw-a{stroke:var(--acc,#0a7d44);stroke-width:2}</style><rect class='sw-box' x='6' y='6' width='370' height='252' rx='8'/>
 <text class='sw-h' x='28' y='40'>Core 1</text>
 <text class='sw-c' x='111.0' y='40'>scopeTask</text>
 <line class='sw-l' x1='28' y1='54' x2='354' y2='54'/>

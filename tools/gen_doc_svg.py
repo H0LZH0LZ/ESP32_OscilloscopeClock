@@ -28,7 +28,7 @@ TH_CSS = ('.{c} .th-fg{{fill:{fg}}}.{c} .th-mu{{fill:{mu}}}.{c} .th-ac{{fill:{ac
 TH_FILE = (TH_CSS.format(c='th', fg='#111', mu='#5f6368', ac='#0a7d44') + '@media (prefers-color-scheme:dark){' +
            TH_CSS.format(c='th', fg='#eee', mu='#a0a0a8', ac='#30d158') + '}')
 TH_PAGE = TH_CSS.format(c='thfig', fg='currentColor', mu='var(--mute,#5f6368)', ac='var(--acc,#0a7d44)')
-SVG_FONT = "font-family='Raleway,InterFB,Helvetica Neue,Helvetica,Arial,sans-serif'"
+SVG_FONT = "font-family='Raleway,InterFB,SymFB,Helvetica Neue,Helvetica,Arial,sans-serif'"
 
 
 def embed(name, svg_inline):
@@ -767,7 +767,7 @@ def software_body(t):
 SW_W, SW_H = 840, 300
 SW_FONT = "font-family='Raleway,Helvetica Neue,Helvetica,Arial,sans-serif'"
 SW_CSS = ('.{c} text{{font-size:15px;font-weight:400}}.{c} .sw-h{{font-size:19px;font-weight:700;fill:{acc}}}'
-          '.{c} .sw-c{{font-size:15px;font-family:Menlo,Consolas,monospace;fill:{mute}}}'
+          '.{c} .sw-c{{font-size:15px;font-family:Menlo,Consolas,MonoFB,monospace;fill:{mute}}}'
           '.{c} .sw-t{{fill:{fg}}}.{c} .sw-m{{fill:{mute};font-size:13px}}'
           '.{c} .sw-box{{fill:{acc};fill-opacity:.07;stroke:{acc};stroke-opacity:.6;stroke-width:1.5}}'
           '.{c} .sw-l{{stroke:{acc};stroke-opacity:.35;stroke-width:1}}.{c} .sw-d,.{c} .sw-p{{fill:{acc}}}'
