@@ -17,7 +17,7 @@
 body{font:400 10.2pt/1.5 Raleway,InterFB,SymFB,"Helvetica Neue",Helvetica,Arial,sans-serif;color:#111;margin:0}
 h1{font-size:22pt;font-weight:700;margin:0 0 4mm;color:#0a5c33}
 h2{break-before:page;font-size:15pt;font-weight:700;color:#0a5c33;border-bottom:1.5px solid #0a5c33;padding-bottom:1.5mm;margin:9mm 0 3mm;break-after:avoid}
-h3{font-size:11.5pt;font-weight:700;margin:5mm 0 1.5mm;padding-left:2.2mm;border-left:2.5px solid #0a7d44;line-height:1.25;break-after:avoid}
+h4{font-size:10.2pt;font-weight:700;margin:4mm 0 1.2mm;break-after:avoid}table.compact td,table.compact th{padding:.5mm 1.6mm}h3{font-size:11.5pt;font-weight:700;margin:5mm 0 1.5mm;padding-left:2.2mm;border-left:2.5px solid #0a7d44;line-height:1.25;break-after:avoid}
 a{color:#0a7d44;text-decoration-thickness:.5px;text-underline-offset:1.5px}
 p{margin:0 0 2.2mm;break-inside:avoid;orphans:3;widows:3}
 ul,ol{margin:0 0 2.5mm;padding-left:6mm}li{margin:0 0 1mm;break-inside:avoid}
@@ -896,11 +896,21 @@ sind Startwerte für Abschnitt 8.4.</p>
  Zeitbasis etwa 1 ms/Div. Unter „Display“ Nachleuchten kurz und Darstellung „Punkte“. Profil DIGITAL, Zeigerhelligkeit 50–65 %.</li>
  <li><b>HP 54200A</b> (digital, mit Bildröhre): X/Y-Möglichkeiten im Handbuch prüfen; unendliches Nachleuchten sammelt das Bild über
  mehrere Aufnahmen. Keine Helligkeitsabstufung – Zeigerhelligkeit 100 %. Wegen der Röhre die Bildverschiebung eingeschaltet lassen.</li>
- <li><b>Digilent Analog Discovery 2</b> (USB-Messgerät): Am einfachsten mit der <b>BNC-Adapterplatine</b> (Digilent Discovery BNC) – X-Pigtail an Kanal 1, Y-Pigtail an Kanal 2,
- Jumper JP2 und JP3 auf DC; die Platine legt die „−“-Eingänge auf Masse. Ohne Platine (Steckdrähte) sind die Eingänge differenziell: 1+ an X, 1− an GND, 2+ an Y, 2− an GND,
- zusätzlich GND verbinden. WaveForms: 500 mV/Div, Offset je Kanal −1,6 V, Time → Base 2 ms/Div, Samples 8 Ki (Rate 400 kHz), Mode Repeated, Trigger Auto, View → XY – das Messfenster umfasst so 20 ms. Sample Mode <b>Decimate</b> statt Average (Zahnrad am Kanal) halbiert die Punkte auf den Sprüngen; Persistence in der XY-Ansicht mit Fade 50 % beruhigt das Bild. Profil DIGITAL, Zeigerhelligkeit 100 %, <b>Feste Bildrate für Messgeräte</b> an (jede Aufnahme zeigt genau ein Bild, kein Flackern), OLED-Helligkeit 0 % für genaue Messungen, Verweilzeit 6–7 µs: mehr Messpunkte auf den Linien, weniger auffällige Sprungpunkte.</li>
 </ul>
-<figure><img src="images/ad2_waveforms.png" style="width:88%"><figcaption>Abb. 9 – Analog Discovery 2 in WaveForms: links X (orange) und Y (blau) über der Zeit, rechts die XY-Ansicht. Die vereinzelten Punkte zwischen den Ziffern sind Sprünge des Strahls.</figcaption></figure>
+<h4>Digilent Analog Discovery 2</h4>
+<p>USB-Messgerät, am einfachsten mit der <b>BNC-Adapterplatine</b> (Digilent Discovery BNC): X-Pigtail an Kanal 1, Y-Pigtail an Kanal 2,
+Jumper JP2 und JP3 auf DC – die Platine legt die „−“-Eingänge auf Masse. Ohne Platine (Steckdrähte) sind die Eingänge differenziell:
+1+ an X, 1− an GND, 2+ an Y, 2− an GND, zusätzlich GND verbinden. Bewährte Einstellungen:</p>
+<table class="compact">
+ <tr><th style="width:22%">WaveForms</th><th style="width:28%">Wert</th><th style="width:22%">Uhr (Webinterface)</th><th>Wert</th></tr>
+ <tr><td>Range / Offset</td><td>500 mV/Div / −1,6 V (beide Kanäle)</td><td>Profil</td><td>DIGITAL</td></tr>
+ <tr><td>Sample Mode</td><td><b>Decimate</b> (Zahnrad am Kanal)</td><td>Feste Bildrate für Messgeräte</td><td><b>an</b> (jede Aufnahme = ein Bild)</td></tr>
+ <tr><td>Time Base / Samples</td><td>2 ms/Div / 8 Ki @ 400 kHz (= 20 ms)</td><td>Verweilzeit / nach Sprüngen</td><td>7 µs / 10 µs</td></tr>
+ <tr><td>Mode / Trigger</td><td>Repeated / Auto</td><td>Zeigerhelligkeit</td><td>100 %</td></tr>
+ <tr><td>Ansicht</td><td>XY (X = C1, Y = C2)</td><td>OLED-Helligkeit</td><td>0 % für genaue Messungen</td></tr>
+ <tr><td>Persistence (XY)</td><td>an, Fade 50 %</td><td>Bildverschiebung</td><td>aus (LCD brennt nicht ein)</td></tr>
+</table>
+<figure><img src="images/ad2_waveforms.png" style="width:60%"><figcaption>Abb. 9 – Analog Discovery 2 in WaveForms: links X (orange) und Y (blau) über der Zeit, rechts die XY-Ansicht. Die vereinzelten Punkte zwischen den Ziffern sind Sprünge des Strahls.</figcaption></figure>
 
 <h2>9 Bedienung</h2>
 <h3>9.1 Webinterface</h3>

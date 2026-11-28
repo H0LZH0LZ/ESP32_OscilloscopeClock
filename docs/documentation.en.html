@@ -17,7 +17,7 @@
 body{font:400 10.2pt/1.5 Raleway,InterFB,SymFB,"Helvetica Neue",Helvetica,Arial,sans-serif;color:#111;margin:0}
 h1{font-size:22pt;font-weight:700;margin:0 0 4mm;color:#0a5c33}
 h2{break-before:page;font-size:15pt;font-weight:700;color:#0a5c33;border-bottom:1.5px solid #0a5c33;padding-bottom:1.5mm;margin:9mm 0 3mm;break-after:avoid}
-h3{font-size:11.5pt;font-weight:700;margin:5mm 0 1.5mm;padding-left:2.2mm;border-left:2.5px solid #0a7d44;line-height:1.25;break-after:avoid}
+h4{font-size:10.2pt;font-weight:700;margin:4mm 0 1.2mm;break-after:avoid}table.compact td,table.compact th{padding:.5mm 1.6mm}h3{font-size:11.5pt;font-weight:700;margin:5mm 0 1.5mm;padding-left:2.2mm;border-left:2.5px solid #0a7d44;line-height:1.25;break-after:avoid}
 a{color:#0a7d44;text-decoration-thickness:.5px;text-underline-offset:1.5px}
 p{margin:0 0 2.2mm;break-inside:avoid;orphans:3;widows:3}
 ul,ol{margin:0 0 2.5mm;padding-left:6mm}li{margin:0 0 1mm;break-inside:avoid}
@@ -889,11 +889,21 @@ figures are start values for section 8.4.</p>
  about 1 ms/div beforehand. Under “Display” short persistence and display type “dots”. DIGITAL profile, hand brightness 50–65 %.</li>
  <li><b>HP 54200A</b> (digital, with CRT): check the X/Y options in the manual; infinite persistence collects the picture over several
  acquisitions. No intensity grading – hand brightness 100 %. Because of the CRT, leave the picture shift switched on.</li>
- <li><b>Digilent Analog Discovery 2</b> (USB instrument): easiest with the <b>BNC adapter board</b> (Digilent Discovery BNC) – X pigtail to channel 1, Y pigtail to channel 2,
- jumpers JP2 and JP3 set to DC; the board ties the “−” inputs to ground. Without the board (flying wires) the inputs are differential: 1+ to X, 1− to GND, 2+ to Y, 2− to GND, also
- connect GND. WaveForms: 500 mV/div, offset −1.6 V per channel, Time → Base 2 ms/div, Samples 8 Ki (Rate 400 kHz), Mode Repeated, trigger Auto, View → XY – the capture window then spans 20 ms. Sample mode <b>Decimate</b> instead of Average (gear icon at the channel) halves the dots on the jumps; persistence in the XY view with fade 50 % calms the picture. Profile DIGITAL, hand brightness 100 %, <b>Fixed frame rate for measuring instruments</b> on (every capture shows exactly one frame, no flicker), OLED brightness 0 % for precise measurements, dwell time 6–7 µs: more sample points on the lines, less noticeable jump dots.</li>
 </ul>
-<figure><img src="images/ad2_waveforms.png" style="width:88%"><figcaption>Fig. 9 – Analog Discovery 2 in WaveForms: left X (orange) and Y (blue) over time, right the XY view. The scattered dots between the numerals are beam jumps.</figcaption></figure>
+<h4>Digilent Analog Discovery 2</h4>
+<p>USB instrument, easiest with the <b>BNC adapter board</b> (Digilent Discovery BNC): X pigtail to channel 1, Y pigtail to channel 2,
+jumpers JP2 and JP3 on DC – the board ties the “−” inputs to ground. Without the board (flying wires) the inputs are differential:
+1+ to X, 1− to GND, 2+ to Y, 2− to GND, also connect GND. Proven settings:</p>
+<table class="compact">
+ <tr><th style="width:22%">WaveForms</th><th style="width:28%">Value</th><th style="width:22%">Clock (web interface)</th><th>Value</th></tr>
+ <tr><td>Range / offset</td><td>500 mV/div / −1.6 V (both channels)</td><td>Profile</td><td>DIGITAL</td></tr>
+ <tr><td>Sample mode</td><td><b>Decimate</b> (gear icon at the channel)</td><td>Fixed frame rate for measuring instruments</td><td><b>on</b> (every capture = one frame)</td></tr>
+ <tr><td>Time base / samples</td><td>2 ms/div / 8 Ki @ 400 kHz (= 20 ms)</td><td>Dwell time / after jumps</td><td>7 µs / 10 µs</td></tr>
+ <tr><td>Mode / trigger</td><td>Repeated / Auto</td><td>Hand brightness</td><td>100 %</td></tr>
+ <tr><td>View</td><td>XY (X = C1, Y = C2)</td><td>OLED brightness</td><td>0 % for precise measurements</td></tr>
+ <tr><td>Persistence (XY)</td><td>on, fade 50 %</td><td>Image shift</td><td>off (an LCD does not burn in)</td></tr>
+</table>
+<figure><img src="images/ad2_waveforms.png" style="width:60%"><figcaption>Fig. 9 – Analog Discovery 2 in WaveForms: left X (orange) and Y (blue) over time, right the XY view. The scattered dots between the numerals are beam jumps.</figcaption></figure>
 
 <h2>9 Operation</h2>
 <h3>9.1 Web interface</h3>
