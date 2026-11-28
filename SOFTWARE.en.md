@@ -11,7 +11,13 @@ German with the English label in parentheses. Code comments are in German.
 
 | File | Content |
 |---|---|
-| `ESP32_OscilloscopeClock_v2.0/ESP32_OscilloscopeClock_v2.0.ino` | Firmware (tasks, DAC, time, Wi-Fi, OLED, web server) |
+| `ESP32_OscilloscopeClock_v2.0/ESP32_OscilloscopeClock_v2.0.ino` | firmware, main file: description, includes, types, shared state, log |
+| `…/a_bildausgabe.ino` | picture output on core 1: vector engine, polylines, dials, round trip, flicker guard, `scopeTask` |
+| `…/b_zeit_rtc.ino` | time (NTP, by hand) and DS3231 real-time clock |
+| `…/c_wlan.ino` | Wi-Fi, connection log, mDNS with a free name, setup network |
+| `…/d_web.ino` | web server, JSON interfaces, settings (NVS) |
+| `…/e_oled.ino` | OLED, 7-segment digits, BOOT button |
+| `…/f_ui_start.ino` | `uiTask` (core 0), `setup()`, `loop()` – the letters set the order in which the Arduino IDE joins the files |
 | `ESP32_OscilloscopeClock_v2.0/config.h` | All settings: time zone, NTP, pins, OLED, beam dwell time, oscilloscope profile, dial |
 | `ESP32_OscilloscopeClock_v2.0/DataTable.h` | Vector data for dial, digits and hands – generated with `tools/gen_vectors.py` |
 | `tools/gen_vectors.py` | Generates `DataTable.h` and, with `--vectors`, the preview data `vectors.h` (Python 3, no extra packages) |
@@ -19,6 +25,7 @@ German with the English label in parentheses. Code comments are in German.
 | `ESP32_OscilloscopeClock_v2.0/webpage.h` | Web interface: one page (HTML, CSS, JavaScript) in flash |
 | `web/index.html` | Source of the web page – after changes run `python3 tools/gen_webpage.py` (generates `webpage.h`, gzip) |
 | `tools/gen_firmware.py`, `.github/workflows/firmware.yml` | GitHub builds the firmware after every change to the sketch (esp32 3.3.12, U8g2, default partition scheme, no warnings) and stores it in `docs/firmware/`: four parts + `manifest.json` for the “Install firmware” button on the project page (ESP Web Tools – the parts separately so that NVS with Wi-Fi networks and settings is kept on an update) and the sketch as a ZIP for the Arduino Cloud Editor |
+| `tools/update_sizes.py`, `tools/check_docs.py` | During the build on GitHub: enter program size and memory in README and docs; check links, anchors, figure numbers, DE/EN structure and firmware size (locally: `python3 tools/check_docs.py`). The workflow also builds the test page, PDFs and project page. |
 | `tools/gen_ewt.py` | Stores ESP Web Tools 10.4.0 (“Install firmware” button) in `docs/ewt/` with the dialogs translated into German – the language follows the project page (`ewtT()`) |
 | `docs/index.html` (chapter 11.3) | Serial console in the browser: Web Serial at 115200 baud, shown with `<ewt-console>` from `docs/ewt/console.js`; restart, download, disconnect |
 | `tools/number_docs.py` | Numbers the subsections of the documentation (6.1, 6.2 …) and builds the two-level table of contents – runs automatically with `node tools/gen_pdf.js` |

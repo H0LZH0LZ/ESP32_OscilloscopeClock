@@ -1,16 +1,25 @@
-# Baut die Firmware bei jeder Änderung am Sketch und legt sie für die Projektseite ab:
+# Baut bei jeder Änderung Firmware, Doku und Projektseite und legt alles im Repository ab:
 #   docs/firmware/*.bin + manifest.json  → Knopf „Firmware installieren“ (ESP Web Tools)
 #   docs/firmware/ESP32_OscilloscopeClock_v2.0.zip → Import in den Arduino Cloud Editor
+#   Programmgröße/Arbeitsspeicher in README und Doku (tools/update_sizes.py)
+#   PDFs (tools/gen_pdf.js), Testseite (tools/gen_demo.py), Projektseite (tools/gen_site.py)
+#   Prüfungen (tools/check_docs.py): Links, Sprungziele, Abbildungen, DE/EN, Firmwaregröße
 # Gebaut wird wie in der Anleitung: Board „ESP32 Dev Module“, Standard-Partitionsschema,
-# esp32-Core 3.3.12, U8g2. Warnungen lassen den Build fehlschlagen.
-name: Firmware bauen
+# esp32-Core 3.3.12, U8g2. Warnungen oder Fehler in den Prüfungen lassen den Build fehlschlagen.
+name: Firmware und Doku bauen
 
 on:
   push:
     branches: [claude/esp32-oscilloscope-clock-8t207x]
     paths:
       - 'ESP32_OscilloscopeClock_v2.0/**'
-      - 'tools/gen_firmware.py'
+      - 'web/**'
+      - 'tools/**'
+      - 'docs/dokumentation.html'
+      - 'docs/documentation.en.html'
+      - 'docs/index.html'
+      - 'docs/images/**'
+      - '*.md'
       - '.github/workflows/firmware.yml'
   workflow_dispatch:
 
@@ -18,7 +27,7 @@ permissions:
   contents: write
 
 concurrency:
-  group: firmware
+  group: build
   cancel-in-progress: true
 
 jobs:
@@ -37,14 +46,47 @@ jobs:
           arduino-cli core install esp32:esp32@3.3.12
           arduino-cli lib install "U8g2@2.36.19"
 
+      - name: Webseite in die Firmware übernehmen
+        run: python3 tools/gen_webpage.py
+
       - name: Kompilieren (ohne Warnungen)
         run: |
           arduino-cli compile --fqbn esp32:esp32:esp32 --warnings all --build-path build \
             ESP32_OscilloscopeClock_v2.0 2>&1 | tee compile.log
           if grep -iq "warning:" compile.log; then echo "::error::Der Build erzeugt Warnungen"; exit 1; fi
 
-      - name: Dateien für die Projektseite ablegen
-        run: python3 tools/gen_firmware.py build
+      - name: Firmware für die Projektseite ablegen, Größen eintragen
+        run: |
+          python3 tools/gen_firmware.py build
+          python3 tools/update_sizes.py compile.log
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Werkzeuge für die PDFs
+        run: |
+          sudo apt-get install -y poppler-utils
+          npm install --no-save playwright@1.63.0
+          npx playwright install --with-deps chromium
+
+      - name: Testseite, Grafiken, PDFs und Projektseite erzeugen
+        run: |
+          python3 tools/gen_demo.py
+          python3 tools/gen_doc_svg.py
+          node tools/gen_pdf.js
+          # PDFs nur übernehmen, wenn sich der Inhalt geändert hat (sonst nur Erstellungsdatum)
+          for f in docs/ESP32_Oscilloscope_Clock_Dokumentation.pdf docs/ESP32_Oscilloscope_Clock_Documentation.pdf; do
+            if git cat-file -e HEAD:"$f" 2>/dev/null; then
+              git show HEAD:"$f" > old.pdf
+              if [ "$(pdftotext -layout old.pdf - | md5sum)" = "$(pdftotext -layout "$f" - | md5sum)" ]; then git checkout -- "$f"; fi
+              rm -f old.pdf
+            fi
+          done
+          python3 tools/gen_site.py
+
+      - name: Prüfen
+        run: python3 tools/check_docs.py
 
       - name: Als Artefakt bereitstellen
         uses: actions/upload-artifact@v4
@@ -56,7 +98,7 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add docs/firmware
-          if git diff --cached --quiet; then echo "Firmware unverändert"; exit 0; fi
-          git commit -m "Firmware für die Projektseite neu gebaut (${GITHUB_SHA::7})"
+          git add docs README.md README.en.md tools/build_sizes.json ESP32_OscilloscopeClock_v2.0/webpage.h
+          if git diff --cached --quiet; then echo "Nichts zu übernehmen"; exit 0; fi
+          git commit -m "Firmware, Doku und Projektseite neu gebaut (${GITHUB_SHA::7})"
           git push
