@@ -303,8 +303,8 @@ html{background:var(--card)}body{min-height:100vh}   /* Safari zeigt beim Herunt
 <div class="grp"><h2 id="downloads-h" class="coll" role="button" tabindex="0" aria-expanded="true"><span data-l="de">Links &amp; Dokumente</span><span data-l="en">Links &amp; documents</span></h2>
 <section>
  <a class="row" target="_blank" rel="noopener" href="https://github.com/H0LZH0LZ/ESP32_OscilloscopeClock"><span><span data-l="de">GitHub – Version 2.0</span><span data-l="en">GitHub – version 2.0</span><small class="note" data-l="de">Diese Firmware mit Quellcode, Anleitung und Werkzeugen</small><small class="note" data-l="en">This firmware with source code, guide and tools</small></span><span>›</span></a>
- <a class="row" target="_blank" rel="noopener" data-l="de" href="ESP32_Oscilloscope_Clock_Dokumentation.pdf?v=fcc5f30a"><span>Dokumentation (PDF)<small class="note">Aufbauanleitung, Bohrplan 1:1, Bedienung, Fehlersuche</small></span><span>›</span></a>
- <a class="row" target="_blank" rel="noopener" data-l="en" href="ESP32_Oscilloscope_Clock_Documentation.pdf?v=442cd34b"><span>Documentation (PDF)<small class="note">Assembly guide, 1:1 drilling template, operation, troubleshooting</small></span><span>›</span></a>
+ <a class="row" target="_blank" rel="noopener" data-l="de" href="ESP32_Oscilloscope_Clock_Dokumentation.pdf?v=ec0fd82f"><span>Dokumentation (PDF)<small class="note">Aufbauanleitung, Bohrplan 1:1, Bedienung, Fehlersuche</small></span><span>›</span></a>
+ <a class="row" target="_blank" rel="noopener" data-l="en" href="ESP32_Oscilloscope_Clock_Documentation.pdf?v=b865a4a4"><span>Documentation (PDF)<small class="note">Assembly guide, 1:1 drilling template, operation, troubleshooting</small></span><span>›</span></a>
  <a class="row" target="_blank" rel="noopener" href="demo/"><span><span data-l="de">Testseite</span><span data-l="en">Test page</span><small class="note" data-l="de">Das Webinterface der Uhr ausprobieren – läuft im Browser, alle Werte sind simuliert</small><small class="note" data-l="en">Try the clock's web interface – runs in the browser, all values are simulated</small></span><span>›</span></a>
  <a class="row" href="#kap6"><span><span data-l="de">Firmware installieren</span><span data-l="en">Install firmware</span><small class="note" data-l="de">Direkt im Browser auf den ESP32 schreiben – oder den Sketch mit Arduino Cloud hochladen</small><small class="note" data-l="en">Write it to the ESP32 straight from the browser – or upload the sketch with Arduino Cloud</small></span><span>›</span></a>
  <a class="row" target="_blank" rel="noopener" href="https://github.com/maurohh/ESP32_OscilloscopeClock"><span><span data-l="de">GitHub – Original</span><span data-l="en">GitHub – original</span><small class="note" data-l="de">Die ursprüngliche ESP32 Oscilloscope Clock von Mauro Pintus (2018), nach deren Idee diese Version entstand</small><small class="note" data-l="en">The original ESP32 Oscilloscope Clock by Mauro Pintus (2018) that inspired this version</small></span><span>›</span></a>
@@ -412,7 +412,7 @@ interfaces, files) and appendix B (drilling template for printing).</p>
 <h3 id="kap2-1">2.1 Zwei Kerne mit getrennten Aufgaben</h3>
 <p>Der ESP32 hat zwei Prozessorkerne. <b>Kern 1</b> führt nur den <code>scopeTask</code> aus: Er zeichnet ohne Pause Bild für Bild
 und gibt den Kern nie frei – jede Unterbrechung wäre als heller Punkt oder Ruckeln auf dem Schirm zu sehen. Deshalb ist auf
-Kern 1 der Watchdog des Leerlauf-Tasks abgeschaltet, und der Zeichenpfad liegt vollständig im schnellen internen RAM (IRAM),
+Kern 1 der Watchdog des Leerlauf-Tasks abgeschaltet – stattdessen prüft Kern 0 jede Sekunde den Bildzähler und startet die Uhr neu, wenn er 10 s lang stillsteht –, und der Zeichenpfad liegt vollständig im schnellen internen RAM (IRAM),
 damit er nicht auf den Flash-Speicher warten muss. <b>Kern 0</b> erledigt alles andere: der <code>wifiTask</code> hält die
 WLAN-Verbindung, der <code>uiTask</code> arbeitet alle 10 ms Uhrzeit, BOOT-Taster und Webserver ab, aktualisiert alle 200 ms
 das OLED und misst jede Sekunde Bildrate und Auslastung. WLAN und OLED werden bewusst erst im <code>uiTask</code> gestartet,
@@ -469,7 +469,7 @@ optionalen <b>Echtzeituhr DS3231</b> übernimmt die Uhr die Zeit nach dem Einsch
 ohne Strom); jede NTP-Synchronisierung und jedes Stellen von Hand schreibt die Zeit zurück, und ohne NTP stellt die Firmware die
 Systemuhr alle 10 Minuten aus der genaueren DS3231 nach.</p>
 <h3 id="kap2-8">2.8 WLAN, Webserver und Einstellungen</h3>
-<p>Die Uhr kennt bis zu 10 WLANs und verbindet sich mit dem stärksten erreichbaren (WiFiMulti). Ist keines erreichbar, öffnet sie
+<p>Die Uhr kennt bis zu 10 WLANs und verbindet sich mit dem stärksten erreichbaren (WiFiMulti); das WLAN-Stromsparen ist für eine stabilere Verbindung abgeschaltet. Ist keines erreichbar, öffnet sie
 das offene Setup-WLAN „ScopeClock-Setup“; ein kleiner DNS-Server leitet dort jede Adresse auf die Uhr um, deshalb öffnet das Handy
 die Einrichtungsseite von selbst. Im Heimnetz ist die Uhr per mDNS unter <code>http://scope-clock.local</code> erreichbar. Die
 Webseite liegt gzip-komprimiert im Flash und wird so ausgeliefert; ihre Daten holt sie über eine kleine JSON-Schnittstelle
@@ -484,7 +484,7 @@ Die Pixelverschiebung versetzt die Anzeige jede Minute um einen Pixel, damit kei
 landen in einem 8-KB-Ringpuffer, den der Debug-Bereich anzeigt.</p>
 <p><b>Vektordaten:</b> Zifferblatt, Ziffern, Zeiger und Testbild sind eigene Zeichnungen, erzeugt mit <code>tools/gen_vectors.py</code>
 (Koordinaten 0–255, 8 Bit je Achse).</p>
-<p><b>Speicher:</b> Programmspeicher 1.252.114 Byte (95 % beim Standard-Partitionsschema, ca. 39 % mit „Huge APP“), globale Variablen
+<p><b>Speicher:</b> Programmspeicher 1.252.658 Byte (95 % beim Standard-Partitionsschema, ca. 39 % mit „Huge APP“), globale Variablen
 75.756 Byte (23 %). Die Webseite liegt gzip-komprimiert im Flash (26 KB), die Schrift (Raleway, auf die benötigten Zeichen reduziert) als WOFF2 (30 KB).</p>
 </div><div data-l="en">
 <figure><!-- SVG software --><svg class='swfig' viewBox='0 0 840 300' role='img' aria-label='Distribution of the firmware over the two processor cores' style='width:96%;height:auto;overflow:visible'><style>.swfig text{font-size:15px;font-weight:400}.swfig .sw-h{font-size:19px;font-weight:700;fill:var(--acc,#0a7d44)}.swfig .sw-c{font-size:15px;font-family:Menlo,Consolas,monospace;fill:var(--mute,#5f6368)}.swfig .sw-t{fill:currentColor}.swfig .sw-m{fill:var(--mute,#5f6368);font-size:13px}.swfig .sw-box{fill:var(--acc,#0a7d44);fill-opacity:.07;stroke:var(--acc,#0a7d44);stroke-opacity:.6;stroke-width:1.5}.swfig .sw-l{stroke:var(--acc,#0a7d44);stroke-opacity:.35;stroke-width:1}.swfig .sw-d,.swfig .sw-p{fill:var(--acc,#0a7d44)}.swfig .sw-a{stroke:var(--acc,#0a7d44);stroke-width:2}</style><rect class='sw-box' x='6' y='6' width='370' height='252' rx='8'/>
@@ -531,7 +531,7 @@ landen in einem 8-KB-Ringpuffer, den der Debug-Bereich anzeigt.</p>
 <h3 id="kap2-1-en">2.1 Two cores with separate jobs</h3>
 <p>The ESP32 has two processor cores. <b>Core 1</b> runs only the <code>scopeTask</code>: it draws frame after frame without a pause
 and never releases the core – any interruption would show up as a bright dot or a jerk on the screen. That is why the idle-task
-watchdog is switched off on core 1, and the whole drawing path lives in the fast internal RAM (IRAM) so that it never has to wait
+watchdog is switched off on core 1 – instead core 0 checks the frame counter every second and restarts the clock if it stands still for 10 s –, and the whole drawing path lives in the fast internal RAM (IRAM) so that it never has to wait
 for the flash memory. <b>Core 0</b> does everything else: the <code>wifiTask</code> keeps the Wi-Fi connection, the
 <code>uiTask</code> handles time, BOOT button and web server every 10 ms, refreshes the OLED every 200 ms and measures frame rate
 and load every second. Wi-Fi and OLED are deliberately started only in the <code>uiTask</code>, so that their interrupts end up on
@@ -586,7 +586,7 @@ be set by hand in the web interface. With the optional <b>DS3231 real-time clock
 power-on (it keeps running in UTC, even without power); every NTP sync and every manual setting writes the time back, and without NTP
 the firmware corrects the system clock every 10 minutes from the more accurate DS3231.</p>
 <h3 id="kap2-8-en">2.8 Wi-Fi, web server and settings</h3>
-<p>The clock knows up to 10 Wi-Fi networks and connects to the strongest one in range (WiFiMulti). If none is reachable it opens the
+<p>The clock knows up to 10 Wi-Fi networks and connects to the strongest one in range (WiFiMulti); Wi-Fi power saving is switched off for a more stable connection. If none is reachable it opens the
 open setup network “ScopeClock-Setup”; a small DNS server redirects every address to the clock there, which is why the phone opens
 the setup page by itself. In the home network the clock is reachable via mDNS at <code>http://scope-clock.local</code>. The web page
 is stored gzip-compressed in flash and delivered that way; it fetches its data through a small JSON interface (<code>/api/…</code>,
@@ -601,7 +601,7 @@ its frames (frame rate in the status), an idle hook measures the load of core 0,
 the debug section.</p>
 <p><b>Vector data:</b> dial, numerals, hands and test pattern are original drawings, generated with <code>tools/gen_vectors.py</code>
 (coordinates 0–255, 8 bits per axis).</p>
-<p><b>Memory:</b> program memory 1,252,114 bytes (95 % with the default partition scheme, approx. 39 % with “Huge APP”), global variables
+<p><b>Memory:</b> program memory 1,252,658 bytes (95 % with the default partition scheme, approx. 39 % with “Huge APP”), global variables
 75,756 bytes (23 %). The web page is stored gzip-compressed in flash (26 KB), the font (Raleway, reduced to the characters needed) as WOFF2 (30 KB).</p>
 </div></section></div>
 
@@ -646,7 +646,7 @@ polylines which the beam traces one after another. Apart from the ESP32, the clo
 <p>Die Liste entspricht dem Aufbau des Prototyps. Die Signale verlassen das Gehäuse nicht über Einbaubuchsen, sondern über
 <b>BNC-Pigtail-Leitungen</b>, die mit <b>Kabelverschraubungen</b> durch die Gehäusewand geführt werden. Der BNC-Stecker am Ende
 kommt direkt in den Eingang des Oszilloskops, ein zusätzliches BNC-Kabel ist nicht nötig.</p>
-<div class="tw"><table class="eng">
+<div class="tw"><table class="eng parts">
  <tr><th>Anz.</th><th>Teil</th><th>Hinweis</th></tr>
  <tr><td class="qty" data-th="Anz.">1</td><td data-qty="1 ×" data-th="Teil"><b><a href="https://www.amazon.de/dp/B0F65G3V81" target="_blank" rel="noopener">ESP32-WROOM-32U DevKitC V4</a></b> mit USB-C und Antennen-Kit (DUBEUYEW, „2 Stück ESP32-WROOM-32U ESP32 DevKitC V4 USB-C mit Antennen-Kit“), 48,5 × 28,5 mm</td><td data-th="Hinweis">Klassischer ESP32 mit zwei 8-Bit-DACs an GPIO25/26, USB-Seriell-Wandler CP2102. Das Antennen-Kit enthält das IPEX→SMA-Pigtail. Andere ESP32-Varianten (S2, S3, C3) haben keine bzw. andere DACs und passen nicht.</td></tr>
  <tr><td class="qty" data-th="Anz.">1</td><td data-qty="1 ×" data-th="Teil"><b><a href="https://www.amazon.de/dp/B0BCWBW4SR" target="_blank" rel="noopener">ESP32-Breakout-Board mit Schraubklemmen</a></b> (XTVTX, „ESP32 Breakout Board Erweiterungskarte GPIO 1 in 2“, 2er-Pack)</td><td data-th="Hinweis">Das DevKit wird aufgesteckt, alle Leitungen kommen in Schraubklemmen – am DevKit wird nichts gelötet. Die Klemmen sind wie die Stifte beschriftet (3V3, GND, P25, P26, P23 …).</td></tr>
@@ -662,18 +662,12 @@ kommt direkt in den Eingang des Oszilloskops, ein zusätzliches BNC-Kabel ist ni
  <tr><td class="qty" data-th="Anz.">1</td><td data-qty="1 ×" data-th="Teil">USB-Netzteil 5 V, ≥ 1 A, mit USB-C-Kabel</td><td data-th="Hinweis">Ein normales, ungeerdetes Steckernetzteil vermeidet Brummschleifen.</td></tr>
 </table></div>
 <h3 id="kap4-1">4.1 Werkzeug</h3>
-<ul>
- <li>Lötkolben (feine Spitze) und Lötzinn – nur für die beiden Widerstände in den Pigtails –, Schrumpfschlauch, Seitenschneider, Abisolierzange</li>
- <li>Kleiner Schraubendreher für die Schraubklemmen, Schraubenschlüssel SW 9 für die Kabelverschraubungen</li>
- <li>Bohrmaschine mit Bohrern 3 mm, 5 mm, 6,5 mm, Stufenbohrer bis 16 mm, Gewindebohrer M6 (oder M6-Muttern), Feile, Cuttermesser (OLED-Fenster)</li>
- <li>Multimeter zum Prüfen vor dem ersten Einschalten</li>
- <li>PC mit Arduino IDE 2.x (oder PlatformIO) und USB-C-Kabel</li>
-</ul>
+<p class="tools">Lötkolben (feine Spitze) und Lötzinn – nur für die beiden Widerstände in den Pigtails –, Schrumpfschlauch, Seitenschneider, Abisolierzange · Kleiner Schraubendreher für die Schraubklemmen, Schraubenschlüssel SW 9 für die Kabelverschraubungen · Bohrmaschine mit Bohrern 3 mm, 5 mm, 6,5 mm, Stufenbohrer bis 16 mm, Gewindebohrer M6 (oder M6-Muttern), Feile, Cuttermesser (OLED-Fenster) · Multimeter zum Prüfen vor dem ersten Einschalten · PC mit Arduino IDE 2.x (oder PlatformIO) und USB-C-Kabel</p>
 </div><div data-l="en">
 <p>The list matches the prototype. The signals do not leave the enclosure through panel sockets but through <b>BNC pigtail
 cables</b> that are led through the enclosure wall with <b>cable glands</b>. The BNC plug at the end goes straight into the
 oscilloscope input; no additional BNC cable is needed.</p>
-<div class="tw"><table class="eng">
+<div class="tw"><table class="eng parts">
  <tr><th>Qty</th><th>Part</th><th>Note</th></tr>
  <tr><td class="qty" data-th="Qty">1</td><td data-qty="1 ×" data-th="Part"><b><a href="https://www.amazon.de/dp/B0F65G3V81" target="_blank" rel="noopener">ESP32-WROOM-32U DevKitC V4</a></b> with USB-C and antenna kit (DUBEUYEW, “2 pcs ESP32-WROOM-32U ESP32 DevKitC V4 USB-C with antenna kit”), 48.5 × 28.5 mm</td><td data-th="Note">Classic ESP32 with two 8-bit DACs on GPIO25/26, USB-serial converter CP2102. The antenna kit contains the IPEX→SMA pigtail. Other ESP32 variants (S2, S3, C3) have no or different DACs and do not fit.</td></tr>
  <tr><td class="qty" data-th="Qty">1</td><td data-qty="1 ×" data-th="Part"><b><a href="https://www.amazon.de/dp/B0BCWBW4SR" target="_blank" rel="noopener">ESP32 breakout board with screw terminals</a></b> (XTVTX, “ESP32 breakout board expansion board GPIO 1 in 2”, pack of 2)</td><td data-th="Note">The DevKit is plugged in and all wires go into screw terminals – nothing is soldered on the DevKit. The terminals are labelled like the pins (3V3, GND, P25, P26, P23 …).</td></tr>
@@ -689,13 +683,7 @@ oscilloscope input; no additional BNC cable is needed.</p>
  <tr><td class="qty" data-th="Qty">1</td><td data-qty="1 ×" data-th="Part">USB power supply 5 V, ≥ 1 A, with USB-C cable</td><td data-th="Note">A normal, unearthed plug-in power supply avoids ground loops.</td></tr>
 </table></div>
 <h3 id="kap4-1-en">4.1 Tools</h3>
-<ul>
- <li>Soldering iron (fine tip) and solder – only for the two resistors in the pigtails –, heat-shrink tubing, side cutters, wire stripper</li>
- <li>Small screwdriver for the screw terminals, 9 mm spanner for the cable glands</li>
- <li>Drill with 3 mm, 5 mm and 6.5 mm bits, step drill up to 16 mm, M6 tap (or M6 nuts), file, utility knife (OLED window)</li>
- <li>Multimeter for checking before the first power-on</li>
- <li>PC with Arduino IDE 2.x (or PlatformIO) and a USB-C cable</li>
-</ul>
+<p class="tools">Soldering iron (fine tip) and solder – only for the two resistors in the pigtails –, heat-shrink tubing, side cutters, wire stripper · Small screwdriver for the screw terminals, 9 mm spanner for the cable glands · Drill with 3 mm, 5 mm and 6.5 mm bits, step drill up to 16 mm, M6 tap (or M6 nuts), file, utility knife (OLED window) · Multimeter for checking before the first power-on · PC with Arduino IDE 2.x (or PlatformIO) and a USB-C cable</p>
 </div></section></div>
 
 <div class="grp"><h2 id="kap5" class="coll" role="button" tabindex="0" aria-expanded="true"><span data-l="de">5 Aufbauanleitung Schritt für Schritt</span><span data-l="en">5 Step-by-step assembly</span></h2>
@@ -1464,8 +1452,8 @@ neue Version die ZIP-Datei erneut herunterladen und importieren.</p>
 <h3 id="kap6-4">6.4 Partitionsschema: zwei Varianten</h3>
 <div class="tw"><table style="break-inside:avoid">
  <tr><th>Variante</th><th>Arduino IDE: Partition Scheme</th><th>PlatformIO</th><th>Programmspeicher</th></tr>
- <tr><td data-th="Variante"><b>A – Huge APP</b> (empfohlen)</td><td data-th="Arduino IDE: Partition Scheme">„Huge APP (3MB No OTA/1MB SPIFFS)“</td><td data-th="PlatformIO"><code>pio run -t upload</code></td><td data-th="Programmspeicher">1.252.114 von 3.145.728 Byte (<b>39 %</b>)</td></tr>
- <tr><td data-th="Variante"><b>B – Standard</b></td><td data-th="Arduino IDE: Partition Scheme">„Default 4MB with spiffs (1.2MB APP/1.5MB SPIFFS)“ – Voreinstellung, nichts umstellen</td><td data-th="PlatformIO"><code>pio run -e standard -t upload</code></td><td data-th="Programmspeicher">1.252.114 von 1.310.720 Byte (<b>95 %</b>)</td></tr>
+ <tr><td data-th="Variante"><b>A – Huge APP</b> (empfohlen)</td><td data-th="Arduino IDE: Partition Scheme">„Huge APP (3MB No OTA/1MB SPIFFS)“</td><td data-th="PlatformIO"><code>pio run -t upload</code></td><td data-th="Programmspeicher">1.252.658 von 3.145.728 Byte (<b>39 %</b>)</td></tr>
+ <tr><td data-th="Variante"><b>B – Standard</b></td><td data-th="Arduino IDE: Partition Scheme">„Default 4MB with spiffs (1.2MB APP/1.5MB SPIFFS)“ – Voreinstellung, nichts umstellen</td><td data-th="PlatformIO"><code>pio run -e standard -t upload</code></td><td data-th="Programmspeicher">1.252.658 von 1.310.720 Byte (<b>95 %</b>)</td></tr>
 </table></div>
 <p>Beide Varianten laufen gleich. A lässt rund 1,9 MB Platz für Erweiterungen; die Uhr nutzt weder OTA-Updates noch
 SPIFFS, deshalb fehlt dabei nichts. B funktioniert ohne Umstellen, hat aber nur noch etwa 64 KB Reserve. Ein Wechsel
@@ -1511,8 +1499,8 @@ version download and import the ZIP file again.</p>
 <h3 id="kap6-4-en">6.4 Partition scheme: two variants</h3>
 <div class="tw"><table style="break-inside:avoid">
  <tr><th>Variant</th><th>Arduino IDE: Partition Scheme</th><th>PlatformIO</th><th>Program memory</th></tr>
- <tr><td data-th="Variant"><b>A – Huge APP</b> (recommended)</td><td data-th="Arduino IDE: Partition Scheme">“Huge APP (3MB No OTA/1MB SPIFFS)”</td><td data-th="PlatformIO"><code>pio run -t upload</code></td><td data-th="Program memory">1,252,114 of 3,145,728 bytes (<b>39 %</b>)</td></tr>
- <tr><td data-th="Variant"><b>B – Standard</b></td><td data-th="Arduino IDE: Partition Scheme">“Default 4MB with spiffs (1.2MB APP/1.5MB SPIFFS)” – the default, nothing to change</td><td data-th="PlatformIO"><code>pio run -e standard -t upload</code></td><td data-th="Program memory">1,252,114 of 1,310,720 bytes (<b>95 %</b>)</td></tr>
+ <tr><td data-th="Variant"><b>A – Huge APP</b> (recommended)</td><td data-th="Arduino IDE: Partition Scheme">“Huge APP (3MB No OTA/1MB SPIFFS)”</td><td data-th="PlatformIO"><code>pio run -t upload</code></td><td data-th="Program memory">1,252,658 of 3,145,728 bytes (<b>39 %</b>)</td></tr>
+ <tr><td data-th="Variant"><b>B – Standard</b></td><td data-th="Arduino IDE: Partition Scheme">“Default 4MB with spiffs (1.2MB APP/1.5MB SPIFFS)” – the default, nothing to change</td><td data-th="PlatformIO"><code>pio run -e standard -t upload</code></td><td data-th="Program memory">1,252,658 of 1,310,720 bytes (<b>95 %</b>)</td></tr>
 </table></div>
 <p>Both variants work the same. A leaves about 1.9 MB for extensions; the clock uses neither OTA updates nor SPIFFS,
 so nothing is lost. B works without changing anything but leaves only about 64 KB. You can switch at any time (choose
@@ -2308,11 +2296,7 @@ byte the same image as the Arduino software. The firmware now runs on the first 
  <tr><td data-th="Datei"><code>README.md</code>, <code>HARDWARE.md</code>, <code>SOFTWARE.md</code></td><td data-th="Inhalt">Kurzfassung auf GitHub (Deutsch und Englisch)</td></tr>
 </table></div>
 <h3 id="anhang-a-4">A.4 Herkunft und Lizenzen</h3>
-<p>Die Idee stammt von der <b>ESP32 Oscilloscope Clock von Mauro Pintus</b> (Mailand 2018,
-github.com/maurohh/ESP32_OscilloscopeClock) – vielen Dank! Diese Version ist eine eigenständige Neufassung: Firmware,
-Webinterface und alle Vektorgrafiken sind neu. Die Schrift des Webinterfaces ist eine verkleinerte Fassung von
-<b>Raleway</b> (Copyright 2010 The Raleway Project Authors, SIL Open Font License 1.1, Lizenztext in <code>fonts/OFL.txt</code>),
-hier unter dem Namen „ScopeClock Sans“.</p>
+<p><b>Lizenz:</b> MIT, © 2026 Christian Holz (Datei <code>LICENSE</code>) – nutzen, ändern und weitergeben erlaubt, auch kommerziell; der Copyright-Hinweis bleibt erhalten. Die Idee stammt von der <b>ESP32 Oscilloscope Clock von Mauro Pintus</b> (Mailand 2018) – vielen Dank! Diese Version ist komplett neu geschrieben. Eigene Lizenzen haben die Schrift <b>Raleway</b> (SIL Open Font License 1.1, <code>fonts/OFL.txt</code>, hier „ScopeClock Sans“) und ESP Web Tools (Apache License 2.0).</p>
 </div><div data-l="en">
 <h3 id="anhang-a-1-en">A.1 Defaults in <code>config.h</code></h3>
 <p class="small">Almost everything can be changed in the web interface; <code>config.h</code> only provides the defaults and fixed pins.</p>
@@ -2366,11 +2350,7 @@ hier unter dem Namen „ScopeClock Sans“.</p>
  <tr><td data-th="File"><code>README.md</code>, <code>HARDWARE.md</code>, <code>SOFTWARE.md</code></td><td data-th="Content">Summary on GitHub (German and English)</td></tr>
 </table></div>
 <h3 id="anhang-a-4-en">A.4 Origin and licences</h3>
-<p>The idea comes from the <b>ESP32 Oscilloscope Clock by Mauro Pintus</b> (Milan 2018,
-github.com/maurohh/ESP32_OscilloscopeClock) – many thanks! This version is an independent rewrite: firmware,
-web interface and all vector graphics are new. The font of the web interface is a reduced version of
-<b>Raleway</b> (Copyright 2010 The Raleway Project Authors, SIL Open Font License 1.1, licence text in <code>fonts/OFL.txt</code>),
-called “ScopeClock Sans” here.</p>
+<p><b>License:</b> MIT, © 2026 Christian Holz (file <code>LICENSE</code>) – use, modification and redistribution allowed, also commercially; the copyright notice must be kept. The idea comes from the <b>ESP32 Oscilloscope Clock by Mauro Pintus</b> (Milan 2018) – many thanks! This version is a complete rewrite. The font <b>Raleway</b> (SIL Open Font License 1.1, <code>fonts/OFL.txt</code>, called “ScopeClock Sans” here) and ESP Web Tools (Apache License 2.0) have their own licences.</p>
 </div></section></div>
 
 <div class="grp"><h2 id="abkuerzungen" class="coll" role="button" tabindex="0" aria-expanded="true"><span data-l="de">Abkürzungsverzeichnis</span><span data-l="en">List of abbreviations</span></h2>
@@ -2540,7 +2520,13 @@ document.querySelectorAll('.sercon').forEach(w=>{
   if(!('serial' in navigator)){q('.sc-unsup').hidden=false;return}
   try{port=await navigator.serial.requestPort();await port.open({baudRate:115200})}catch(e){port=null;return}   // kein Anschluss gewählt
   await import('./ewt/console.js');
-  con=document.createElement('ewt-console');con.port=port;con.logger=console;con.allowInput=false;
+  // Übertragungsfehler ausblenden: unlesbare Bytes (U+FFFD) und Steuerzeichen fallen weg, bevor die
+  // Konsole sie anzeigt; Neustart (RTS/DTR) geht weiter an den echten Anschluss
+  const clean=port.readable.pipeThrough(new TextDecoderStream()).pipeThrough(new TransformStream({transform(t,c){
+   t=t.replace(/[\uFFFD\u0000-\u0008\u000B\u000C\u000E-\u001A\u001C-\u001F\u007F]+/g,'');if(t)c.enqueue(t)}}))
+   .pipeThrough(new TextEncoderStream());
+  const view={readable:clean,writable:port.writable,setSignals:o=>port.setSignals(o),getSignals:()=>port.getSignals(),getInfo:()=>port.getInfo()};
+  con=document.createElement('ewt-console');con.port=view;con.logger=console;con.allowInput=false;
   box.append(con);box.hidden=false;busy(true)};
  q('.sc-reset').onclick=()=>con&&con.reset();
  q('.sc-dl').onclick=()=>{if(!con)return;const d=new Date(),p=n=>String(n).padStart(2,'0');

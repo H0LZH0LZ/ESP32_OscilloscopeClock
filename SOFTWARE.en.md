@@ -51,7 +51,7 @@ German with the English label in parentheses. Code comments are in German.
 
 - **Core 1** draws without any pause so that the picture on the oscilloscope does not flicker.
   The task never waits for a lock, never calls `vTaskDelay()` and reads exactly one 32-bit value
-  per frame. The idle watchdog of core 1 is therefore disabled (`disableCore1WDT()`).
+  per frame. The idle watchdog of core 1 is therefore disabled (`disableCore1WDT()`); instead the uiTask checks `g_frameCount` every second and restarts after 10 s of standstill (reason kept in RTC memory, logged after the start).
 - **Core 0** handles everything else. Wi-Fi and the display bus (SPI) are initialised in the
   `uiTask` so that their interrupts run on core 0.
 - The functions of the drawing path (`beamPoint`, `beamMove`, `PlotTable`, DAC access) are placed

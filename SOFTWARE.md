@@ -49,7 +49,7 @@ Diese Datei beschreibt, wie die Firmware aufgebaut ist. Für Verdrahtung und Geh
 
 - **Core 1** zeichnet ohne jede Pause, damit das Bild auf dem Oszilloskop nicht flimmert.
   Der Task wartet nie auf eine Sperre, ruft kein `vTaskDelay()` auf und liest pro Bild genau
-  einen 32-Bit-Wert. Der Idle-Watchdog von Core 1 ist deshalb abgeschaltet (`disableCore1WDT()`).
+  einen 32-Bit-Wert. Der Idle-Watchdog von Core 1 ist deshalb abgeschaltet (`disableCore1WDT()`); stattdessen prüft der uiTask jede Sekunde `g_frameCount` und startet nach 10 s Stillstand neu (Grund im RTC-Speicher, nach dem Start im Protokoll).
 - **Core 0** übernimmt alles andere. WLAN und der Display-Bus (SPI) werden im `uiTask` initialisiert,
   damit ihre Interrupts auf Core 0 laufen.
 - Die Funktionen des Zeichenpfads (`beamPoint`, `beamMove`, `PlotTable`, DAC-Zugriffe) liegen per

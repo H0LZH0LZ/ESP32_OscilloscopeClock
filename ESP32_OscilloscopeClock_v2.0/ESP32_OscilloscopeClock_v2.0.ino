@@ -164,7 +164,10 @@ static volatile uint8_t g_scopeProfile = SCOPE_PROFILE;
 // Flash (NVS), im Betrieb über das Webinterface umschaltbar (Wischen über die
 // Vorschau). Schreiber: uiTask, Leser: scopeTask (baut dann die Rundtour neu).
 static volatile uint8_t g_dialStyle = DIAL_STYLE;
-static volatile bool    g_dialQuiet = false;   // nächster Zifferblattwechsel kommt vom automatischen Wechsel: ohne Protokollzeilen
+static volatile bool    g_dialQuiet = false;
+// Wächter der Bildausgabe: überlebt einen Software-Neustart (RTC-Speicher, nicht initialisiert)
+static const uint32_t STALL_MAGIC = 0x5C0FE11u;
+RTC_NOINIT_ATTR static uint32_t s_stallMagic;   // nächster Zifferblattwechsel kommt vom automatischen Wechsel: ohne Protokollzeilen
 
 // Weitere Laufzeit-Einstellungen für die Strahlausgabe (Webinterface →
 // "Einstellungen", gespeichert im Flash; config.h liefert nur die Startwerte).
@@ -1279,6 +1282,7 @@ static void wifiStart()
   WiFi.onEvent([](WiFiEvent_t, WiFiEventInfo_t info) { s_discReason = info.wifi_sta_disconnected.reason; },
                ARDUINO_EVENT_WIFI_STA_DISCONNECTED);
   WiFi.mode(WIFI_STA);                 // Client; das Setup-WLAN kommt bei Bedarf dazu
+  WiFi.setSleep(false);                // kein Modem-Stromsparen: stabilere Verbindung (weniger BEACON_TIMEOUT), ca. 0,1 W mehr
   WiFi.setHostname(s_host);            // Name in der Geräteliste des Routers (Einstellungen → System)
 
   // Gespeicherte Netze laden (bei WiFiMulti trägt sie der wifiTask ein)
@@ -2846,6 +2850,18 @@ static void uiTask(void *)
       static uint32_t lastFrames = 0;
       const uint32_t f = g_frameCount;
       s_fps = (f - lastFrames) * 1000UL / (now - lastLog);
+      // Wächter für die Bildausgabe: Auf Kern 1 ist der Watchdog bewusst aus (siehe scopeTask).
+      // Steht der Bildzähler 10 s lang still, hängt die Bildausgabe – dann neu starten und
+      // den Grund über den Neustart hinweg merken (RTC-Speicher, nach dem Start im Protokoll).
+      static uint8_t stall = 0;
+      if (f == lastFrames) {
+        if (++stall >= 10) {
+          logMsg("%s", tr("[Scope] Bildausgabe steht seit 10 s – Neustart", "[Scope] picture output stalled for 10 s – restarting"));
+          s_stallMagic = STALL_MAGIC;
+          delay(200);                                 // Meldung noch seriell ausgeben
+          ESP.restart();
+        }
+      } else stall = 0;
       // CPU-Last Core 0 aus der Leerlaufzeit der letzten Sekunde
       const uint32_t idle = s_idleUs;
       s_idleUs = 0;
@@ -2891,6 +2907,9 @@ void setup()
 
   //                      Funktion   Name     Stack  Param    Prio Handle           Kern
   logMsg(tr("Letzter Neustart: %s", "Last restart: %s"), resetReasonText());
+  if (s_stallMagic == STALL_MAGIC)
+    logMsg("%s", tr("[Scope] vorheriger Neustart: Bildausgabe stand still (Waechter)", "[Scope] previous restart: picture output had stalled (watchdog)"));
+  s_stallMagic = 0;
   esp_register_freertos_idle_hook_for_cpu(idleHookCore0, 0);   // CPU-Last-Messung Core 0
 
   xTaskCreatePinnedToCore(uiTask,    "ui",    8192, nullptr, 1,   &uiTaskHandle,    UI_CORE);

@@ -141,12 +141,12 @@ stehen in `ESP32_OscilloscopeClock_v2.0/config.h`. Im Betrieb ändert man sie be
 
 | Board-Paket | Programmspeicher | Globale Variablen (RAM) |
 |---|---|---|
-| esp32 3.3.12 | 1.252.114 Byte (95 %) | 75.756 Byte (23 %) |
+| esp32 3.3.12 | 1.252.658 Byte (95 %) | 75.756 Byte (23 %) |
 | esp32 2.0.17 | 866.053 Byte (66 %) | 61.048 Byte (18 %) – Stand vor Menü und Zifferblatt-Umschaltung |
 
 Die Konfigurationsvarianten (Profil ANALOG/DIGITAL, Z-Dunkeltastung, Zifferblatt 0/1/2,
 `USE_FAST_DAC 0`, EXCEL-Modus) wurden vor dem Webinterface ebenfalls ohne Warnungen gebaut.
-Mit dem empfohlenen Partitionsschema **Huge APP** belegt dieselbe Firmware 1.252.114 von 3.145.728 Byte
+Mit dem empfohlenen Partitionsschema **Huge APP** belegt dieselbe Firmware 1.252.658 von 3.145.728 Byte
 (**39 %**), mit „Minimal SPIFFS“ 62 %.
 
 Zusätzlich auf dem PC simuliert: Strahlverlauf (Helligkeit, Rücklaufspuren, Bildrate),
@@ -170,3 +170,8 @@ nicht mehr enthalten.
 Die Schrift des Webinterfaces ist eine verkleinerte Fassung von **Raleway** (Copyright 2010 The
 Raleway Project Authors, SIL Open Font License 1.1 – Lizenztext in [fonts/OFL.txt](fonts/OFL.txt)).
 Weil die OFL für veränderte Fassungen einen eigenen Namen verlangt, heißt sie hier „ScopeClock Sans“.
+
+## Lizenz
+MIT-Lizenz, © 2026 Christian Holz – siehe [LICENSE](LICENSE). Nutzen, ändern und weitergeben ist erlaubt,
+der Copyright-Hinweis muss erhalten bleiben. Schrift (fonts/) und ESP Web Tools (docs/ewt/) haben eigene
+Lizenzen (SIL OFL 1.1 bzw. Apache 2.0).

@@ -151,12 +151,12 @@ interface.
 
 | Board package | Program memory | Global variables (RAM) |
 |---|---|---|
-| esp32 3.3.12 | 1,252,114 bytes (95 %) | 75,756 bytes (23 %) |
+| esp32 3.3.12 | 1,252,658 bytes (95 %) | 75,756 bytes (23 %) |
 | esp32 2.0.17 | 866,053 bytes (66 %) | 61,048 bytes (18 %) – state before the menu and dial switching |
 
 The configuration variants (profile ANALOG/DIGITAL, Z blanking, dial 0/1/2, `USE_FAST_DAC 0`,
 EXCEL mode) were also built without warnings before the web interface was added. With the
-recommended partition scheme **Huge APP** the same firmware uses 1,252,114 of 3,145,728
+recommended partition scheme **Huge APP** the same firmware uses 1,252,658 of 3,145,728
 bytes (**39 %**), with “Minimal SPIFFS” 62 %.
 
 Also simulated on a PC: beam path (brightness, retrace lines, frame rate), OLED content, BOOT
@@ -180,3 +180,8 @@ any more.
 The web interface font is a reduced version of **Raleway** (Copyright 2010 The Raleway Project
 Authors, SIL Open Font License 1.1 – licence text in [fonts/OFL.txt](fonts/OFL.txt)). Because the
 OFL requires a different name for modified versions, it is called “ScopeClock Sans” here.
+
+## License
+MIT License, © 2026 Christian Holz – see [LICENSE](LICENSE). Use, modification and redistribution are
+allowed as long as the copyright notice is kept. The font (fonts/) and ESP Web Tools (docs/ewt/) have their
+own licenses (SIL OFL 1.1 and Apache 2.0).
