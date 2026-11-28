@@ -307,8 +307,8 @@ html{background:var(--card)}body{min-height:100vh}   /* Safari zeigt beim Herunt
 <div class="grp"><h2 id="downloads-h" class="coll" role="button" tabindex="0" aria-expanded="true"><span data-l="de">Links &amp; Dokumente</span><span data-l="en">Links &amp; documents</span></h2>
 <section>
  <a class="row" target="_blank" rel="noopener" href="https://github.com/H0LZH0LZ/ESP32_OscilloscopeClock"><span><span data-l="de">GitHub – Version 2.0</span><span data-l="en">GitHub – version 2.0</span><small class="note" data-l="de">Diese Firmware mit Quellcode, Anleitung und Werkzeugen</small><small class="note" data-l="en">This firmware with source code, guide and tools</small></span><span>›</span></a>
- <a class="row" target="_blank" rel="noopener" data-l="de" href="ESP32_Oscilloscope_Clock_Dokumentation.pdf?v=f13ac420"><span>Dokumentation (PDF)<small class="note">Aufbauanleitung, Bohrplan 1:1, Bedienung, Fehlersuche</small></span><span>›</span></a>
- <a class="row" target="_blank" rel="noopener" data-l="en" href="ESP32_Oscilloscope_Clock_Documentation.pdf?v=a5c96d62"><span>Documentation (PDF)<small class="note">Assembly guide, 1:1 drilling template, operation, troubleshooting</small></span><span>›</span></a>
+ <a class="row" target="_blank" rel="noopener" data-l="de" href="ESP32_Oscilloscope_Clock_Dokumentation.pdf?v=7dc341fe"><span>Dokumentation (PDF)<small class="note">Aufbauanleitung, Bohrplan 1:1, Bedienung, Fehlersuche</small></span><span>›</span></a>
+ <a class="row" target="_blank" rel="noopener" data-l="en" href="ESP32_Oscilloscope_Clock_Documentation.pdf?v=0f30b23f"><span>Documentation (PDF)<small class="note">Assembly guide, 1:1 drilling template, operation, troubleshooting</small></span><span>›</span></a>
  <a class="row" target="_blank" rel="noopener" href="demo/"><span><span data-l="de">Testseite</span><span data-l="en">Test page</span><small class="note" data-l="de">Das Webinterface der Uhr ausprobieren – läuft im Browser, alle Werte sind simuliert</small><small class="note" data-l="en">Try the clock's web interface – runs in the browser, all values are simulated</small></span><span>›</span></a>
  <a class="row" href="#kap6"><span><span data-l="de">Firmware installieren</span><span data-l="en">Install firmware</span><small class="note" data-l="de">Direkt im Browser auf den ESP32 schreiben – oder den Sketch mit Arduino Cloud hochladen</small><small class="note" data-l="en">Write it to the ESP32 straight from the browser – or upload the sketch with Arduino Cloud</small></span><span>›</span></a>
  <a class="row" target="_blank" rel="noopener" href="https://github.com/maurohh/ESP32_OscilloscopeClock"><span><span data-l="de">GitHub – Original</span><span data-l="en">GitHub – original</span><small class="note" data-l="de">Die ursprüngliche ESP32 Oscilloscope Clock von Mauro Pintus (2018), nach deren Idee diese Version entstand</small><small class="note" data-l="en">The original ESP32 Oscilloscope Clock by Mauro Pintus (2018) that inspired this version</small></span><span>›</span></a>
@@ -1692,7 +1692,7 @@ Jumper JP2 und JP3 auf DC – die Platine legt die „−“-Eingänge auf Masse
  <tr><td data-th="WaveForms">Ansicht</td><td data-th="Wert">XY (X = C1, Y = C2)</td><td data-th="Uhr (Webinterface)">OLED-Helligkeit</td><td data-th="Wert">0 % für genaue Messungen</td></tr>
  <tr><td data-th="WaveForms">Persistence (XY)</td><td data-th="Wert">an, Fade 50 %</td><td data-th="Uhr (Webinterface)">Bildverschiebung</td><td data-th="Wert">aus (LCD brennt nicht ein)</td></tr>
 </table></div>
-<figure><img loading="lazy" src="images/ad2_waveforms.png"><figcaption>Abb. 9 – Analog Discovery 2 in WaveForms: links X (orange) und Y (blau) über der Zeit, rechts die XY-Ansicht. Die vereinzelten Punkte zwischen den Ziffern sind Sprünge des Strahls.</figcaption></figure>
+<figure><img loading="lazy" src="images/ad2_waveforms.png"><figcaption>Abb. 9 – Analog Discovery 2 in WaveForms mit den Einstellungen aus der Tabelle: links X (orange) und Y (blau) über der Zeit – das Bild dauert etwa 11 ms, danach steht der Strahl bis 20 ms in der Mitte –, rechts die XY-Ansicht.</figcaption></figure>
 </div><div data-l="en">
 <h3 id="kap8-1-en">8.1 Connecting</h3>
 <ul>
@@ -1824,7 +1824,7 @@ jumpers JP2 and JP3 on DC – the board ties the “−” inputs to ground. Wit
  <tr><td data-th="WaveForms">View</td><td data-th="Value">XY (X = C1, Y = C2)</td><td data-th="Clock (web interface)">OLED brightness</td><td data-th="Value">0 % for precise measurements</td></tr>
  <tr><td data-th="WaveForms">Persistence (XY)</td><td data-th="Value">on, fade 50 %</td><td data-th="Clock (web interface)">Image shift</td><td data-th="Value">off (an LCD does not burn in)</td></tr>
 </table></div>
-<figure><img loading="lazy" src="images/ad2_waveforms.png"><figcaption>Fig. 9 – Analog Discovery 2 in WaveForms: left X (orange) and Y (blue) over time, right the XY view. The scattered dots between the numerals are beam jumps.</figcaption></figure>
+<figure><img loading="lazy" src="images/ad2_waveforms.png"><figcaption>Fig. 9 – Analog Discovery 2 in WaveForms with the settings from the table: left X (orange) and Y (blue) over time – the frame takes about 11 ms, then the beam rests in the centre until 20 ms –, right the XY view.</figcaption></figure>
 </div></section></div>
 
 <div class="grp"><h2 id="kap9" class="coll" role="button" tabindex="0" aria-expanded="true"><span data-l="de">9 Bedienung</span><span data-l="en">9 Operation</span></h2>
