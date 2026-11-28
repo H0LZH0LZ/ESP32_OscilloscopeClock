@@ -172,6 +172,6 @@ Raleway Project Authors, SIL Open Font License 1.1 – Lizenztext in [fonts/OFL.
 Weil die OFL für veränderte Fassungen einen eigenen Namen verlangt, heißt sie hier „ScopeClock Sans“.
 
 ## Lizenz
-MIT-Lizenz, © 2026 Christian Holz – siehe [LICENSE](LICENSE). Nutzen, ändern und weitergeben ist erlaubt,
+MIT-Lizenz, © 2026 Christian Holz – siehe [LICENSE](LICENSE) (englischer Text mit deutscher Übersetzung). Nutzen, ändern und weitergeben ist erlaubt,
 der Copyright-Hinweis muss erhalten bleiben. Schrift (fonts/) und ESP Web Tools (docs/ewt/) haben eigene
 Lizenzen (SIL OFL 1.1 bzw. Apache 2.0).

@@ -28,7 +28,7 @@ TH_CSS = ('.{c} .th-fg{{fill:{fg}}}.{c} .th-mu{{fill:{mu}}}.{c} .th-ac{{fill:{ac
 TH_FILE = (TH_CSS.format(c='th', fg='#111', mu='#5f6368', ac='#0a7d44') + '@media (prefers-color-scheme:dark){' +
            TH_CSS.format(c='th', fg='#eee', mu='#a0a0a8', ac='#30d158') + '}')
 TH_PAGE = TH_CSS.format(c='thfig', fg='currentColor', mu='var(--mute,#5f6368)', ac='var(--acc,#0a7d44)')
-SVG_FONT = "font-family='Raleway,Helvetica Neue,Helvetica,Arial,sans-serif'"
+SVG_FONT = "font-family='Raleway,InterFB,Helvetica Neue,Helvetica,Arial,sans-serif'"
 
 
 def embed(name, svg_inline):

@@ -1,0 +1,3 @@
+Inter (Teilmenge: Inter-Regular-subset.otf, Inter-Bold-subset.otf) – Ersatzschrift der PDF-Dokumentation
+für Zeichen, die Raleway nicht hat. Copyright 2016-2023 The Inter Project Authors (https://github.com/rsms/inter).
+Lizenz: SIL Open Font License 1.1 – Text wie in OFL.txt.

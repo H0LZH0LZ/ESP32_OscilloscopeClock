@@ -21,5 +21,39 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
 Not covered by this license (own licenses):
-- fonts/ (Raleway): SIL Open Font License 1.1, see fonts/OFL.txt
+- fonts/ (Raleway, Inter): SIL Open Font License 1.1, see fonts/OFL.txt and
+  fonts/Inter-LICENSE.txt
 - docs/ewt/ (ESP Web Tools): Apache License 2.0, see docs/ewt/LICENSE
+
+-------------------------------------------------------------------------------
+Deutsche Übersetzung (nur zur Information – rechtlich verbindlich ist allein
+der englische Text oben)
+-------------------------------------------------------------------------------
+
+MIT-Lizenz
+
+Copyright (c) 2026 Christian Holz
+
+Hiermit wird jeder Person, die eine Kopie dieser Software und der zugehörigen
+Dokumentationsdateien (die „Software“) erhält, unentgeltlich die Erlaubnis
+erteilt, ohne Einschränkung mit der Software zu handeln, einschließlich und
+ohne Beschränkung der Rechte, sie zu benutzen, zu kopieren, zu verändern,
+zusammenzuführen, zu veröffentlichen, zu verbreiten, unterzulizenzieren
+und/oder zu verkaufen, und Personen, denen die Software überlassen wird, dies
+ebenfalls zu gestatten, unter den folgenden Bedingungen:
+
+Der obige Urheberrechtsvermerk und dieser Erlaubnisvermerk müssen in allen
+Kopien oder wesentlichen Teilen der Software enthalten sein.
+
+DIE SOFTWARE WIRD OHNE JEDE AUSDRÜCKLICHE ODER IMPLIZIERTE GARANTIE
+BEREITGESTELLT, EINSCHLIESSLICH DER GARANTIE ZUR BENUTZUNG FÜR DEN VORGESEHENEN
+ODER EINEN BESTIMMTEN ZWECK SOWIE JEGLICHER RECHTSVERLETZUNG, JEDOCH NICHT
+DARAUF BESCHRÄNKT. IN KEINEM FALL SIND DIE AUTOREN ODER COPYRIGHTINHABER FÜR
+JEGLICHEN SCHADEN ODER SONSTIGE ANSPRÜCHE HAFTBAR ZU MACHEN, OB INFOLGE DER
+ERFÜLLUNG EINES VERTRAGES, EINES DELIKTES ODER ANDERS IM ZUSAMMENHANG MIT DER
+SOFTWARE ODER SONSTIGER VERWENDUNG DER SOFTWARE ENTSTANDEN.
+
+Nicht von dieser Lizenz erfasst (eigene Lizenzen):
+- fonts/ (Raleway, Inter): SIL Open Font License 1.1, siehe fonts/OFL.txt und
+  fonts/Inter-LICENSE.txt
+- docs/ewt/ (ESP Web Tools): Apache License 2.0, siehe docs/ewt/LICENSE

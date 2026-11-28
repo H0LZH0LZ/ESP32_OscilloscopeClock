@@ -182,6 +182,6 @@ Authors, SIL Open Font License 1.1 – licence text in [fonts/OFL.txt](fonts/OFL
 OFL requires a different name for modified versions, it is called “ScopeClock Sans” here.
 
 ## License
-MIT License, © 2026 Christian Holz – see [LICENSE](LICENSE). Use, modification and redistribution are
+MIT License, © 2026 Christian Holz – see [LICENSE](LICENSE) (English text with a German translation). Use, modification and redistribution are
 allowed as long as the copyright notice is kept. The font (fonts/) and ESP Web Tools (docs/ewt/) have their
 own licenses (SIL OFL 1.1 and Apache 2.0).
