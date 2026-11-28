@@ -388,13 +388,13 @@ def verdrahtung():
     rpins = zs042(a, RX, RY, rw, rh)
     # Klemmen P22 (rechts 3), P21 (rechts 6), GND (rechts 7): neben dem Board gerade nach unten,
     # unten mit einem Knick nach rechts ins Modul
-    for n, rp, col, vx, hy, dx2 in (('SCL', 3, SCL, 734, 450, 824), ('SDA', 6, SDA, 726, 462, 816), ('GND', 7, '#111', 718, 474, 808)):
+    for n, rp, col, vx, hy, dx2 in (('SCL', 3, SCL, 742, 450, 824), ('SDA', 6, SDA, 734, 462, 816), ('GND', 7, '#111', 718, 474, 808)):
         terminal(X1, y(rp), col)
         wire([(X1 + 10, y(rp)), (vx, y(rp)), (vx, rpins[n]), (RX - 6, rpins[n])], col, True)   # nur ein Knick unten vor dem Modul
-    # VCC von 3V3 (links oben): oben über das Board, zwischen Board und OLED gerade nach unten,
-    # dann von links an VCC – wie die übrigen RTC-Leitungen
+    # VCC von 3V3 (links oben): an der Klemme gerade nach oben, über das Board und im Bündel der
+    # übrigen RTC-Leitungen (Reihenfolge SCL, SDA, VCC, GND) nach unten, unten ein Knick ins Modul
     terminal(X0, y(1), '#d62828')
-    wire([(X0 - 10, y(1)), (323, y(1)), (323, vb), (846, vb), (846, rpins['VCC']), (RX - 6, rpins['VCC'])], '#d62828', True)
+    wire([(X0 - 10, y(1)), (X0 - 10, vb), (726, vb), (726, rpins['VCC']), (RX - 6, rpins['VCC'])], '#d62828', True)
     leg = [('#d62828', '5V → OLED VCC'), ('#111', 'GND (Masse)'), ('#d62828', 'P25 (DAC1) → X'),
            ('#d62828', 'P26 (DAC2) → Y'), ('#1f5fd1', 'P23 → DIN'), ('#f2c200', 'P18 → CLK'),
            ('#f07b1d', 'P5 → CS'), ('#1f9d55', 'P17 → DC'), (WHITE, 'P4 → RST'),
