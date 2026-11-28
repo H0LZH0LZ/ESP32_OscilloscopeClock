@@ -207,9 +207,11 @@ Older digital instruments with a CRT (e.g. HP 54200A) should leave it switched o
   over several acquisitions, even if a single acquisition only contains few points.
 
 **Digilent Analog Discovery 2**
-- The inputs are **differential**: 1+ to GPIO25 (X), **1− to GND**; 2+ to GPIO26 (Y),
-  **2− to GND**. Also connect the AD2's GND wire to the ESP32's GND.
-- WaveForms → Scope: range 500 mV/div, offset so that the picture is centred, Time → Base 2 ms/div, Samples 8 Ki
+- With the **BNC adapter board**: X pigtail to channel 1, Y pigtail to channel 2, coupling jumpers on DC.
+  The board ties the “−” inputs to ground and the BNC shield is GND – nothing else to connect.
+- Without the board (flying wires) the inputs are **differential**: 1+ to GPIO25 (X), **1− to GND**;
+  2+ to GPIO26 (Y), **2− to GND**. Also connect the AD2's GND wire to the ESP32's GND.
+- WaveForms → Scope: range 500 mV/div, offset −1.6 V per channel (picture centred), Time → Base 2 ms/div, Samples 8 Ki
   (Rate 400 kHz), Mode Repeated, trigger Auto, enable the XY view (View → XY). The window
   spans 20 ms.
 - In the web interface switch on **Fixed frame rate for measuring instruments** (profile DIGITAL only):

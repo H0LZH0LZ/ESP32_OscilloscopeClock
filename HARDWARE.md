@@ -208,9 +208,11 @@ Ein Bild dauert ca. 4,9 ms, mit römischen Ziffern ca. 5,6 ms.
   über mehrere Aufnahmen, auch wenn eine einzelne Aufnahme nur wenige Punkte hat.
 
 **Digilent Analog Discovery 2**
-- Die Eingänge sind **differenziell**: 1+ an GPIO25 (X), **1− an GND**; 2+ an GPIO26 (Y),
-  **2− an GND**. Zusätzlich das GND-Kabel des AD2 an GND des ESP32.
-- WaveForms → Scope: Range 500 mV/Div, Offset so, dass das Bild mittig steht, Time → Base 2 ms/Div, Samples 8 Ki
+- Mit der **BNC-Adapterplatine**: X-Pigtail an Kanal 1, Y-Pigtail an Kanal 2, Kopplungs-Jumper auf DC.
+  Die Platine legt die „−“-Eingänge auf Masse, der BNC-Außenleiter ist GND – mehr ist nicht zu verbinden.
+- Ohne Platine (Steckdrähte) sind die Eingänge **differenziell**: 1+ an GPIO25 (X), **1− an GND**;
+  2+ an GPIO26 (Y), **2− an GND**. Zusätzlich das GND-Kabel des AD2 an GND des ESP32.
+- WaveForms → Scope: Range 500 mV/Div, Offset je Kanal −1,6 V (Bild mittig), Time → Base 2 ms/Div, Samples 8 Ki
   (Rate 400 kHz), Mode Repeated, Trigger Auto, XY-Ansicht einschalten (View → XY). Das Fenster
   umfasst 20 ms.
 - Im Webinterface **Feste Bildrate für Messgeräte** einschalten (nur im Profil DIGITAL): Jedes Bild
