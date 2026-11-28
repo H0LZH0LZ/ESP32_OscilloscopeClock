@@ -243,7 +243,7 @@ the oscilloscope. The values in `config.h` are then only the start values.
 | `BEAM_NS_PER_UNIT` | Beam dwell time per step in ns. Larger = brighter lines, fewer frames/s (default 3000 ≈ 205 frames/s) |
 | `FLICKER_MIN_FPS` | Flicker guard: the firmware automatically limits the dwell time so that at least this many frames/s are drawn (default 75, 0 = off). The setting in the web interface stays saved |
 | `SCOPE_PROFILE` | Start profile as long as none is saved: 0 = ANALOG, 1 = DIGITAL (default). Switchable at run time with the BOOT button |
-| `BUTTON_LONG_MS` | Hold time of the BOOT button for switching (default 3000 ms) |
+| `BUTTON_LONG_MS` | Hold time of the BOOT button for switching (default 3000 ms); a press shorter than 1 s switches to the next dial |
 | `BUTTON_FACTORY_MS` | Hold time for the factory reset (default 10000 ms; countdown on the OLED and the oscilloscope during the last 5 s) |
 | `JUMP_SPEED` | Speed of the jumps between lines in profile ANALOG (default 24; DIGITAL always jumps instantly). Larger = fainter retrace line, smaller (12) for very old oscilloscopes, 0 = instant jump |
 | `JUMP_LANDING`, `JUMP_RAMP` | Braking before the start of a line (default 8 and 4). Smaller `JUMP_LANDING` if lines start with small “hooks” |

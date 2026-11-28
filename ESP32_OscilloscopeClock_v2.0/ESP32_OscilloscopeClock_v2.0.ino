@@ -2546,6 +2546,7 @@ static void fitText(char *buf, size_t maxChars)
 // das OLED den Wechsel mit Countdown; Loslassen vorher bricht ab.
 // Achtung: GPIO0 ist ein Boot-Pin. Beim EINSCHALTEN bzw. Reset gedrückt
 // gehalten, startet der ESP32 im Download-Modus statt der Uhr.
+static const uint32_t BUTTON_SHORT_MS = 1000;   // kürzer = kurzer Druck (Zifferblatt), länger = Profilwechsel-Anzeige
 static uint32_t s_btnDownSince = 0;      // millis() beim Drücken, 0 = losgelassen
 static bool     s_btnHandled   = false;  // Umschaltung für diesen Tastendruck erledigt
 static bool     s_factoryDone  = false;  // Werkseinstellungen ausgelöst, Neustart folgt
@@ -2591,6 +2592,8 @@ static void factoryReset()
 }
 
 // Wird alle 10 ms aus dem uiTask aufgerufen.
+//   kurz drücken (< BUTTON_SHORT_MS = 1 s) → nächstes Zifferblatt (wird gespeichert); erst danach
+//                            zeigen OLED und Oszilloskop den Profilwechsel mit Countdown
 //   BUTTON_LONG_MS     halten → Oszilloskop-Profil umschalten (wie bisher)
 //   BUTTON_FACTORY_MS  weiter halten → Werkseinstellungen (die letzten 5 s zeigt das OLED einen Countdown)
 static void buttonPoll()
@@ -2598,7 +2601,18 @@ static void buttonPoll()
   const bool down = digitalRead(BOOT_BUTTON_PIN) == LOW;
   const uint32_t now = millis();
   if (s_factoryDone) return;
-  if (!down) { s_btnDownSince = 0; s_btnHandled = false; return; }
+  if (!down) {
+    if (s_btnDownSince && !s_btnHandled) {
+      const uint32_t held = now - s_btnDownSince;
+      if (held >= 30 && held < BUTTON_SHORT_MS) {   // kurzer Druck (30 ms entprellt): nächstes Zifferblatt
+        const uint8_t d = (uint8_t)((g_dialStyle + 1) % DIAL_STYLES);
+        g_dialStyle = d;
+        saveSetting("dial", d);
+        logMsg(tr("[Taster] Zifferblatt %u von %d", "[Button] dial %u of %d"), (unsigned)d + 1, DIAL_STYLES);
+      }
+    }
+    s_btnDownSince = 0; s_btnHandled = false; return;
+  }
   if (s_btnDownSince == 0) { s_btnDownSince = now ? now : 1; return; }
   if (!s_btnHandled && now - s_btnDownSince >= BUTTON_LONG_MS) {
     s_btnHandled = true;
@@ -2610,7 +2624,7 @@ static void buttonPoll()
   if (now - s_btnDownSince >= BUTTON_FACTORY_MS) factoryReset();
 }
 
-// Meldung am Oszilloskop zum gehaltenen BOOT-Taster (gleicher Inhalt wie am OLED, ab 0,3 s):
+// Meldung am Oszilloskop zum gehaltenen BOOT-Taster (gleicher Inhalt wie am OLED, ab 1 s – kürzer ist ein Zifferblattwechsel):
 // Ziel-Profil mit Countdown 3, 2, 1 bzw. RESET mit Countdown 5 … 1. Aufruf alle 10 ms (uiTask).
 static void scopeMsgUpdate()
 {
@@ -2620,7 +2634,7 @@ static void scopeMsgUpdate()
     const uint32_t held = s_btnDownSince ? now - s_btnDownSince : BUTTON_FACTORY_MS;
     msg = 3;
     digit = s_factoryDone || held >= BUTTON_FACTORY_MS ? 0 : (BUTTON_FACTORY_MS - held + 999) / 1000;
-  } else if (s_btnDownSince && !s_btnHandled && now - s_btnDownSince >= 300) {
+  } else if (s_btnDownSince && !s_btnHandled && now - s_btnDownSince >= BUTTON_SHORT_MS) {
     msg = g_scopeProfile ? 1 : 2;                                   // Ziel: das jeweils andere Profil
     digit = (BUTTON_LONG_MS - (now - s_btnDownSince) + 999) / 1000;
   }
@@ -2656,7 +2670,7 @@ static void oledFactoryOverlay()
 }
 
 // Umschaltbildschirm statt der normalen Anzeige, solange der BOOT-Taster
-// gehalten wird (ab 0,3 s bis zur Umschaltung). Liefert true, wenn gezeichnet.
+// gehalten wird (ab 1 s bis zur Umschaltung). Liefert true, wenn gezeichnet.
 // Nach der Umschaltung erscheint sofort wieder die normale Anzeige.
 //
 //      Oszilloskop-Profil
@@ -2667,7 +2681,7 @@ static bool oledProfileOverlay()
 {
   const uint32_t now = millis();
   if (factoryPhase()) { oledFactoryOverlay(); return true; }
-  const bool holding = s_btnDownSince && !s_btnHandled && now - s_btnDownSince >= 300;
+  const bool holding = s_btnDownSince && !s_btnHandled && now - s_btnDownSince >= BUTTON_SHORT_MS;
   if (!holding) return false;
 
   const uint8_t  cur  = g_scopeProfile;
@@ -2694,7 +2708,7 @@ static bool oledProfileOverlay()
 // OLED neu zeichnen: Uhrzeit, KW/Datum, WLAN-Name, Signalstärke (1× pro Sekunde)
 static void oledUpdate()
 {
-  const bool overlay = (s_btnDownSince && !s_btnHandled && millis() - s_btnDownSince >= 300) || factoryPhase();
+  const bool overlay = (s_btnDownSince && !s_btnHandled && millis() - s_btnDownSince >= BUTTON_SHORT_MS) || factoryPhase();
   oledApplyBrightness(overlay);
   if (oledProfileOverlay()) return;
   if (s_oledPct == 0) return;   // Display aus: nichts zeichnen

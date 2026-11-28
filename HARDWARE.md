@@ -244,7 +244,7 @@ am Oszilloskop. Die Werte in `config.h` sind dann nur die Startwerte.
 | `BEAM_NS_PER_UNIT` | Verweilzeit des Strahls pro Schritt in ns. Größer = hellere Linien, weniger Bilder/s (Standard 3000 ≈ 205 Bilder/s) |
 | `FLICKER_MIN_FPS` | Flimmerschutz: Die Firmware begrenzt die Verweilzeit automatisch so, dass mindestens so viele Bilder/s entstehen (Standard 75, 0 = aus). Die Einstellung im Webinterface bleibt gespeichert |
 | `SCOPE_PROFILE` | Start-Profil, solange keins gespeichert ist: 0 = ANALOG, 1 = DIGITAL (Standard). Im Betrieb per BOOT-Taster umschaltbar |
-| `BUTTON_LONG_MS` | Haltedauer des BOOT-Tasters zum Umschalten (Standard 3000 ms) |
+| `BUTTON_LONG_MS` | Haltedauer des BOOT-Tasters zum Umschalten (Standard 3000 ms); kürzer als 1 s gedrückt schaltet zum nächsten Zifferblatt |
 | `BUTTON_FACTORY_MS` | Haltedauer für die Werkseinstellungen (Standard 10000 ms; die letzten 5 s Countdown auf OLED und Oszilloskop) |
 | `JUMP_SPEED` | Geschwindigkeit der Sprünge zwischen Linien im Profil ANALOG (Standard 24; DIGITAL springt immer hart). Größer = schwächere Rücklaufspur, kleiner (12) für sehr alte Oszilloskope, 0 = harter Sprung |
 | `JUMP_LANDING`, `JUMP_RAMP` | Abbremsen vor dem Linienanfang (Standard 8 und 4). Kleinere `JUMP_LANDING` bei „Haken“ an Linienanfängen |

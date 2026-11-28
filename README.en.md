@@ -131,7 +131,7 @@ interface.
 | Task | How |
 |---|---|
 | Open the web interface | `http://scope-clock.local` or the IP address from the OLED/log; without a known network via the setup network “ScopeClock-Setup” (`http://192.168.4.1`) |
-| Change the dial | swipe left/right over the preview (on a PC: arrow keys), or „Einstellungen“ → „Zifferblatt“ (dial) |
+| Change the dial | short press of the BOOT button (under 1 s), swipe left/right over the preview (on a PC: arrow keys), or „Einstellungen“ → „Zifferblatt“ (dial) |
 | Oscilloscope profile DIGITAL/ANALOG | hold the BOOT button for 3 s, or „Einstellungen“ → „Oszilloskop-Profil“ |
 | DS3231 real-time clock (optional) | „Einstellungen“ → „Uhrzeit“ → „Echtzeituhr (RTC)“ (real-time clock) |
 | Factory reset (erase all settings and networks) | hold the BOOT button for 10 s – from 5 s the OLED counts down 5 … 1, releasing cancels |
@@ -151,12 +151,12 @@ interface.
 
 | Board package | Program memory | Global variables (RAM) |
 |---|---|---|
-| esp32 3.3.12 | 1,251,922 bytes (95 %) | 75,756 bytes (23 %) |
+| esp32 3.3.12 | 1,252,086 bytes (95 %) | 75,756 bytes (23 %) |
 | esp32 2.0.17 | 866,053 bytes (66 %) | 61,048 bytes (18 %) – state before the menu and dial switching |
 
 The configuration variants (profile ANALOG/DIGITAL, Z blanking, dial 0/1/2, `USE_FAST_DAC 0`,
 EXCEL mode) were also built without warnings before the web interface was added. With the
-recommended partition scheme **Huge APP** the same firmware uses 1,251,922 of 3,145,728
+recommended partition scheme **Huge APP** the same firmware uses 1,252,086 of 3,145,728
 bytes (**39 %**), with “Minimal SPIFFS” 62 %.
 
 Also simulated on a PC: beam path (brightness, retrace lines, frame rate), OLED content, BOOT
