@@ -195,6 +195,20 @@ static_assert(BUTTON_FACTORY_MS >= BUTTON_LONG_MS + 5000, "config.h: BUTTON_FACT
 #define OLED_SHIFT_EVERY_S 60        // Pixel-Shift gegen Einbrennen: alle n Sekunden (0 = aus)
 #define OLED_BRIGHT_PCT   50         // Helligkeit 0–100 % (0 = aus; niedriger = langlebiger)
 #define OLED_SECONDS      1          // 1 = Uhrzeit mit Sekunden, 0 = nur HH:MM
+
+// Ansteuerung des OLED-Controllers (SSD1309). Das Display baut sein Bild Zeile für Zeile auf
+// (Multiplex, ≈ 150 µs pro Zeile). Zu Beginn jeder Zeile lädt es die Pixel vor und zieht dabei
+// Strom aus der Versorgung – diese Stöße verschieben die DAC-Spannungen (X und Y gleich) um
+// einige 10 mV, eng stehende Striche am Oszilloskop verschwimmen. Kürzere Vorladung und ein
+// schnellerer Takt machen die Stöße kürzer. Werte wie im Datenblatt des SSD1309:
+//   OLED_PRECHARGE  Register 0xD9: Vorladung Phase 1 (Bits 0–3) und 2 (Bits 4–7) in Takten, je 1–15
+//   OLED_CLOCK      Register 0xD5: Teiler (Bits 0–3, 0 = 1) und Oszillatorfrequenz (Bits 4–7, F = höchste)
+//   OLED_VCOMH      Register 0xDB: Abschaltpegel der Zeilen (0x00 … 0x3C)
+// Zum Messen lassen sie sich ohne Neustart über /api/settings ändern (oledPre, oledClk,
+// oledVcomh; nicht gespeichert, nicht im Webinterface).
+#define OLED_PRECHARGE 0xD3          // wie U8g2: 3 + 13 Takte (≈ 30 µs)
+#define OLED_CLOCK     0xA0
+#define OLED_VCOMH     0x20
 #define OLED_FLIP         0          // 1 = Anzeige um 180° drehen (Display kopfüber eingebaut)
 
 // Sprache für Webinterface, OLED und Protokoll: 0 = Deutsch, 1 = English.

@@ -37,12 +37,22 @@ static void oledApplyBrightness(bool overlay)
 // nächsten Neuzeichnen (spätestens nach OLED_REFRESH_MS).
 static void oledSetFlip(bool flip) { u8g2.setDisplayRotation(flip ? U8G2_R2 : U8G2_R0); }
 
+// Vorladung, Takt und VCOMH-Pegel des SSD1309 setzen (siehe config.h, OLED_PRECHARGE …).
+// Nur im uiTask aufrufen (wie alle OLED-Zugriffe).
+static void oledTune()
+{
+  u8g2.sendF("ca", 0xD9, s_oledPre);
+  u8g2.sendF("ca", 0xD5, s_oledClk);
+  u8g2.sendF("ca", 0xDB, s_oledVcomh);
+}
+
 // Display initialisieren und kurz einen Startbildschirm zeigen.
 // Wird im uiTask aufgerufen, damit die Bus-Interrupts auf Core 0 liegen.
 static void oledInit()
 {
   u8g2.setBusClock(OLED_SPI_HZ);
   u8g2.begin();
+  oledTune();                             // Vorladung/Takt: kürzere Stromstöße (config.h)
   oledApplyBrightness(true);              // Startbildschirm immer sichtbar
   oledSetFlip(s_oledFlip);
   u8g2.enableUTF8Print();

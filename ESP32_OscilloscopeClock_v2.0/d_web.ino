@@ -540,6 +540,9 @@ static void settingsJson(String &o)
   o += ",\"tz\":";           jsonStr(o, s_tz);
   o += ",\"ntp\":";          jsonStr(o, s_ntpServer);
   o += ",\"oledPct\":";      o += (int)s_oledPct;
+  o += ",\"oledPre\":";      o += (int)s_oledPre;
+  o += ",\"oledClk\":";      o += (int)s_oledClk;
+  o += ",\"oledVcomh\":";    o += (int)s_oledVcomh;
   o += ",\"oledSec\":";      o += s_oledSec ? "true" : "false";
   o += ",\"host\":";         jsonStr(o, s_host);
   o += ",\"test\":";         o += g_testPattern ? "true" : "false";
@@ -708,6 +711,25 @@ static void handleSettingsPost()
     const int v = web.arg("oledPct").toInt();
     if (v >= 0 && v <= 100) { s_oledPct = v; p.putUChar("oledp", v); changed++; }
     else bad(tr("OLED-Helligkeit: 0 bis 100 %", "OLED brightness: 0 to 100 %"));
+  }
+  // Messtest: Register des OLED-Controllers (SSD1309) ohne Neustart setzen – nicht gespeichert,
+  // nicht im Webinterface; Werte dezimal oder als 0x.. (siehe config.h, OLED_PRECHARGE …)
+  {
+    bool tune = false;
+    auto reg = [&](const char *k, uint8_t &dst, bool pre) {
+      if (!web.hasArg(k)) return;
+      const long v = strtol(web.arg(k).c_str(), nullptr, 0);
+      const bool ok = v >= 0 && v <= 255 && (!pre || ((v & 0x0F) && (v & 0xF0)));
+      if (ok) { dst = (uint8_t)v; tune = true; } else bad(tr("OLED-Register ungültig", "Invalid OLED register"));
+    };
+    reg("oledPre", s_oledPre, true);
+    reg("oledClk", s_oledClk, false);
+    reg("oledVcomh", s_oledVcomh, false);
+    if (tune) {
+      changed++;
+      oledTune();
+      logMsg("[Test] OLED: Vorladung 0x%02X, Takt 0x%02X, VCOMH 0x%02X", s_oledPre, s_oledClk, s_oledVcomh);
+    }
   }
   // Gerätename: wirkt sofort für http://<name>.local, im Router nach dem nächsten Verbinden
   if (web.hasArg("host")) {
