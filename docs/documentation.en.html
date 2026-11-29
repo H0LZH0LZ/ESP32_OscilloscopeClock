@@ -188,7 +188,7 @@ interfaces, files) and appendix B (drilling template for printing).</p>
 
 
 <h2>2 Fundamentals: how the clock works</h2>
-<figure><!-- SVG software --><svg class='swfig' viewBox='0 0 840 300' role='img' aria-label='Distribution of the firmware over the two processor cores' style='width:96%;height:auto;overflow:visible'><style>.swfig text{font-size:15px;font-weight:400}.swfig .sw-h{font-size:19px;font-weight:700;fill:var(--acc,#0a7d44)}.swfig .sw-c{font-size:15px;font-family:Menlo,Consolas,MonoFB,monospace;fill:var(--mute,#5f6368)}.swfig .sw-t{fill:currentColor}.swfig .sw-m{fill:var(--mute,#5f6368);font-size:13px}.swfig .sw-box{fill:var(--acc,#0a7d44);fill-opacity:.07;stroke:var(--acc,#0a7d44);stroke-opacity:.6;stroke-width:1.5}.swfig .sw-l{stroke:var(--acc,#0a7d44);stroke-opacity:.35;stroke-width:1}.swfig .sw-d,.swfig .sw-p{fill:var(--acc,#0a7d44)}.swfig .sw-a{stroke:var(--acc,#0a7d44);stroke-width:2}</style><rect class='sw-box' x='6' y='6' width='370' height='252' rx='8'/>
+<figure><!-- SVG software --><svg class='swfig' viewBox='0 0 840 325' role='img' aria-label='Distribution of the firmware over the two processor cores' style='width:96%;height:auto;overflow:visible'><style>.swfig text{font-size:15px;font-weight:400}.swfig .sw-h{font-size:19px;font-weight:700;fill:var(--acc,#0a7d44)}.swfig .sw-c{font-size:15px;font-family:Menlo,Consolas,MonoFB,monospace;fill:var(--mute,#5f6368)}.swfig .sw-t{fill:currentColor}.swfig .sw-m{fill:var(--mute,#5f6368);font-size:13px}.swfig .sw-box{fill:var(--acc,#0a7d44);fill-opacity:.07;stroke:var(--acc,#0a7d44);stroke-opacity:.6;stroke-width:1.5}.swfig .sw-l{stroke:var(--acc,#0a7d44);stroke-opacity:.35;stroke-width:1}.swfig .sw-d,.swfig .sw-p{fill:var(--acc,#0a7d44)}.swfig .sw-a{stroke:var(--acc,#0a7d44);stroke-width:2}</style><rect class='sw-box' x='6' y='6' width='370' height='277' rx='8'/>
 <text class='sw-h' x='28' y='40'>Core 1</text>
 <text class='sw-c' x='111.0' y='40'>scopeTask</text>
 <line class='sw-l' x1='28' y1='54' x2='354' y2='54'/>
@@ -205,8 +205,8 @@ interfaces, files) and appendix B (drilling template for printing).</p>
 <circle class='sw-d' cx='33' cy='202' r='3'/>
 <text class='sw-t' x='46' y='207'>profile ANALOG/DIGITAL, test pattern</text>
 <circle class='sw-d' cx='33' cy='227' r='3'/>
-<text class='sw-t' x='46' y='232'>approx. 200 frames per second</text>
-<rect class='sw-box' x='464' y='6' width='370' height='252' rx='8'/>
+<text class='sw-t' x='46' y='232'>approx. 200 frames/s, optionally fixed 50</text>
+<rect class='sw-box' x='464' y='6' width='370' height='277' rx='8'/>
 <text class='sw-h' x='486' y='40'>Core 0</text>
 <text class='sw-c' x='569.0' y='40'>uiTask + wifiTask</text>
 <line class='sw-l' x1='486' y1='54' x2='812' y2='54'/>
@@ -215,26 +215,28 @@ interfaces, files) and appendix B (drilling template for printing).</p>
 <circle class='sw-d' cx='491' cy='102' r='3'/>
 <text class='sw-t' x='504' y='107'>time via NTP, hourly</text>
 <circle class='sw-d' cx='491' cy='127' r='3'/>
-<text class='sw-t' x='504' y='132'>web server, setup network, mDNS</text>
+<text class='sw-t' x='504' y='132'>real-time clock DS3231 (I²C, optional)</text>
 <circle class='sw-d' cx='491' cy='152' r='3'/>
-<text class='sw-t' x='504' y='157'>OLED display (SPI)</text>
+<text class='sw-t' x='504' y='157'>web server, setup Wi-Fi, mDNS, clock list</text>
 <circle class='sw-d' cx='491' cy='177' r='3'/>
-<text class='sw-t' x='504' y='182'>BOOT button, settings (NVS)</text>
+<text class='sw-t' x='504' y='182'>OLED display (SPI)</text>
 <circle class='sw-d' cx='491' cy='202' r='3'/>
-<text class='sw-t' x='504' y='207'>log (ring buffer 8 KB)</text>
+<text class='sw-t' x='504' y='207'>BOOT button, settings (NVS)</text>
 <circle class='sw-d' cx='491' cy='227' r='3'/>
-<text class='sw-t' x='504' y='232'>CPU load measurement</text>
-<line class='sw-a' x1='386' y1='132' x2='454' y2='132'/>
-<path class='sw-p' d='M384,132 l10,-6 v12 z M456,132 l-10,-6 v12 z'/>
-<text class='sw-m' x='420' y='118' text-anchor='middle' font-size='11'>atomic</text>
-<text class='sw-m' x='420' y='154' text-anchor='middle' font-size='11'>variables</text>
-<text class='sw-m' x='420' y='290' text-anchor='middle'>Hand-over only via a few atomic variables (time, dial, brightness, profile) – no locks in the drawing path</text></svg><!-- /SVG --><figcaption>Fig. 4 – Distribution of the firmware over the two processor cores</figcaption></figure>
+<text class='sw-t' x='504' y='232'>log (ring buffer 8 KB)</text>
+<circle class='sw-d' cx='491' cy='252' r='3'/>
+<text class='sw-t' x='504' y='257'>CPU load measurement</text>
+<line class='sw-a' x1='386' y1='144' x2='454' y2='144'/>
+<path class='sw-p' d='M384,144 l10,-6 v12 z M456,144 l-10,-6 v12 z'/>
+<text class='sw-m' x='420' y='130' text-anchor='middle' font-size='11'>atomic</text>
+<text class='sw-m' x='420' y='166' text-anchor='middle' font-size='11'>variables</text>
+<text class='sw-m' x='420' y='315' text-anchor='middle'>Hand-over only via a few atomic variables (time, dial, brightness, profile) – no locks in the drawing path</text></svg><!-- /SVG --><figcaption>Fig. 4 – Distribution of the firmware over the two processor cores</figcaption></figure>
 <h3>2.1 Two cores with separate jobs</h3>
 <p>The ESP32 has two processor cores. <b>Core 1</b> runs only the <code>scopeTask</code>: it draws frame after frame without a pause
 and never releases the core – any interruption would show up as a bright dot or a jerk on the screen. That is why the idle-task
 watchdog is switched off on core 1 – instead core 0 checks the frame counter every second and restarts the clock if it stands still for 10 s –, and the whole drawing path lives in the fast internal RAM (IRAM) so that it never has to wait
 for the flash memory. <b>Core 0</b> does everything else: the <code>wifiTask</code> keeps the Wi-Fi connection, the
-<code>uiTask</code> handles time, BOOT button and web server every 10 ms, refreshes the OLED every 200 ms and measures frame rate
+<code>uiTask</code> handles time, BOOT button and web server every 10 ms, reads the DS3231 real-time clock (I²C) at start-up, refreshes the OLED every 200 ms and measures frame rate
 and load every second. Wi-Fi and OLED are deliberately started only in the <code>uiTask</code>, so that their interrupts end up on
 core 0 as well.</p>
 <p>There are no locks between the cores. Core 0 places time, dial, brightness values and profile in a few variables that are read

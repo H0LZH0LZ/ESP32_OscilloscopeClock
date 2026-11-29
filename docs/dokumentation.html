@@ -189,7 +189,7 @@ Quellenverzeichnis, Anhang A (Startwerte, Schnittstellen, Dateien) und Anhang B 
 
 
 <h2>2 Grundlagen: wie die Uhr arbeitet</h2>
-<figure><!-- SVG software --><svg class='swfig' viewBox='0 0 840 300' role='img' aria-label='Aufteilung der Firmware auf die beiden Prozessorkerne' style='width:96%;height:auto;overflow:visible'><style>.swfig text{font-size:15px;font-weight:400}.swfig .sw-h{font-size:19px;font-weight:700;fill:var(--acc,#0a7d44)}.swfig .sw-c{font-size:15px;font-family:Menlo,Consolas,MonoFB,monospace;fill:var(--mute,#5f6368)}.swfig .sw-t{fill:currentColor}.swfig .sw-m{fill:var(--mute,#5f6368);font-size:13px}.swfig .sw-box{fill:var(--acc,#0a7d44);fill-opacity:.07;stroke:var(--acc,#0a7d44);stroke-opacity:.6;stroke-width:1.5}.swfig .sw-l{stroke:var(--acc,#0a7d44);stroke-opacity:.35;stroke-width:1}.swfig .sw-d,.swfig .sw-p{fill:var(--acc,#0a7d44)}.swfig .sw-a{stroke:var(--acc,#0a7d44);stroke-width:2}</style><rect class='sw-box' x='6' y='6' width='370' height='252' rx='8'/>
+<figure><!-- SVG software --><svg class='swfig' viewBox='0 0 840 325' role='img' aria-label='Aufteilung der Firmware auf die beiden Prozessorkerne' style='width:96%;height:auto;overflow:visible'><style>.swfig text{font-size:15px;font-weight:400}.swfig .sw-h{font-size:19px;font-weight:700;fill:var(--acc,#0a7d44)}.swfig .sw-c{font-size:15px;font-family:Menlo,Consolas,MonoFB,monospace;fill:var(--mute,#5f6368)}.swfig .sw-t{fill:currentColor}.swfig .sw-m{fill:var(--mute,#5f6368);font-size:13px}.swfig .sw-box{fill:var(--acc,#0a7d44);fill-opacity:.07;stroke:var(--acc,#0a7d44);stroke-opacity:.6;stroke-width:1.5}.swfig .sw-l{stroke:var(--acc,#0a7d44);stroke-opacity:.35;stroke-width:1}.swfig .sw-d,.swfig .sw-p{fill:var(--acc,#0a7d44)}.swfig .sw-a{stroke:var(--acc,#0a7d44);stroke-width:2}</style><rect class='sw-box' x='6' y='6' width='370' height='277' rx='8'/>
 <text class='sw-h' x='28' y='40'>Kern 1</text>
 <text class='sw-c' x='111.0' y='40'>scopeTask</text>
 <line class='sw-l' x1='28' y1='54' x2='354' y2='54'/>
@@ -206,8 +206,8 @@ Quellenverzeichnis, Anhang A (Startwerte, Schnittstellen, Dateien) und Anhang B 
 <circle class='sw-d' cx='33' cy='202' r='3'/>
 <text class='sw-t' x='46' y='207'>Profil ANALOG/DIGITAL, Testbild</text>
 <circle class='sw-d' cx='33' cy='227' r='3'/>
-<text class='sw-t' x='46' y='232'>ca. 200 Bilder pro Sekunde</text>
-<rect class='sw-box' x='464' y='6' width='370' height='252' rx='8'/>
+<text class='sw-t' x='46' y='232'>ca. 200 Bilder/s, optional fest 50</text>
+<rect class='sw-box' x='464' y='6' width='370' height='277' rx='8'/>
 <text class='sw-h' x='486' y='40'>Kern 0</text>
 <text class='sw-c' x='569.0' y='40'>uiTask + wifiTask</text>
 <line class='sw-l' x1='486' y1='54' x2='812' y2='54'/>
@@ -216,26 +216,28 @@ Quellenverzeichnis, Anhang A (Startwerte, Schnittstellen, Dateien) und Anhang B 
 <circle class='sw-d' cx='491' cy='102' r='3'/>
 <text class='sw-t' x='504' y='107'>Zeit per NTP, stündlich</text>
 <circle class='sw-d' cx='491' cy='127' r='3'/>
-<text class='sw-t' x='504' y='132'>Webserver, Setup-WLAN, mDNS</text>
+<text class='sw-t' x='504' y='132'>Echtzeituhr DS3231 (I²C, optional)</text>
 <circle class='sw-d' cx='491' cy='152' r='3'/>
-<text class='sw-t' x='504' y='157'>OLED-Anzeige (SPI)</text>
+<text class='sw-t' x='504' y='157'>Webserver, Setup-WLAN, mDNS, Uhrensuche</text>
 <circle class='sw-d' cx='491' cy='177' r='3'/>
-<text class='sw-t' x='504' y='182'>BOOT-Taster, Einstellungen (NVS)</text>
+<text class='sw-t' x='504' y='182'>OLED-Anzeige (SPI)</text>
 <circle class='sw-d' cx='491' cy='202' r='3'/>
-<text class='sw-t' x='504' y='207'>Protokoll (Ringpuffer 8 KB)</text>
+<text class='sw-t' x='504' y='207'>BOOT-Taster, Einstellungen (NVS)</text>
 <circle class='sw-d' cx='491' cy='227' r='3'/>
-<text class='sw-t' x='504' y='232'>CPU-Last-Messung</text>
-<line class='sw-a' x1='386' y1='132' x2='454' y2='132'/>
-<path class='sw-p' d='M384,132 l10,-6 v12 z M456,132 l-10,-6 v12 z'/>
-<text class='sw-m' x='420' y='118' text-anchor='middle' font-size='11'>atomare</text>
-<text class='sw-m' x='420' y='154' text-anchor='middle' font-size='11'>Variablen</text>
-<text class='sw-m' x='420' y='290' text-anchor='middle'>Übergabe nur über wenige atomare Variablen (Uhrzeit, Zifferblatt, Helligkeit, Profil) – keine Sperren im Zeichenpfad</text></svg><!-- /SVG --><figcaption>Abb. 4 – Aufteilung der Firmware auf die beiden Prozessorkerne</figcaption></figure>
+<text class='sw-t' x='504' y='232'>Protokoll (Ringpuffer 8 KB)</text>
+<circle class='sw-d' cx='491' cy='252' r='3'/>
+<text class='sw-t' x='504' y='257'>CPU-Last-Messung</text>
+<line class='sw-a' x1='386' y1='144' x2='454' y2='144'/>
+<path class='sw-p' d='M384,144 l10,-6 v12 z M456,144 l-10,-6 v12 z'/>
+<text class='sw-m' x='420' y='130' text-anchor='middle' font-size='11'>atomare</text>
+<text class='sw-m' x='420' y='166' text-anchor='middle' font-size='11'>Variablen</text>
+<text class='sw-m' x='420' y='315' text-anchor='middle'>Übergabe nur über wenige atomare Variablen (Uhrzeit, Zifferblatt, Helligkeit, Profil) – keine Sperren im Zeichenpfad</text></svg><!-- /SVG --><figcaption>Abb. 4 – Aufteilung der Firmware auf die beiden Prozessorkerne</figcaption></figure>
 <h3>2.1 Zwei Kerne mit getrennten Aufgaben</h3>
 <p>Der ESP32 hat zwei Prozessorkerne. <b>Kern 1</b> führt nur den <code>scopeTask</code> aus: Er zeichnet ohne Pause Bild für Bild
 und gibt den Kern nie frei – jede Unterbrechung wäre als heller Punkt oder Ruckeln auf dem Schirm zu sehen. Deshalb ist auf
 Kern 1 der Watchdog des Leerlauf-Tasks abgeschaltet – stattdessen prüft Kern 0 jede Sekunde den Bildzähler und startet die Uhr neu, wenn er 10 s lang stillsteht –, und der Zeichenpfad liegt vollständig im schnellen internen RAM (IRAM),
 damit er nicht auf den Flash-Speicher warten muss. <b>Kern 0</b> erledigt alles andere: der <code>wifiTask</code> hält die
-WLAN-Verbindung, der <code>uiTask</code> arbeitet alle 10 ms Uhrzeit, BOOT-Taster und Webserver ab, aktualisiert alle 200 ms
+WLAN-Verbindung, der <code>uiTask</code> arbeitet alle 10 ms Uhrzeit, BOOT-Taster und Webserver ab, liest beim Start die Echtzeituhr DS3231 (I²C), aktualisiert alle 200 ms
 das OLED und misst jede Sekunde Bildrate und Auslastung. WLAN und OLED werden bewusst erst im <code>uiTask</code> gestartet,
 damit auch ihre Interrupts auf Kern 0 landen.</p>
 <p>Zwischen den Kernen gibt es keine Sperren. Kern 0 legt Uhrzeit, Zifferblatt, Helligkeiten und Profil in wenigen

@@ -723,8 +723,9 @@ SW_TEXT = {
     'de': dict(k1='Kern 1', t1='scopeTask', k0='Kern 0', t0='uiTask + wifiTask',
                l1=['nur Strahlausgabe, ohne Pause', 'DAC X/Y an GPIO25/26 (Register)', 'Rundtour: Zifferblatt + Ziffern',
                    'Zeiger nach der Uhrzeit', 'gleich schnelle Linien = gleich hell', 'Profil ANALOG/DIGITAL, Testbild',
-                   'ca. 200 Bilder pro Sekunde'],
-               l0=['WLAN (stärkstes bekanntes Netz)', 'Zeit per NTP, stündlich', 'Webserver, Setup-WLAN, mDNS',
+                   'ca. 200 Bilder/s, optional fest 50'],
+               l0=['WLAN (stärkstes bekanntes Netz)', 'Zeit per NTP, stündlich', 'Echtzeituhr DS3231 (I²C, optional)',
+                   'Webserver, Setup-WLAN, mDNS, Uhrensuche',
                    'OLED-Anzeige (SPI)', 'BOOT-Taster, Einstellungen (NVS)', 'Protokoll (Ringpuffer 8 KB)', 'CPU-Last-Messung'],
                mid='atomare Variablen',
                foot='Übergabe nur über wenige atomare Variablen (Uhrzeit, Zifferblatt, Helligkeit, Profil) – keine Sperren im Zeichenpfad',
@@ -732,8 +733,9 @@ SW_TEXT = {
     'en': dict(k1='Core 1', t1='scopeTask', k0='Core 0', t0='uiTask + wifiTask',
                l1=['beam output only, without pause', 'DAC X/Y on GPIO25/26 (registers)', 'round trip: dial + numerals',
                    'hands according to the time', 'equally fast lines = equally bright', 'profile ANALOG/DIGITAL, test pattern',
-                   'approx. 200 frames per second'],
-               l0=['Wi-Fi (strongest known network)', 'time via NTP, hourly', 'web server, setup network, mDNS',
+                   'approx. 200 frames/s, optionally fixed 50'],
+               l0=['Wi-Fi (strongest known network)', 'time via NTP, hourly', 'real-time clock DS3231 (I²C, optional)',
+                   'web server, setup Wi-Fi, mDNS, clock list',
                    'OLED display (SPI)', 'BOOT button, settings (NVS)', 'log (ring buffer 8 KB)', 'CPU load measurement'],
                mid='atomic variables',
                foot='Hand-over only via a few atomic variables (time, dial, brightness, profile) – no locks in the drawing path',
@@ -744,7 +746,7 @@ SW_TEXT = {
 def software_body(t):
     s = []; a = s.append
     def box(x, title, task, lines):
-        a(f"<rect class='sw-box' x='{x}' y='6' width='370' height='252' rx='8'/>")
+        a(f"<rect class='sw-box' x='{x}' y='6' width='370' height='277' rx='8'/>")
         a(f"<text class='sw-h' x='{x+22}' y='40'>{title}</text>")
         a(f"<text class='sw-c' x='{x+22+len(title)*11.5+14}' y='40'>{task}</text>")
         a(f"<line class='sw-l' x1='{x+22}' y1='54' x2='{x+348}' y2='54'/>")
@@ -755,15 +757,15 @@ def software_body(t):
     box(6, t['k1'], t['t1'], t['l1'])
     box(464, t['k0'], t['t0'], t['l0'])
     # Pfeil in beide Richtungen zwischen den Kernen
-    a("<line class='sw-a' x1='386' y1='132' x2='454' y2='132'/>")
-    a("<path class='sw-p' d='M384,132 l10,-6 v12 z M456,132 l-10,-6 v12 z'/>")
-    a(f"<text class='sw-m' x='420' y='118' text-anchor='middle' font-size='11'>{t['mid'].split()[0]}</text>")
-    a(f"<text class='sw-m' x='420' y='154' text-anchor='middle' font-size='11'>{t['mid'].split()[1]}</text>")
-    a(f"<text class='sw-m' x='420' y='290' text-anchor='middle'>{t['foot']}</text>")
+    a("<line class='sw-a' x1='386' y1='144' x2='454' y2='144'/>")
+    a("<path class='sw-p' d='M384,144 l10,-6 v12 z M456,144 l-10,-6 v12 z'/>")
+    a(f"<text class='sw-m' x='420' y='130' text-anchor='middle' font-size='11'>{t['mid'].split()[0]}</text>")
+    a(f"<text class='sw-m' x='420' y='166' text-anchor='middle' font-size='11'>{t['mid'].split()[1]}</text>")
+    a(f"<text class='sw-m' x='420' y='315' text-anchor='middle'>{t['foot']}</text>")
     return '\n'.join(s)
 
 
-SW_W, SW_H = 840, 300
+SW_W, SW_H = 840, 325
 SW_FONT = "font-family='Raleway,Helvetica Neue,Helvetica,Arial,sans-serif'"
 SW_CSS = ('.{c} text{{font-size:15px;font-weight:400}}.{c} .sw-h{{font-size:19px;font-weight:700;fill:{acc}}}'
           '.{c} .sw-c{{font-size:15px;font-family:Menlo,Consolas,MonoFB,monospace;fill:{mute}}}'
