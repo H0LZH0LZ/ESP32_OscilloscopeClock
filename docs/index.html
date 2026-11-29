@@ -308,8 +308,8 @@ html{background:var(--card)}body{min-height:100vh}   /* Safari zeigt beim Herunt
 <div class="grp"><h2 id="downloads-h" class="coll" role="button" tabindex="0" aria-expanded="true"><span data-l="de">Links &amp; Dokumente</span><span data-l="en">Links &amp; documents</span></h2>
 <section>
  <a class="row" target="_blank" rel="noopener" href="https://github.com/H0LZH0LZ/ESP32_OscilloscopeClock"><span><span data-l="de">GitHub – Version 2.0</span><span data-l="en">GitHub – version 2.0</span><small class="note" data-l="de">Diese Firmware mit Quellcode, Anleitung und Werkzeugen</small><small class="note" data-l="en">This firmware with source code, guide and tools</small></span><span>›</span></a>
- <a class="row" target="_blank" rel="noopener" data-l="de" href="ESP32_Oscilloscope_Clock_Dokumentation.pdf?v=854b2ce6"><span>Dokumentation (PDF)<small class="note">Aufbauanleitung, Bohrplan 1:1, Bedienung, Fehlersuche</small></span><span>›</span></a>
- <a class="row" target="_blank" rel="noopener" data-l="en" href="ESP32_Oscilloscope_Clock_Documentation.pdf?v=20b9cec3"><span>Documentation (PDF)<small class="note">Assembly guide, 1:1 drilling template, operation, troubleshooting</small></span><span>›</span></a>
+ <a class="row" target="_blank" rel="noopener" data-l="de" href="ESP32_Oscilloscope_Clock_Dokumentation.pdf?v=7ad9a6be"><span>Dokumentation (PDF)<small class="note">Aufbauanleitung, Bohrplan 1:1, Bedienung, Fehlersuche</small></span><span>›</span></a>
+ <a class="row" target="_blank" rel="noopener" data-l="en" href="ESP32_Oscilloscope_Clock_Documentation.pdf?v=b13a0064"><span>Documentation (PDF)<small class="note">Assembly guide, 1:1 drilling template, operation, troubleshooting</small></span><span>›</span></a>
  <a class="row" target="_blank" rel="noopener" href="demo/"><span><span data-l="de">Testseite</span><span data-l="en">Test page</span><small class="note" data-l="de">Das Webinterface der Uhr ausprobieren – läuft im Browser, alle Werte sind simuliert</small><small class="note" data-l="en">Try the clock's web interface – runs in the browser, all values are simulated</small></span><span>›</span></a>
  <a class="row" href="#kap6"><span><span data-l="de">Firmware installieren</span><span data-l="en">Install firmware</span><small class="note" data-l="de">Direkt im Browser auf den ESP32 schreiben – oder den Sketch mit Arduino Cloud hochladen</small><small class="note" data-l="en">Write it to the ESP32 straight from the browser – or upload the sketch with Arduino Cloud</small></span><span>›</span></a>
  <a class="row" target="_blank" rel="noopener" href="https://github.com/maurohh/ESP32_OscilloscopeClock"><span><span data-l="de">GitHub – Original</span><span data-l="en">GitHub – original</span><small class="note" data-l="de">Die ursprüngliche ESP32 Oscilloscope Clock von Mauro Pintus (2018), nach deren Idee diese Version entstand</small><small class="note" data-l="en">The original ESP32 Oscilloscope Clock by Mauro Pintus (2018) that inspired this version</small></span><span>›</span></a>
@@ -433,7 +433,7 @@ Variablen ab, die in einem Schritt gelesen und geschrieben werden; die Uhrzeit s
 so die Reihenfolge fest. Die <code>.h</code>-Dateien enthalten die Startwerte (<code>config.h</code>) und fertig erzeugte Daten;
 die Skripte dazu liegen im Ordner <code>tools/</code>. Eingestellte Werte speichert die Uhr im NVS (Namensraum „scopeclock“);
 <code>config.h</code> liefert nur die Werte für den ersten Start und für „Zurücksetzen“.</p>
-<div class="tw"><table class="compact" style="font-size:8pt">
+<div class="tw"><table class="compact">
  <tr><th style="width:30%">Datei</th><th>Inhalt</th></tr>
  <tr><td data-th="Datei">Hauptdatei <code>…v2.0.ino</code></td><td data-th="Inhalt">Bibliotheken, gemeinsame Typen und Variablen beider Kerne (Uhrzeit, Zifferblatt, Profil, Helligkeiten), Protokoll-Ringpuffer</td></tr>
  <tr><td data-th="Datei"><code>a_bildausgabe.ino</code></td><td data-th="Inhalt"><i>Kern 1, <code>scopeTask</code>:</i> DAC-Ausgabe über die Register, Linien mit gleicher Strahlgeschwindigkeit, Rundtour, Zeiger, Testbild, Flimmerschutz, feste Bildrate</td></tr>
@@ -632,7 +632,7 @@ guaranteed to belong to the same second.</p>
 order. The <code>.h</code> files hold the start values (<code>config.h</code>) and generated data; the scripts for them are in the
 <code>tools/</code> folder. Values that have been set are stored by the clock in NVS (namespace “scopeclock”); <code>config.h</code>
 only supplies the values for the first start and for “Reset”.</p>
-<div class="tw"><table class="compact" style="font-size:8pt">
+<div class="tw"><table class="compact">
  <tr><th style="width:30%">File</th><th>Content</th></tr>
  <tr><td data-th="File">main file <code>…v2.0.ino</code></td><td data-th="Content">Libraries, shared types and variables of both cores (time, dial, profile, brightness values), log ring buffer</td></tr>
  <tr><td data-th="File"><code>a_bildausgabe.ino</code></td><td data-th="Content"><i>core 1, <code>scopeTask</code>:</i> DAC output via the registers, lines at equal beam speed, round trip, hands, test pattern, flicker protection, fixed frame rate</td></tr>

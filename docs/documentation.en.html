@@ -248,7 +248,7 @@ guaranteed to belong to the same second.</p>
 order. The <code>.h</code> files hold the start values (<code>config.h</code>) and generated data; the scripts for them are in the
 <code>tools/</code> folder. Values that have been set are stored by the clock in NVS (namespace “scopeclock”); <code>config.h</code>
 only supplies the values for the first start and for “Reset”.</p>
-<table class="compact" style="font-size:8pt">
+<table class="compact">
  <tr><th style="width:30%">File</th><th>Content</th></tr>
  <tr><td>main file <code>…v2.0.ino</code></td><td>Libraries, shared types and variables of both cores (time, dial, profile, brightness values), log ring buffer</td></tr>
  <tr><td><code>a_bildausgabe.ino</code></td><td><i>core 1, <code>scopeTask</code>:</i> DAC output via the registers, lines at equal beam speed, round trip, hands, test pattern, flicker protection, fixed frame rate</td></tr>
