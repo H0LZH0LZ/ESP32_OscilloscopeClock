@@ -307,8 +307,8 @@ html{background:var(--card)}body{min-height:100vh}   /* Safari zeigt beim Herunt
 <div class="grp"><h2 id="downloads-h" class="coll" role="button" tabindex="0" aria-expanded="true"><span data-l="de">Links &amp; Dokumente</span><span data-l="en">Links &amp; documents</span></h2>
 <section>
  <a class="row" target="_blank" rel="noopener" href="https://github.com/H0LZH0LZ/ESP32_OscilloscopeClock"><span><span data-l="de">GitHub – Version 2.0</span><span data-l="en">GitHub – version 2.0</span><small class="note" data-l="de">Diese Firmware mit Quellcode, Anleitung und Werkzeugen</small><small class="note" data-l="en">This firmware with source code, guide and tools</small></span><span>›</span></a>
- <a class="row" target="_blank" rel="noopener" data-l="de" href="ESP32_Oscilloscope_Clock_Dokumentation.pdf?v=9358716a"><span>Dokumentation (PDF)<small class="note">Aufbauanleitung, Bohrplan 1:1, Bedienung, Fehlersuche</small></span><span>›</span></a>
- <a class="row" target="_blank" rel="noopener" data-l="en" href="ESP32_Oscilloscope_Clock_Documentation.pdf?v=0d51e69a"><span>Documentation (PDF)<small class="note">Assembly guide, 1:1 drilling template, operation, troubleshooting</small></span><span>›</span></a>
+ <a class="row" target="_blank" rel="noopener" data-l="de" href="ESP32_Oscilloscope_Clock_Dokumentation.pdf?v=44d5833c"><span>Dokumentation (PDF)<small class="note">Aufbauanleitung, Bohrplan 1:1, Bedienung, Fehlersuche</small></span><span>›</span></a>
+ <a class="row" target="_blank" rel="noopener" data-l="en" href="ESP32_Oscilloscope_Clock_Documentation.pdf?v=475fa91b"><span>Documentation (PDF)<small class="note">Assembly guide, 1:1 drilling template, operation, troubleshooting</small></span><span>›</span></a>
  <a class="row" target="_blank" rel="noopener" href="demo/"><span><span data-l="de">Testseite</span><span data-l="en">Test page</span><small class="note" data-l="de">Das Webinterface der Uhr ausprobieren – läuft im Browser, alle Werte sind simuliert</small><small class="note" data-l="en">Try the clock's web interface – runs in the browser, all values are simulated</small></span><span>›</span></a>
  <a class="row" href="#kap6"><span><span data-l="de">Firmware installieren</span><span data-l="en">Install firmware</span><small class="note" data-l="de">Direkt im Browser auf den ESP32 schreiben – oder den Sketch mit Arduino Cloud hochladen</small><small class="note" data-l="en">Write it to the ESP32 straight from the browser – or upload the sketch with Arduino Cloud</small></span><span>›</span></a>
  <a class="row" target="_blank" rel="noopener" href="https://github.com/maurohh/ESP32_OscilloscopeClock"><span><span data-l="de">GitHub – Original</span><span data-l="en">GitHub – original</span><small class="note" data-l="de">Die ursprüngliche ESP32 Oscilloscope Clock von Mauro Pintus (2018), nach deren Idee diese Version entstand</small><small class="note" data-l="en">The original ESP32 Oscilloscope Clock by Mauro Pintus (2018) that inspired this version</small></span><span>›</span></a>
@@ -403,7 +403,7 @@ interfaces, files) and appendix B (drilling template for printing).</p>
 <circle class='sw-d' cx='491' cy='152' r='3'/>
 <text class='sw-t' x='504' y='157'>Webserver, Setup-WLAN, mDNS, Uhrensuche</text>
 <circle class='sw-d' cx='491' cy='177' r='3'/>
-<text class='sw-t' x='504' y='182'>OLED-Anzeige (SPI)</text>
+<text class='sw-t' x='504' y='182'>OLED-Anzeige (SPI, optional)</text>
 <circle class='sw-d' cx='491' cy='202' r='3'/>
 <text class='sw-t' x='504' y='207'>BOOT-Taster, Einstellungen (NVS)</text>
 <circle class='sw-d' cx='491' cy='227' r='3'/>
@@ -525,7 +525,7 @@ landen in einem 8-KB-Ringpuffer, den der Debug-Bereich anzeigt.</p>
 <circle class='sw-d' cx='491' cy='152' r='3'/>
 <text class='sw-t' x='504' y='157'>web server, setup Wi-Fi, mDNS, clock list</text>
 <circle class='sw-d' cx='491' cy='177' r='3'/>
-<text class='sw-t' x='504' y='182'>OLED display (SPI)</text>
+<text class='sw-t' x='504' y='182'>OLED display (SPI, optional)</text>
 <circle class='sw-d' cx='491' cy='202' r='3'/>
 <text class='sw-t' x='504' y='207'>BOOT button, settings (NVS)</text>
 <circle class='sw-d' cx='491' cy='227' r='3'/>
@@ -701,7 +701,7 @@ etwas Übung dauert der Aufbau zwei bis drei Stunden.</p>
 <h3 id="kap5-1">5.1 Gehäuse vorbereiten</h3>
 <div class="step"><b class="n">1</b><div><b>Bohrplan ausdrucken.</b> Die letzten beiden Seiten dieser Dokumentation (Bohrplan Deckel und Seitenteile) auf <b>DIN A4
 mit 100 % (ohne „An Seite anpassen“)</b> drucken und auf jedem Blatt das Prüfmaß nachmessen: Es muss 50 mm lang sein. Die Schablonen
-ausschneiden und mit Klebeband auf den Deckel, die Anschlussseite und die gegenüberliegende Seite kleben. Bei den Seitenteilen zuerst
+ausschneiden und mit Klebeband auf den Deckel (nur mit OLED), die Anschlussseite und die gegenüberliegende Seite kleben. Bei den Seitenteilen zuerst
 die Höhe des Unterteils (ohne Deckel) messen und die Mittellinie der Schablone auf die halbe Höhe legen; die linke Kante der Schablone
 an die Außenkante der Seitenwand.</div></div>
 <div class="step"><b class="n">2</b><div><b>Bohren.</b> Alle Lochmitten mit einem Körner oder einer spitzen Schraube durch das Papier markieren, Schablonen abziehen und
@@ -710,10 +710,10 @@ alle Löcher mit 3 mm vorbohren. ABS mit niedriger Drehzahl bohren und nicht dr�
 M6-Gewinde schneiden</b> (ABS hält das Gewinde gut) – oder 6,2 mm bohren und später innen eine M6-Mutter aufschrauben. In der Mitte
 (50 mm) mit dem Stufenbohrer 16 mm für die USB-C-Buchse. <b>Gegenüberliegende Seite:</b> 6,5 mm mittig für die
 SMA-Buchse. Alle Löcher innen und außen mit einem größeren Bohrer oder dem Cuttermesser entgraten.</div></div>
-<div class="step"><b class="n">3</b><div><b>OLED-Fenster im Deckel.</b> In die vier Ecken des Fensters (55 × 28 mm) je ein 3-mm-Loch bohren, die Kanten zwischen den
+<div class="step"><b class="n">3</b><div><b>Optional: OLED-Fenster im Deckel.</b> In die vier Ecken des Fensters (55 × 28 mm) je ein 3-mm-Loch bohren, die Kanten zwischen den
 Löchern mit dem Cuttermesser von außen mehrmals entlang einem Lineal anritzen und durchtrennen, dann gerade feilen. Das OLED-Modul von
 innen anhalten, so dass die aktive Fläche mittig im Fenster liegt, und die vier Befestigungslöcher (Lochabstand 61,5 × 39,5 mm)
-anzeichnen; mit 2,7 mm für M2,5 bohren.</div></div>
+anzeichnen; mit 2,7 mm für M2,5 bohren. Ohne OLED entfällt dieser Schritt.</div></div>
 <h3 id="kap5-2">5.2 Kabel und Buchsen einbauen</h3>
 <div class="step"><b class="n">4</b><div><b>Pigtails durch die Kabelverschraubungen führen.</b> Vorher mit dem Durchgangsprüfer bestätigen, dass Rot zum Mittelstift und Schwarz
 zum Außenkontakt des BNC-Steckers führt. Die <b>DuPont-Stecker abschneiden</b> – sie passen nicht durch die Verschraubung; an die
@@ -1023,15 +1023,15 @@ die Buchse am Modul drücken, bis er hörbar einrastet; das Flachbandkabel in di
 die Klemmschraube aufdrehen, die Ader ganz einstecken, festschrauben und mit leichtem Zug prüfen, ob sie hält. Litzen vorher verdrillen
 und verzinnen oder mit Aderendhülsen versehen.</p>
 <figure><img loading="lazy" src="images/verdrahtung.svg"><figcaption>Abb. 6 – Verdrahtung. Das DevKit steckt im Breakout-Board; alle Leitungen kommen in die gleichnamigen Schraubklemmen.</figcaption></figure>
-<div class="warn"><b>Wichtig:</b> Klemme P0 (GPIO0) ist der BOOT-Taster – dort nichts anschließen. Das OLED an <b>5V</b>, die
-Echtzeituhr an 3V3. Das Modul -32U nie ohne Antenne im WLAN-Betrieb laufen lassen.</div>
+<div class="warn"><b>Wichtig:</b> Klemme P0 (GPIO0) ist der BOOT-Taster – dort nichts anschließen. Das OLED (optional) an <b>5V</b>, die
+Echtzeituhr (optional) an 3V3. Das Modul -32U nie ohne Antenne im WLAN-Betrieb laufen lassen.</div>
 <div class="step"><b class="n">8</b><div><b>Pigtails anklemmen:</b> das freie Widerstandsbein von X in die Klemme P25, von Y in P26. Die beiden schwarzen Adern
 (Schirm) zusammen in die Klemme GND der linken Reihe – am besten miteinander verdrillt oder in einer Zwillings-Aderendhülse.</div></div>
-<div class="step"><b class="n">9</b><div><b>OLED anschließen.</b> Das Modul mit vier Abstandsbolzen M2,5 hinter dem Fenster im Deckel befestigen. Es ist ab Werk auf
+<div class="step"><b class="n">9</b><div><b>Optional: OLED anschließen.</b> Das Modul mit vier Abstandsbolzen M2,5 hinter dem Fenster im Deckel befestigen. Es ist ab Werk auf
 4-Draht-SPI eingestellt; nichts umlöten. Sieben Leitungen mit DuPont-Buchse auf die Stiftleiste stecken (VCC, GND, DIN, CLK, CS, DC,
 RST), die anderen Enden abisolieren und nach der Tabelle in die Klemmen legen: VCC an <b>5V</b> (links unten), GND an GND der rechten
 Reihe, DIN → P23, CLK → P18, CS → P5, DC → P17, RST → P4. Die Leitungen so lang lassen, dass sich der Scharnierdeckel ganz öffnen lässt,
-und mit einem Kabelbinder zu einem Strang bündeln.</div></div>
+und mit einem Kabelbinder zu einem Strang bündeln. Ohne OLED bleiben die Klemmen frei.</div></div>
 <div class="note">Das OLED-Modul hat einen eigenen Spannungsregler und läuft an 3,3 und 5 V; an <b>5V</b> stört es die 3,3 V der DACs
 nur halb so stark.</div>
 <div class="step"><b class="n">10</b><div><b>Optional: Echtzeituhr DS3231.</b> Das Modul mit doppelseitigem Klebeband neben dem Board befestigen, eine Knopfzelle CR2032
@@ -1042,20 +1042,20 @@ einsetzen und vier Leitungen anschließen: VCC an <b>3V3</b>, GND an GND der rec
  <tr><td data-th="Klemme am Breakout-Board">P25 (GPIO25, DAC1)</td><td data-th="Anschluss">über 220 Ω</td><td data-th="Ziel">Pigtail „X“, rote Ader → Oszilloskop Kanal 1</td><td data-th="Funktion">Analogausgang DAC1: Spannung für die X-Ablenkung</td></tr>
  <tr><td data-th="Klemme am Breakout-Board">P26 (GPIO26, DAC2)</td><td data-th="Anschluss">über 220 Ω</td><td data-th="Ziel">Pigtail „Y“, rote Ader → Oszilloskop Kanal 2</td><td data-th="Funktion">Analogausgang DAC2: Spannung für die Y-Ablenkung</td></tr>
  <tr><td data-th="Klemme am Breakout-Board">GND (linke Reihe)</td><td data-th="Anschluss">direkt</td><td data-th="Ziel">schwarze Adern (Schirm) aller Pigtails</td><td data-th="Funktion">Masse – Bezug der Ablenkspannungen</td></tr>
- <tr><td data-th="Klemme am Breakout-Board">5V</td><td data-th="Anschluss">direkt</td><td data-th="Ziel">OLED VCC</td><td data-th="Funktion">Versorgung 5 V für das OLED (eigener Regler auf dem Modul)</td></tr>
- <tr><td data-th="Klemme am Breakout-Board">GND (rechte Reihe)</td><td data-th="Anschluss">direkt</td><td data-th="Ziel">OLED GND</td><td data-th="Funktion">Masse des OLED</td></tr>
- <tr><td data-th="Klemme am Breakout-Board">P23</td><td data-th="Anschluss">direkt</td><td data-th="Ziel">OLED DIN</td><td data-th="Funktion">SPI-Daten (VSPI MOSI): Bildinhalt zum Display</td></tr>
- <tr><td data-th="Klemme am Breakout-Board">P18</td><td data-th="Anschluss">direkt</td><td data-th="Ziel">OLED CLK</td><td data-th="Funktion">SPI-Takt (VSPI SCK)</td></tr>
- <tr><td data-th="Klemme am Breakout-Board">P5</td><td data-th="Anschluss">direkt</td><td data-th="Ziel">OLED CS</td><td data-th="Funktion">Chip-Auswahl, low = OLED angesprochen</td></tr>
- <tr><td data-th="Klemme am Breakout-Board">P17</td><td data-th="Anschluss">direkt</td><td data-th="Ziel">OLED DC</td><td data-th="Funktion">Daten/Befehl: high = Bilddaten, low = Befehl</td></tr>
- <tr><td data-th="Klemme am Breakout-Board">P4</td><td data-th="Anschluss">direkt</td><td data-th="Ziel">OLED RST</td><td data-th="Funktion">Reset des Displays (low-aktiv)</td></tr>
+ <tr><td data-th="Klemme am Breakout-Board">5V</td><td data-th="Anschluss">direkt</td><td data-th="Ziel"><i>optional:</i> OLED VCC</td><td data-th="Funktion">Versorgung 5 V für das OLED (eigener Regler auf dem Modul)</td></tr>
+ <tr><td data-th="Klemme am Breakout-Board">GND (rechte Reihe)</td><td data-th="Anschluss">direkt</td><td data-th="Ziel"><i>optional:</i> OLED GND</td><td data-th="Funktion">Masse des OLED</td></tr>
+ <tr><td data-th="Klemme am Breakout-Board">P23</td><td data-th="Anschluss">direkt</td><td data-th="Ziel"><i>optional:</i> OLED DIN</td><td data-th="Funktion">SPI-Daten (VSPI MOSI): Bildinhalt zum Display</td></tr>
+ <tr><td data-th="Klemme am Breakout-Board">P18</td><td data-th="Anschluss">direkt</td><td data-th="Ziel"><i>optional:</i> OLED CLK</td><td data-th="Funktion">SPI-Takt (VSPI SCK)</td></tr>
+ <tr><td data-th="Klemme am Breakout-Board">P5</td><td data-th="Anschluss">direkt</td><td data-th="Ziel"><i>optional:</i> OLED CS</td><td data-th="Funktion">Chip-Auswahl, low = OLED angesprochen</td></tr>
+ <tr><td data-th="Klemme am Breakout-Board">P17</td><td data-th="Anschluss">direkt</td><td data-th="Ziel"><i>optional:</i> OLED DC</td><td data-th="Funktion">Daten/Befehl: high = Bilddaten, low = Befehl</td></tr>
+ <tr><td data-th="Klemme am Breakout-Board">P4</td><td data-th="Anschluss">direkt</td><td data-th="Ziel"><i>optional:</i> OLED RST</td><td data-th="Funktion">Reset des Displays (low-aktiv)</td></tr>
  <tr><td data-th="Klemme am Breakout-Board">P21 / P22 · 3V3 · GND</td><td data-th="Anschluss">direkt</td><td data-th="Ziel"><i>optional:</i> Echtzeituhr DS3231 – SDA / SCL · VCC · GND</td><td data-th="Funktion">I²C-Daten / I²C-Takt · Versorgung · Masse</td></tr>
  <tr><td data-th="Klemme am Breakout-Board">IPEX-Buchse am Modul</td><td data-th="Anschluss">Antennen-Pigtail</td><td data-th="Ziel">SMA-Buchse in der gegenüberliegenden Seite → Antenne</td><td data-th="Funktion">WLAN-Signal 2,4 GHz</td></tr>
  <tr><td data-th="Klemme am Breakout-Board">USB-C des DevKits</td><td data-th="Anschluss">Flachbandkabel</td><td data-th="Ziel">USB-C-Einbaubuchse in der Anschlussseite</td><td data-th="Funktion">Versorgung 5 V, Hochladen der Firmware, serieller Monitor</td></tr>
 </table></div>
 <h3 id="kap5-5">5.5 Prüfen vor dem ersten Einschalten</h3>
 <div class="step"><b class="n">11</b><div><b>Sichtprüfung:</b> Sitzt das DevKit richtig herum und vollständig im Board (3V3 an 3V3)? Steckt nichts in Klemme P0? Hängt das
-OLED an 5V, die Echtzeituhr an 3V3? Keine abstehenden Litzenfäden zwischen benachbarten Klemmen? Alle Schraubklemmen leicht nachziehen.</div></div>
+OLED (falls verbaut) an 5V, die Echtzeituhr (falls verbaut) an 3V3? Keine abstehenden Litzenfäden zwischen benachbarten Klemmen? Alle Schraubklemmen leicht nachziehen.</div></div>
 <div class="step"><b class="n">12</b><div><b>Messen</b> (Multimeter, ohne USB-Kabel): kein Durchgang zwischen 3V3 und GND und zwischen 5V und GND. Zwischen dem Mittelstift
 jedes BNC-Steckers und der Klemme P25 bzw. P26 je ca. 220 Ω, zum Außenkontakt kein Durchgang; der Außenkontakt hat Durchgang zu GND.
 Erst dann zum ersten Mal einschalten (Kapitel 7). Den <b>Deckel</b> erst nach der Inbetriebnahme schließen, damit alles erreichbar bleibt.</div></div>
@@ -1074,10 +1074,10 @@ pre-drill all holes with 3 mm. Drill ABS at low speed without pressing, so that 
 thread</b> (ABS holds the thread well) – or drill 6.2 mm and later screw an M6 nut on from the inside. In the middle (50 mm), use the step
 drill for 16 mm for the USB-C socket. <b>Opposite side:</b> 6.5 mm centred for the SMA socket. Deburr all holes inside and
 outside with a larger drill bit or the utility knife.</div></div>
-<div class="step"><b class="n">3</b><div><b>OLED window in the lid.</b> Drill a 3 mm hole into each of the four corners of the window (55 × 28 mm), score the edges between
+<div class="step"><b class="n">3</b><div><b>Optional: OLED window in the lid.</b> Drill a 3 mm hole into each of the four corners of the window (55 × 28 mm), score the edges between
 the holes several times from the outside with the utility knife along a ruler and cut through, then file them straight. Hold the OLED
 module against the inside so that the active area sits centred in the window and mark the four mounting holes (hole spacing
-61.5 × 39.5 mm); drill them with 2.7 mm for M2.5.</div></div>
+61.5 × 39.5 mm); drill them with 2.7 mm for M2.5. Without an OLED skip this step.</div></div>
 <h3 id="kap5-2-en">5.2 Fitting cables and sockets</h3>
 <div class="step"><b class="n">4</b><div><b>Lead the pigtails through the cable glands.</b> First confirm with the continuity tester that red goes to the centre pin and black
 to the outer contact of the BNC plug. <b>Cut off the DuPont plugs</b> – they do not fit through the gland; the stripped leads go into the
@@ -1387,14 +1387,14 @@ module until it clicks audibly; plug the flat cable into the DevKit's USB-C sock
 terminal screw, insert the lead fully, tighten and check with a light pull that it holds. Twist and tin stranded wires first or fit
 wire-end ferrules.</p>
 <figure><img loading="lazy" src="images/verdrahtung_en.svg"><figcaption>Fig. 6 – Wiring. The DevKit sits in the breakout board; all wires go into the screw terminals of the same name.</figcaption></figure>
-<div class="warn"><b>Important:</b> terminal P0 (GPIO0) is the BOOT button – do not connect anything there. Connect the OLED to
-<b>5V</b>, the real-time clock to 3V3. Never run the -32U module on Wi-Fi without an antenna.</div>
+<div class="warn"><b>Important:</b> terminal P0 (GPIO0) is the BOOT button – do not connect anything there. Connect the OLED (optional) to
+<b>5V</b>, the real-time clock (optional) to 3V3. Never run the -32U module on Wi-Fi without an antenna.</div>
 <div class="step"><b class="n">8</b><div><b>Connect the pigtails:</b> the free resistor leg of X into terminal P25, of Y into P26. Both black leads (shield)
 together into the GND terminal of the left row – ideally twisted together or in a twin wire-end ferrule.</div></div>
-<div class="step"><b class="n">9</b><div><b>Connect the OLED.</b> Fix the module behind the window in the lid with four M2.5 standoffs. It comes set to 4-wire SPI; do not
+<div class="step"><b class="n">9</b><div><b>Optional: connect the OLED.</b> Fix the module behind the window in the lid with four M2.5 standoffs. It comes set to 4-wire SPI; do not
 resolder anything. Plug seven wires with DuPont sockets onto the pin header (VCC, GND, DIN, CLK, CS, DC, RST), strip the other ends and
 put them into the terminals according to the table: VCC to <b>5V</b> (bottom left), GND to GND of the right row, DIN → P23, CLK → P18,
-CS → P5, DC → P17, RST → P4. Leave the wires long enough for the hinged lid to open fully and bundle them with a cable tie.</div></div>
+CS → P5, DC → P17, RST → P4. Leave the wires long enough for the hinged lid to open fully and bundle them with a cable tie. Without an OLED the terminals stay free.</div></div>
 <div class="note">The OLED module has its own voltage regulator and works at 3.3 and 5 V; at <b>5V</b> it disturbs the DACs' 3.3 V
 only half as much.</div>
 <div class="step"><b class="n">10</b><div><b>Optional: DS3231 real-time clock.</b> Fix the module next to the board with double-sided tape, insert a CR2032 coin cell and
@@ -1405,20 +1405,20 @@ circuit does not charge the coin cell. The firmware queries the module by defaul
  <tr><td data-th="Terminal on the breakout board">P25 (GPIO25, DAC1)</td><td data-th="Connection">via 220 Ω</td><td data-th="Target">pigtail “X”, red lead → oscilloscope channel 1</td><td data-th="Function">analogue output DAC1: voltage for the X deflection</td></tr>
  <tr><td data-th="Terminal on the breakout board">P26 (GPIO26, DAC2)</td><td data-th="Connection">via 220 Ω</td><td data-th="Target">pigtail “Y”, red lead → oscilloscope channel 2</td><td data-th="Function">analogue output DAC2: voltage for the Y deflection</td></tr>
  <tr><td data-th="Terminal on the breakout board">GND (left row)</td><td data-th="Connection">direct</td><td data-th="Target">black leads (shield) of all pigtails</td><td data-th="Function">ground – reference of the deflection voltages</td></tr>
- <tr><td data-th="Terminal on the breakout board">5V</td><td data-th="Connection">direct</td><td data-th="Target">OLED VCC</td><td data-th="Function">5 V supply for the OLED (own regulator on the module)</td></tr>
- <tr><td data-th="Terminal on the breakout board">GND (right row)</td><td data-th="Connection">direct</td><td data-th="Target">OLED GND</td><td data-th="Function">OLED ground</td></tr>
- <tr><td data-th="Terminal on the breakout board">P23</td><td data-th="Connection">direct</td><td data-th="Target">OLED DIN</td><td data-th="Function">SPI data (VSPI MOSI): image content to the display</td></tr>
- <tr><td data-th="Terminal on the breakout board">P18</td><td data-th="Connection">direct</td><td data-th="Target">OLED CLK</td><td data-th="Function">SPI clock (VSPI SCK)</td></tr>
- <tr><td data-th="Terminal on the breakout board">P5</td><td data-th="Connection">direct</td><td data-th="Target">OLED CS</td><td data-th="Function">chip select, low = OLED addressed</td></tr>
- <tr><td data-th="Terminal on the breakout board">P17</td><td data-th="Connection">direct</td><td data-th="Target">OLED DC</td><td data-th="Function">data/command: high = image data, low = command</td></tr>
- <tr><td data-th="Terminal on the breakout board">P4</td><td data-th="Connection">direct</td><td data-th="Target">OLED RST</td><td data-th="Function">display reset (active low)</td></tr>
+ <tr><td data-th="Terminal on the breakout board">5V</td><td data-th="Connection">direct</td><td data-th="Target"><i>optional:</i> OLED VCC</td><td data-th="Function">5 V supply for the OLED (own regulator on the module)</td></tr>
+ <tr><td data-th="Terminal on the breakout board">GND (right row)</td><td data-th="Connection">direct</td><td data-th="Target"><i>optional:</i> OLED GND</td><td data-th="Function">OLED ground</td></tr>
+ <tr><td data-th="Terminal on the breakout board">P23</td><td data-th="Connection">direct</td><td data-th="Target"><i>optional:</i> OLED DIN</td><td data-th="Function">SPI data (VSPI MOSI): image content to the display</td></tr>
+ <tr><td data-th="Terminal on the breakout board">P18</td><td data-th="Connection">direct</td><td data-th="Target"><i>optional:</i> OLED CLK</td><td data-th="Function">SPI clock (VSPI SCK)</td></tr>
+ <tr><td data-th="Terminal on the breakout board">P5</td><td data-th="Connection">direct</td><td data-th="Target"><i>optional:</i> OLED CS</td><td data-th="Function">chip select, low = OLED addressed</td></tr>
+ <tr><td data-th="Terminal on the breakout board">P17</td><td data-th="Connection">direct</td><td data-th="Target"><i>optional:</i> OLED DC</td><td data-th="Function">data/command: high = image data, low = command</td></tr>
+ <tr><td data-th="Terminal on the breakout board">P4</td><td data-th="Connection">direct</td><td data-th="Target"><i>optional:</i> OLED RST</td><td data-th="Function">display reset (active low)</td></tr>
  <tr><td data-th="Terminal on the breakout board">P21 / P22 · 3V3 · GND</td><td data-th="Connection">direct</td><td data-th="Target"><i>optional:</i> DS3231 real-time clock – SDA / SCL · VCC · GND</td><td data-th="Function">I²C data / I²C clock · supply · ground</td></tr>
  <tr><td data-th="Terminal on the breakout board">IPEX socket on the module</td><td data-th="Connection">antenna pigtail</td><td data-th="Target">SMA socket in the opposite side → antenna</td><td data-th="Function">Wi-Fi signal 2.4 GHz</td></tr>
  <tr><td data-th="Terminal on the breakout board">USB-C of the DevKit</td><td data-th="Connection">flat cable</td><td data-th="Target">USB-C panel socket in the connector side</td><td data-th="Function">5 V supply, firmware upload, serial monitor</td></tr>
 </table></div>
 <h3 id="kap5-5-en">5.5 Checking before the first power-on</h3>
 <div class="step"><b class="n">11</b><div><b>Visual check:</b> is the DevKit the right way round and fully seated in the board (3V3 at 3V3)? Nothing in terminal P0? Is the
-OLED on 5V, the real-time clock on 3V3? No stray strands between neighbouring terminals? Retighten all screw terminals slightly.</div></div>
+OLED (if fitted) on 5V, the real-time clock (if fitted) on 3V3? No stray strands between neighbouring terminals? Retighten all screw terminals slightly.</div></div>
 <div class="step"><b class="n">12</b><div><b>Measure</b> (multimeter, without USB cable): no continuity between 3V3 and GND and between 5V and GND. Approx. 220 Ω between the
 centre pin of each BNC plug and terminal P25 or P26, no continuity to the outer contact; the outer contact has continuity to GND. Only
 then power on for the first time (chapter 7). Close the <b>lid</b> only after commissioning so that everything stays accessible.</div></div>

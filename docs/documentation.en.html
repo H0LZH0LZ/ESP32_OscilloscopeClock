@@ -219,7 +219,7 @@ interfaces, files) and appendix B (drilling template for printing).</p>
 <circle class='sw-d' cx='491' cy='152' r='3'/>
 <text class='sw-t' x='504' y='157'>web server, setup Wi-Fi, mDNS, clock list</text>
 <circle class='sw-d' cx='491' cy='177' r='3'/>
-<text class='sw-t' x='504' y='182'>OLED display (SPI)</text>
+<text class='sw-t' x='504' y='182'>OLED display (SPI, optional)</text>
 <circle class='sw-d' cx='491' cy='202' r='3'/>
 <text class='sw-t' x='504' y='207'>BOOT button, settings (NVS)</text>
 <circle class='sw-d' cx='491' cy='227' r='3'/>
@@ -360,10 +360,10 @@ pre-drill all holes with 3 mm. Drill ABS at low speed without pressing, so that 
 thread</b> (ABS holds the thread well) – or drill 6.2 mm and later screw an M6 nut on from the inside. In the middle (50 mm), use the step
 drill for 16 mm for the USB-C socket. <b>Opposite side:</b> 6.5 mm centred for the SMA socket. Deburr all holes inside and
 outside with a larger drill bit or the utility knife.</div></div>
-<div class="step"><b class="n">3</b><div><b>OLED window in the lid.</b> Drill a 3 mm hole into each of the four corners of the window (55 × 28 mm), score the edges between
+<div class="step"><b class="n">3</b><div><b>Optional: OLED window in the lid.</b> Drill a 3 mm hole into each of the four corners of the window (55 × 28 mm), score the edges between
 the holes several times from the outside with the utility knife along a ruler and cut through, then file them straight. Hold the OLED
 module against the inside so that the active area sits centred in the window and mark the four mounting holes (hole spacing
-61.5 × 39.5 mm); drill them with 2.7 mm for M2.5.</div></div>
+61.5 × 39.5 mm); drill them with 2.7 mm for M2.5. Without an OLED skip this step.</div></div>
 <h3>5.2 Fitting cables and sockets</h3>
 <div class="step"><b class="n">4</b><div><b>Lead the pigtails through the cable glands.</b> First confirm with the continuity tester that red goes to the centre pin and black
 to the outer contact of the BNC plug. <b>Cut off the DuPont plugs</b> – they do not fit through the gland; the stripped leads go into the
@@ -673,14 +673,14 @@ module until it clicks audibly; plug the flat cable into the DevKit's USB-C sock
 terminal screw, insert the lead fully, tighten and check with a light pull that it holds. Twist and tin stranded wires first or fit
 wire-end ferrules.</p>
 <figure><img src="images/verdrahtung_en.svg" style="width:100%"><figcaption>Fig. 6 – Wiring. The DevKit sits in the breakout board; all wires go into the screw terminals of the same name.</figcaption></figure>
-<div class="warn"><b>Important:</b> terminal P0 (GPIO0) is the BOOT button – do not connect anything there. Connect the OLED to
-<b>5V</b>, the real-time clock to 3V3. Never run the -32U module on Wi-Fi without an antenna.</div>
+<div class="warn"><b>Important:</b> terminal P0 (GPIO0) is the BOOT button – do not connect anything there. Connect the OLED (optional) to
+<b>5V</b>, the real-time clock (optional) to 3V3. Never run the -32U module on Wi-Fi without an antenna.</div>
 <div class="step"><b class="n">8</b><div><b>Connect the pigtails:</b> the free resistor leg of X into terminal P25, of Y into P26. Both black leads (shield)
 together into the GND terminal of the left row – ideally twisted together or in a twin wire-end ferrule.</div></div>
-<div class="step"><b class="n">9</b><div><b>Connect the OLED.</b> Fix the module behind the window in the lid with four M2.5 standoffs. It comes set to 4-wire SPI; do not
+<div class="step"><b class="n">9</b><div><b>Optional: connect the OLED.</b> Fix the module behind the window in the lid with four M2.5 standoffs. It comes set to 4-wire SPI; do not
 resolder anything. Plug seven wires with DuPont sockets onto the pin header (VCC, GND, DIN, CLK, CS, DC, RST), strip the other ends and
 put them into the terminals according to the table: VCC to <b>5V</b> (bottom left), GND to GND of the right row, DIN → P23, CLK → P18,
-CS → P5, DC → P17, RST → P4. Leave the wires long enough for the hinged lid to open fully and bundle them with a cable tie.</div></div>
+CS → P5, DC → P17, RST → P4. Leave the wires long enough for the hinged lid to open fully and bundle them with a cable tie. Without an OLED the terminals stay free.</div></div>
 <div class="note">The OLED module has its own voltage regulator and works at 3.3 and 5 V; at <b>5V</b> it disturbs the DACs' 3.3 V
 only half as much.</div>
 <div class="step"><b class="n">10</b><div><b>Optional: DS3231 real-time clock.</b> Fix the module next to the board with double-sided tape, insert a CR2032 coin cell and
@@ -691,20 +691,20 @@ circuit does not charge the coin cell. The firmware queries the module by defaul
  <tr><td>P25 (GPIO25, DAC1)</td><td>via 220 Ω</td><td>pigtail “X”, red lead → oscilloscope channel 1</td><td>analogue output DAC1: voltage for the X deflection</td></tr>
  <tr><td>P26 (GPIO26, DAC2)</td><td>via 220 Ω</td><td>pigtail “Y”, red lead → oscilloscope channel 2</td><td>analogue output DAC2: voltage for the Y deflection</td></tr>
  <tr><td>GND (left row)</td><td>direct</td><td>black leads (shield) of all pigtails</td><td>ground – reference of the deflection voltages</td></tr>
- <tr><td>5V</td><td>direct</td><td>OLED VCC</td><td>5 V supply for the OLED (own regulator on the module)</td></tr>
- <tr><td>GND (right row)</td><td>direct</td><td>OLED GND</td><td>OLED ground</td></tr>
- <tr><td>P23</td><td>direct</td><td>OLED DIN</td><td>SPI data (VSPI MOSI): image content to the display</td></tr>
- <tr><td>P18</td><td>direct</td><td>OLED CLK</td><td>SPI clock (VSPI SCK)</td></tr>
- <tr><td>P5</td><td>direct</td><td>OLED CS</td><td>chip select, low = OLED addressed</td></tr>
- <tr><td>P17</td><td>direct</td><td>OLED DC</td><td>data/command: high = image data, low = command</td></tr>
- <tr><td>P4</td><td>direct</td><td>OLED RST</td><td>display reset (active low)</td></tr>
+ <tr><td>5V</td><td>direct</td><td><i>optional:</i> OLED VCC</td><td>5 V supply for the OLED (own regulator on the module)</td></tr>
+ <tr><td>GND (right row)</td><td>direct</td><td><i>optional:</i> OLED GND</td><td>OLED ground</td></tr>
+ <tr><td>P23</td><td>direct</td><td><i>optional:</i> OLED DIN</td><td>SPI data (VSPI MOSI): image content to the display</td></tr>
+ <tr><td>P18</td><td>direct</td><td><i>optional:</i> OLED CLK</td><td>SPI clock (VSPI SCK)</td></tr>
+ <tr><td>P5</td><td>direct</td><td><i>optional:</i> OLED CS</td><td>chip select, low = OLED addressed</td></tr>
+ <tr><td>P17</td><td>direct</td><td><i>optional:</i> OLED DC</td><td>data/command: high = image data, low = command</td></tr>
+ <tr><td>P4</td><td>direct</td><td><i>optional:</i> OLED RST</td><td>display reset (active low)</td></tr>
  <tr><td>P21 / P22 · 3V3 · GND</td><td>direct</td><td><i>optional:</i> DS3231 real-time clock – SDA / SCL · VCC · GND</td><td>I²C data / I²C clock · supply · ground</td></tr>
  <tr><td>IPEX socket on the module</td><td>antenna pigtail</td><td>SMA socket in the opposite side → antenna</td><td>Wi-Fi signal 2.4 GHz</td></tr>
  <tr><td>USB-C of the DevKit</td><td>flat cable</td><td>USB-C panel socket in the connector side</td><td>5 V supply, firmware upload, serial monitor</td></tr>
 </table>
 <h3>5.5 Checking before the first power-on</h3>
 <div class="step"><b class="n">11</b><div><b>Visual check:</b> is the DevKit the right way round and fully seated in the board (3V3 at 3V3)? Nothing in terminal P0? Is the
-OLED on 5V, the real-time clock on 3V3? No stray strands between neighbouring terminals? Retighten all screw terminals slightly.</div></div>
+OLED (if fitted) on 5V, the real-time clock (if fitted) on 3V3? No stray strands between neighbouring terminals? Retighten all screw terminals slightly.</div></div>
 <div class="step"><b class="n">12</b><div><b>Measure</b> (multimeter, without USB cable): no continuity between 3V3 and GND and between 5V and GND. Approx. 220 Ω between the
 centre pin of each BNC plug and terminal P25 or P26, no continuity to the outer contact; the outer contact has continuity to GND. Only
 then power on for the first time (chapter 7). Close the <b>lid</b> only after commissioning so that everything stays accessible.</div></div>

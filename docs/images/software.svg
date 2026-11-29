@@ -31,7 +31,7 @@
 <circle class='sw-d' cx='491' cy='152' r='3'/>
 <text class='sw-t' x='504' y='157'>Webserver, Setup-WLAN, mDNS, Uhrensuche</text>
 <circle class='sw-d' cx='491' cy='177' r='3'/>
-<text class='sw-t' x='504' y='182'>OLED-Anzeige (SPI)</text>
+<text class='sw-t' x='504' y='182'>OLED-Anzeige (SPI, optional)</text>
 <circle class='sw-d' cx='491' cy='202' r='3'/>
 <text class='sw-t' x='504' y='207'>BOOT-Taster, Einstellungen (NVS)</text>
 <circle class='sw-d' cx='491' cy='227' r='3'/>

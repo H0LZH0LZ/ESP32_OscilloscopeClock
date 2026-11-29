@@ -60,7 +60,7 @@
 <path d='M79.50,72.00 L80.17,74.50 L78.83,74.50 Z' fill='#000'/>
 <path d='M79.50,100.00 L78.83,97.50 L80.17,97.50 Z' fill='#000'/>
 <text x='78.50' y='86.00' text-anchor='middle' font-size='3.5' transform='rotate(-90 78.50 86.00)'>28</text>
-<text x='115.00' y='87.20' text-anchor='middle' font-size='3.5'>OLED window</text>
+<text x='115.00' y='87.20' text-anchor='middle' font-size='3.5'>OLED window (optional)</text>
 <text x='115.00' y='126.00' text-anchor='middle' font-size='3.5'>M2.5 mounting holes of the OLED module</text>
 <text x='115.00' y='131.00' text-anchor='middle' font-size='3.5'>(hole spacing 61.5 × 39.5): mark them from the module</text>
 <text x='22.00' y='170.00' text-anchor='start' font-size='3.5'>Pre-drill the window with holes in the corners and cut it out with a utility knife.</text></svg>

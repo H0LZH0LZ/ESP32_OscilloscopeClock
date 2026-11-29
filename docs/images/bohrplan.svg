@@ -60,7 +60,7 @@
 <path d='M79.50,72.00 L80.17,74.50 L78.83,74.50 Z' fill='#000'/>
 <path d='M79.50,100.00 L78.83,97.50 L80.17,97.50 Z' fill='#000'/>
 <text x='78.50' y='86.00' text-anchor='middle' font-size='3.5' transform='rotate(-90 78.50 86.00)'>28</text>
-<text x='115.00' y='87.20' text-anchor='middle' font-size='3.5'>Fenster OLED</text>
+<text x='115.00' y='87.20' text-anchor='middle' font-size='3.5'>Fenster OLED (optional)</text>
 <text x='115.00' y='126.00' text-anchor='middle' font-size='3.5'>Befestigungslöcher M2,5 des OLED-Moduls</text>
 <text x='115.00' y='131.00' text-anchor='middle' font-size='3.5'>(Lochabstand 61,5 × 39,5) nach dem Modul anreißen</text>
 <text x='22.00' y='170.00' text-anchor='start' font-size='3.5'>Fenster mit Bohrungen in den Ecken vorbohren und mit dem Cuttermesser ausschneiden.</text></svg>
