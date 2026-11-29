@@ -231,7 +231,7 @@ static void fitText(char *buf, size_t maxChars)
 //   y 28…36   KW 46 - 15.11.2026     Ziffern 7-Segment 5x9 px, "KW" Font 6x10
 //             ~6 px Abstand (trennt Zeit/Datum von WLAN)
 //   y 43…49   WLAN Gastzugang        Font 5x8, max. 25 Zeichen
-//   y 52…58   Signal -61 dBm         Font 5x8
+//   y 52…58   Signal -61 dBm         Font 5x8 – im Wechsel mit scope-clock-1.local und der IP-Adresse
 //
 // Ohne NTP-Sync steht statt des Datums "Keine NTP-Verbindung". Der NTP-Sync selbst
 // wird nur auf der seriellen Konsole gemeldet (wifiLogChanges).
@@ -459,9 +459,14 @@ static void oledUpdate()
   fitText(buf, LINE_CHARS);
   drawCentered(buf, Y_SSID + dy, dx);
 
-  // 4) Signalstärke (RSSI in dBm; näher an 0 = besser, z.B. -50 sehr gut, -85 schwach)
+  // 4) Verbunden: im Wechsel alle 4 s Signalstärke (RSSI in dBm; näher an 0 = besser, z.B. -50 sehr gut,
+  //    -85 schwach), eigener Name (scope-clock-1.local) und IP-Adresse – so findet man die Uhr auch,
+  //    wenn mehrere im selben WLAN hängen oder das Handy keine .local-Namen kennt
   if (connected) {
-    snprintf(buf, sizeof(buf), "Signal %d dBm", (int)WiFi.RSSI());
+    const uint32_t phase = (millis() / 4000UL) % 3;
+    if (phase == 1 && s_mdnsName[0]) snprintf(buf, sizeof(buf), "%s.local", s_mdnsName);
+    else if (phase == 2)             snprintf(buf, sizeof(buf), "%s", WiFi.localIP().toString().c_str());
+    else                             snprintf(buf, sizeof(buf), "Signal %d dBm", (int)WiFi.RSSI());
   } else if (s_apActive) {
     snprintf(buf, sizeof(buf), "http://%s", WiFi.softAPIP().toString().c_str());
   } else if (wifiConfigured()) {

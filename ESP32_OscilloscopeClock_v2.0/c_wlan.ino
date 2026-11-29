@@ -137,58 +137,150 @@ static bool ntpOverdue()
   return g_ntpSynced && time(nullptr) - lastSyncEpoch() > (time_t)(2 * NTP_SYNC_INTERVAL_MS / 1000UL);
 }
 
-// mDNS (http://<name>.local) mit freiem Namen starten. Mehrere Uhren im selben WLAN:
-// ist der Gerätename schon vergeben, nimmt die Uhr <name>-2, <name>-3 … bis -9.
-// Ablauf in einer eigenen Task (Abfragen dauern je bis 1,5 s, das UI läuft weiter):
-//   1. mDNS unter einem sicher freien Hilfsnamen (<name>-<MAC>) starten, damit Abfragen gehen
-//   2. <name>, <name>-2 … abfragen; frei ist ein Name, auf den niemand (oder die Uhr selbst) antwortet
-//   3. mDNS unter dem freien Namen neu starten, Name in s_mdnsName (Status, Protokoll)
-static char          s_mdnsName[40] = "";    // tatsächlich verwendeter Name ohne .local ("" = noch keiner)
-static volatile bool s_mdnsBusy     = false; // Task läuft
-static volatile bool s_mdnsAgain    = false; // Gerätename während der Suche geändert → noch einmal
+// mDNS – mehrere Uhren im selben WLAN:
+//   - Jede Uhr heißt <name>-1, <name>-2 … (<name> = Gerätename, Standard scope-clock). Die Nummer
+//     wird gespeichert (NVS "mdnsn") und bleibt gleich; ist sie belegt, nimmt die Uhr die nächste freie.
+//   - Die Uhren finden sich über den Dienst _scopeclock._tcp (TXT: n = Nummer, base = Gerätename).
+//   - Die Uhr mit der kleinsten Nummer meldet sich zusätzlich unter <name>.local (zweiter mDNS-Name).
+//     Dort zeigt sie eine Übersicht aller Uhren mit Links – bei nur einer Uhr direkt das Webinterface.
+//     Fällt sie weg, übernimmt nach spätestens 30 s die Uhr mit der nächsten Nummer.
+// Alles läuft in einer eigenen Task auf Core 0 (Abfragen dauern je 1–3 s, das UI läuft weiter).
+struct ClockEntry { char name[40]; uint32_t ip; uint8_t n; bool self; };
+static const int     MAX_CLOCKS      = 9;
+static ClockEntry    s_clocks[MAX_CLOCKS];               // zuletzt gefundene Uhren (die eigene zuerst)
+static int           s_clockCount    = 0;
+static portMUX_TYPE  s_clockMux      = portMUX_INITIALIZER_UNLOCKED;
+static char          s_mdnsName[40]  = "";                // eigener Name ohne .local ("" = noch keiner)
+static char          s_mdnsBase[33]  = "";                // Übersichtsname ohne .local (= Gerätename)
+static uint8_t       s_mdnsN         = 0;                 // eigene Nummer (0 = keine frei)
+static volatile bool s_mdnsAlias     = false;             // meldet sich zusätzlich unter <Gerätename>.local
+static uint32_t      s_aliasIp       = 0;
+static volatile bool s_mdnsRunning   = false;             // Task läuft
+static volatile bool s_mdnsAgain     = false;             // Name neu wählen (Gerätename geändert, Konflikt)
+
+// Übersichtsnamen (<Gerätename>.local) an- bzw. abmelden
+static void mdnsAlias(bool on, uint32_t ip)
+{
+  if (on) {
+    mdns_ip_addr_t a = {};
+    a.addr.type = ESP_IPADDR_TYPE_V4;
+    a.addr.u_addr.ip4.addr = ip;
+    const esp_err_t e = s_mdnsAlias ? mdns_delegate_hostname_set_address(s_mdnsBase, &a)
+                                    : mdns_delegate_hostname_add(s_mdnsBase, &a);
+    if (e != ESP_OK) return;
+    if (!s_mdnsAlias) logMsg(tr("[Web] Uebersicht aller Uhren: http://%s.local", "[Web] overview of all clocks: http://%s.local"), s_mdnsBase);
+    s_mdnsAlias = true; s_aliasIp = ip;
+  } else if (s_mdnsAlias) {
+    mdns_delegate_hostname_remove(s_mdnsBase);
+    s_mdnsAlias = false;
+    logMsg(tr("[Web] %s.local an die Uhr mit der kleineren Nummer abgegeben", "[Web] %s.local handed over to the clock with the lower number"), s_mdnsBase);
+  }
+}
+
+// Eigenen Namen <Gerätename>-<Nummer> wählen und mDNS damit starten
+static bool mdnsPickName(uint8_t avoid)
+{
+  strlcpy(s_mdnsBase, s_host, sizeof(s_mdnsBase));
+  uint8_t mac[6];
+  WiFi.macAddress(mac);
+  char name[40];
+  snprintf(name, sizeof(name), "%s-%02x%02x%02x", s_mdnsBase, mac[3], mac[4], mac[5]);   // sicher freier Hilfsname
+  s_mdnsAlias = false;                                   // MDNS.end() meldet auch den Übersichtsnamen ab
+  MDNS.end();
+  if (!MDNS.begin(name)) return false;
+  vTaskDelay(pdMS_TO_TICKS(esp_random() % 2000));        // zwei Uhren gleichzeitig eingeschaltet: nicht gleichzeitig suchen
+  const IPAddress me = WiFi.localIP();
+  Preferences p;
+  uint8_t saved = 0;
+  if (p.begin("scopeclock", true)) { saved = p.getUChar("mdnsn", 0); p.end(); }
+  uint8_t pick = 0;
+  for (int k = 0; k <= MAX_CLOCKS && !pick; k++) {      // zuerst die gespeicherte Nummer, dann 1 … 9
+    const int n = k == 0 ? saved : k;
+    if (n < 1 || n > MAX_CLOCKS || n == avoid) continue;
+    char cand[40];
+    snprintf(cand, sizeof(cand), "%s-%d", s_mdnsBase, n);
+    const IPAddress ip = MDNS.queryHost(cand, 1500);
+    if (ip == IPAddress() || ip == me) pick = n;
+    else logMsg(tr("[Web] Name \"%s\" ist im Netz schon vergeben (%s)", "[Web] name \"%s\" is already taken on the network (%s)"),
+                cand, ip.toString().c_str());
+  }
+  if (pick) snprintf(name, sizeof(name), "%s-%d", s_mdnsBase, pick);
+  MDNS.end();
+  if (!MDNS.begin(name)) return false;
+  MDNS.addService("http", "tcp", 80);
+  MDNS.addService("scopeclock", "tcp", 80);
+  MDNS.addServiceTxt("scopeclock", "tcp", "n", String(pick));
+  MDNS.addServiceTxt("scopeclock", "tcp", "base", String(s_mdnsBase));
+  MDNS.addServiceTxt("scopeclock", "tcp", "fw", String(FW_VERSION));
+  strlcpy(s_mdnsName, name, sizeof(s_mdnsName));
+  s_mdnsN = pick;
+  if (pick && pick != saved && p.begin("scopeclock", false)) { p.putUChar("mdnsn", pick); p.end(); }
+  logMsg(tr("[Web] erreichbar unter http://%s.local und http://%s", "[Web] reachable at http://%s.local and http://%s"),
+         name, me.toString().c_str());
+  return true;
+}
+
+// Andere Uhren suchen, Liste aktualisieren, Übersichtsnamen an die Uhr mit der kleinsten Nummer
+static void mdnsRefresh()
+{
+  const IPAddress me = WiFi.localIP();
+  ClockEntry list[MAX_CLOCKS];
+  int cnt = 0;
+  strlcpy(list[0].name, s_mdnsName, sizeof(list[0].name));
+  list[0].ip = (uint32_t)me; list[0].n = s_mdnsN; list[0].self = true; cnt = 1;
+  uint8_t minN = s_mdnsN ? s_mdnsN : 255;
+  uint8_t clash = 0;
+  const int found = MDNS.queryService("scopeclock", "tcp");
+  for (int i = 0; i < found && cnt < MAX_CLOCKS; i++) {
+    const IPAddress ip = MDNS.address(i);
+    if (ip == IPAddress() || ip == me) continue;
+    const uint8_t n = (uint8_t)MDNS.txt(i, "n").toInt();
+    ClockEntry &e = list[cnt++];
+    strlcpy(e.name, MDNS.hostname(i).c_str(), sizeof(e.name));
+    e.ip = (uint32_t)ip; e.n = n; e.self = false;
+    if (MDNS.txt(i, "base") == s_mdnsBase && n) {
+      if (n < minN) minN = n;
+      if (n == s_mdnsN && (uint32_t)ip < (uint32_t)me) clash = n;   // gleiche Nummer: die Uhr mit der größeren Adresse weicht aus
+    }
+  }
+  portENTER_CRITICAL(&s_clockMux);
+  memcpy(s_clocks, list, sizeof(ClockEntry) * cnt);
+  s_clockCount = cnt;
+  portEXIT_CRITICAL(&s_clockMux);
+  if (clash) {                                           // Nummer doppelt (z.B. gleichzeitig eingeschaltet): neu wählen
+    logMsg(tr("[Web] Nummer %u doppelt vergeben – waehle neu", "[Web] number %u used twice – choosing again"), (unsigned)clash);
+    mdnsPickName(clash);
+    return;
+  }
+  const bool want = s_mdnsN && s_mdnsN == minN;
+  if (want && !s_mdnsAlias) {
+    const IPAddress h = MDNS.queryHost(s_mdnsBase, 1500);   // Name frei? (ältere Firmware meldet sich selbst darunter)
+    if (h == IPAddress() || h == me) mdnsAlias(true, (uint32_t)me);
+  } else if (want && (uint32_t)me != s_aliasIp) {
+    mdnsAlias(true, (uint32_t)me);                       // neue IP-Adresse: Übersichtsnamen nachführen
+  } else if (!want) {
+    mdnsAlias(false, 0);
+  }
+}
 
 static void mdnsTask(void *)
 {
-  do {
-    s_mdnsAgain = false;
-    char base[33];
-    strlcpy(base, s_host, sizeof(base));
-    uint8_t mac[6];
-    WiFi.macAddress(mac);
-    char name[40];
-    snprintf(name, sizeof(name), "%s-%02x%02x%02x", base, mac[3], mac[4], mac[5]);
-    MDNS.end();
-    if (MDNS.begin(name)) {
-      const IPAddress me = WiFi.localIP();
-      bool found = false;
-      for (int n = 1; n <= 9 && !found; n++) {
-        char cand[40];
-        if (n == 1) strlcpy(cand, base, sizeof(cand));
-        else        snprintf(cand, sizeof(cand), "%s-%d", base, n);
-        const IPAddress ip = MDNS.queryHost(cand, 1500);
-        if (ip == IPAddress() || ip == me) { strlcpy(name, cand, sizeof(name)); found = true; }
-        else logMsg(tr("[Web] Name \"%s\" ist im Netz schon vergeben (%s)", "[Web] name \"%s\" is already taken on the network (%s)"),
-                    cand, ip.toString().c_str());
-      }
-      MDNS.end();                                        // nichts frei: Hilfsname mit MAC bleibt
-      if (MDNS.begin(name)) {
-        MDNS.addService("http", "tcp", 80);
-        strlcpy(s_mdnsName, name, sizeof(s_mdnsName));
-        logMsg(tr("[Web] erreichbar unter http://%s.local und http://%s", "[Web] reachable at http://%s.local and http://%s"),
-               name, me.toString().c_str());
-      }
+  bool named = false;
+  uint32_t last = 0;
+  for (;;) {
+    if (WiFi.status() == WL_CONNECTED) {
+      if (!named || s_mdnsAgain) { s_mdnsAgain = false; named = mdnsPickName(0); last = 0; }
+      if (named && (last == 0 || millis() - last >= 30000UL)) { mdnsRefresh(); last = millis() | 1; }
     }
-  } while (s_mdnsAgain && WiFi.status() == WL_CONNECTED);
-  s_mdnsBusy = false;
-  vTaskDelete(nullptr);
+    vTaskDelay(pdMS_TO_TICKS(500));
+  }
 }
 
 static void mdnsStart()
 {
-  if (WiFi.status() != WL_CONNECTED) return;
-  if (s_mdnsBusy) { s_mdnsAgain = true; return; }
-  s_mdnsBusy = true;
-  if (xTaskCreatePinnedToCore(mdnsTask, "mdns", 4096, nullptr, 1, nullptr, 0) != pdPASS) s_mdnsBusy = false;
+  if (s_mdnsRunning) { s_mdnsAgain = true; return; }    // Gerätename geändert: Name neu wählen
+  s_mdnsRunning = true;
+  if (xTaskCreatePinnedToCore(mdnsTask, "mdns", 6144, nullptr, 1, nullptr, 0) != pdPASS) s_mdnsRunning = false;
 }
 
 // Schreibt Statusänderungen ins Log (aufgerufen 1× pro Sekunde):

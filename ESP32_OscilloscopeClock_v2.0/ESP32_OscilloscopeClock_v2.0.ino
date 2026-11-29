@@ -104,7 +104,8 @@
 #include <WebServer.h>        // Webinterface (HTTP, Port 80)
 #include <Wire.h>             // I²C für die optionale Echtzeituhr (DS3231)
 #include <DNSServer.h>        // Setup-WLAN: alle Namen auf die Uhr umleiten (Captive Portal)
-#include <ESPmDNS.h>          // Erreichbar als http://<WIFI_HOSTNAME>.local
+#include <ESPmDNS.h>          // Erreichbar als http://<WIFI_HOSTNAME>-<Nummer>.local
+#include <mdns.h>             // ESP-IDF mDNS: zweiter Name <WIFI_HOSTNAME>.local (Übersicht aller Uhren)
 #include <stdarg.h>
 #include <esp_freertos_hooks.h>   // Leerlauf-Hook für die CPU-Last-Messung (Core 0)
 #include <esp_timer.h>

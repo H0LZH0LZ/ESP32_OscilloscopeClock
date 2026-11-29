@@ -151,13 +151,13 @@ interface.
 
 | Board package | Program memory | Global variables (RAM) |
 |---|---|---|
-| esp32 3.3.12 | 1,257,686 bytes (95 %) | 75,788 bytes (23 %) |
+| esp32 3.3.12 | 1,265,618 bytes (96 %) | 76,284 bytes (23 %) |
 | esp32 2.0.17 | 866,053 bytes (66 %) | 61,048 bytes (18 %) – state before the menu and dial switching |
 
 The configuration variants (profile ANALOG/DIGITAL, Z blanking, dial 0/1/2, `USE_FAST_DAC 0`,
 EXCEL mode) were also built without warnings before the web interface was added. With the
-recommended partition scheme **Huge APP** the same firmware uses 1,257,686 of 3,145,728
-bytes (**39 %**), with “Minimal SPIFFS” 62 %.
+recommended partition scheme **Huge APP** the same firmware uses 1,265,618 of 3,145,728
+bytes (**40 %**), with “Minimal SPIFFS” 62 %.
 
 Also simulated on a PC: beam path (brightness, retrace lines, frame rate), OLED content, BOOT
 button, calendar week, memory accesses (AddressSanitizer). The web page was tested in Chromium at

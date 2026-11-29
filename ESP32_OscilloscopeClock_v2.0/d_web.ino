@@ -756,7 +756,7 @@ static void handleSettingsPost()
       strlcpy(s_host, v.c_str(), sizeof(s_host)); p.putString("host", s_host); changed++;
       WiFi.setHostname(s_host);
       logMsg(tr("[Web] Geraetename: %s", "[Web] device name: %s"), s_host);
-      mdnsStart();                                      // prüft, ob der Name frei ist (sonst -2, -3 …)
+      mdnsStart();                                      // Name neu wählen: <Gerätename>-1, -2 …
     } else bad(tr("Gerätename: 1–32 Zeichen, nur a–z, 0–9 und Bindestrich", "Device name: 1–32 characters, only a–z, 0–9 and hyphen"));
   }
   // Testbild: nur bis zum Ausschalten oder Neustart (wird nicht gespeichert)
@@ -883,10 +883,63 @@ static void handleNotFound()
   web.send(302, "text/plain", "");
 }
 
+// Übersicht aller Uhren im WLAN (mDNS, siehe c_wlan.ino): unter <Gerätename>.local, wenn mehrere
+// Uhren gefunden wurden, und immer unter /uhren. Links über die IP-Adresse – die klappt auf allen Geräten.
+static void sendClockList()
+{
+  ClockEntry list[MAX_CLOCKS];
+  int cnt;
+  portENTER_CRITICAL(&s_clockMux);
+  cnt = s_clockCount;
+  memcpy(list, s_clocks, sizeof(ClockEntry) * cnt);
+  portEXIT_CRITICAL(&s_clockMux);
+  for (int a = 0; a < cnt; a++)                          // nach Nummer sortieren
+    for (int b = a + 1; b < cnt; b++)
+      if (list[b].n < list[a].n) { const ClockEntry t = list[a]; list[a] = list[b]; list[b] = t; }
+  String o;
+  o.reserve(2048);
+  o += F("<!doctype html><html lang=\"");
+  o += s_lang ? "en" : "de";
+  o += F("\"><meta charset=utf-8><meta name=viewport content=\"width=device-width,initial-scale=1\"><title>Scope Clocks</title>"
+         "<style>:root{color-scheme:light dark}body{margin:0;padding:28px 16px;font:16px/1.4 system-ui,-apple-system,sans-serif;"
+         "background:Canvas;color:CanvasText}main{max-width:520px;margin:auto}h1{font-size:21px;margin:0 0 6px}p{opacity:.75;margin:0 0 18px}"
+         "a.c{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:14px 16px;margin:10px 0;border:1px solid #8885;"
+         "border-radius:12px;text-decoration:none;color:inherit}a.c:hover{border-color:#1a8a4a}b{color:#1a8a4a;font-weight:600}"
+         "small{opacity:.7}span{font-size:22px;color:#1a8a4a}</style><main><h1>ESP32 Oscilloscope Clocks</h1><p>");
+  o += cnt;
+  o += s_lang ? F(" clocks on this network – choose one:") : F(" Uhren in diesem Netz – bitte eine auswählen:");
+  o += F("</p>");
+  for (int k = 0; k < cnt; k++) {
+    const String ip = IPAddress(list[k].ip).toString();
+    o += F("<a class=c href=\"http://"); o += ip; o += F("/\"><div><b>");
+    o += list[k].name; o += F(".local</b><br><small>"); o += ip;
+    if (list[k].self) o += s_lang ? F(" · this clock") : F(" · diese Uhr");
+    o += F("</small></div><span>›</span></a>");
+  }
+  o += F("</main>");
+  web.sendHeader("Cache-Control", "no-cache");
+  web.send(200, "text/html; charset=utf-8", o);
+}
+
+// Kam die Anfrage über den Übersichtsnamen <Gerätename>.local?
+static bool viaOverviewName()
+{
+  if (!s_mdnsAlias) return false;
+  String h = web.hostHeader();
+  const int colon = h.indexOf(':');
+  if (colon >= 0) h = h.substring(0, colon);
+  h.toLowerCase();
+  String want = String(s_mdnsBase) + ".local";
+  want.toLowerCase();
+  return h == want;
+}
+
 // Webserver starten: alle Adressen (Seite, Schrift, /api/…) registrieren
 static void webStart()
 {
+  web.on("/uhren",           HTTP_GET,  sendClockList);   // Übersicht aller Uhren im WLAN
   web.on("/",                HTTP_GET,  [] {               // Seite gzip-komprimiert (siehe tools/gen_webpage.py)
+    if (viaOverviewName() && s_clockCount > 1) { sendClockList(); return; }   // mehrere Uhren: erst die Übersicht
     web.sendHeader("Content-Encoding", "gzip");
     web.sendHeader("Cache-Control", "no-cache");             // nach einem Update immer die neue Seite
     web.send_P(200, "text/html; charset=utf-8", (const char *)INDEX_HTML_GZ, sizeof(INDEX_HTML_GZ));
