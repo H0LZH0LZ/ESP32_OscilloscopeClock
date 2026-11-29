@@ -85,7 +85,7 @@ h3+ul>li:nth-child(2),h3+ol>li:nth-child(2),li:last-child{break-before:avoid}
  <ol class="tl">
   <li><span class="tn"></span>Abkürzungsverzeichnis</li>
   <li><span class="tn">1</span>Einleitung<div class="tsub">1.1 Aufbau dieser Anleitung · 1.2 Funktionen</div></li>
-  <li><span class="tn">2</span>Grundlagen: wie die Uhr arbeitet<div class="tsub">2.1 Zwei Kerne mit getrennten Aufgaben · 2.2 Vom Zahlenwert zur Ablenkspannung · 2.3 Taktgenaue Strahlführung · 2.4 Gleiche Helligkeit · 2.5 Ein Bild im Ablauf · 2.6 Rundtour und Sprünge · 2.7 Uhrzeit · 2.8 WLAN, Webserver und Einstellungen · 2.9 OLED und Überwachung</div></li>
+  <li><span class="tn">2</span>Grundlagen: wie die Uhr arbeitet<div class="tsub">2.1 Zwei Kerne mit getrennten Aufgaben · 2.2 Aufbau der Firmware · 2.3 Vom Zahlenwert zur Ablenkspannung · 2.4 Taktgenaue Strahlführung · 2.5 Gleiche Helligkeit · 2.6 Ein Bild im Ablauf · 2.7 Rundtour und Sprünge · 2.8 Uhrzeit · 2.9 WLAN, Webserver und Einstellungen · 2.10 OLED und Überwachung</div></li>
   <li><span class="tn">3</span>Stand der Technik<div class="tsub">3.1 Die ursprüngliche Oscilloscope Clock · 3.2 Neu in Version 2.0</div></li>
   <li><span class="tn">4</span>Teileliste und Werkzeug<div class="tsub">4.1 Werkzeug</div></li>
   <li><span class="tn">5</span>Aufbauanleitung Schritt für Schritt<div class="tsub">5.1 Gehäuse vorbereiten · 5.2 Kabel und Buchsen einbauen · 5.3 Breakout-Board einbauen · 5.4 Verdrahten · 5.5 Prüfen vor dem ersten Einschalten</div></li>
@@ -97,7 +97,7 @@ h3+ul>li:nth-child(2),h3+ol>li:nth-child(2),li:last-child{break-before:avoid}
   <li><span class="tn">11</span>Fehlersuche<div class="tsub">11.1 Fehlerbilder und Abhilfe · 11.2 Debug-Meldungen (Beispiel) · 11.3 Serielle Konsole im Browser</div></li>
   <li><span class="tn">12</span>Zusammenfassung<div class="tsub">12.1 Stand der Tests · 12.2 Grenzen</div></li>
   <li><span class="tn"></span>Quellenverzeichnis</li>
-  <li><span class="tn">A</span>Anhang<div class="tsub">A.1 Startwerte in <code>config.h</code> · A.2 Schnittstellen des Webservers · A.3 Aufbau der Firmware und Dateien · A.4 Herkunft und Lizenzen</div></li>
+  <li><span class="tn">A</span>Anhang<div class="tsub">A.1 Startwerte in <code>config.h</code> · A.2 Schnittstellen des Webservers · A.3 Dateien im Projekt · A.4 Herkunft und Lizenzen</div></li>
   <li class="bp"><span class="tn">B</span>Bohrplan zum Ausdrucken (Deckel und Seitenteile, Maßstab 1:1)</li>
  </ol>
 <!-- /TOC -->
@@ -239,17 +239,96 @@ Kern 1 der Watchdog des Leerlauf-Tasks abgeschaltet – stattdessen prüft Kern 
 damit er nicht auf den Flash-Speicher warten muss. <b>Kern 0</b> erledigt alles andere: der <code>wifiTask</code> hält die
 WLAN-Verbindung, der <code>uiTask</code> arbeitet alle 10 ms Uhrzeit, BOOT-Taster und Webserver ab, liest beim Start die Echtzeituhr DS3231 (I²C), aktualisiert alle 200 ms
 das OLED und misst jede Sekunde Bildrate und Auslastung. WLAN und OLED werden bewusst erst im <code>uiTask</code> gestartet,
-damit auch ihre Interrupts auf Kern 0 landen. Welche Datei der Firmware welche Aufgabe übernimmt, zeigt Anhang A.3.</p>
+damit auch ihre Interrupts auf Kern 0 landen. Welche Datei der Firmware welche Aufgabe übernimmt, zeigt Abschnitt 2.2.</p>
 <p>Zwischen den Kernen gibt es keine Sperren. Kern 0 legt Uhrzeit, Zifferblatt, Helligkeiten und Profil in wenigen
 Variablen ab, die in einem Schritt gelesen und geschrieben werden; die Uhrzeit steckt dabei gepackt in einem einzigen
 32-Bit-Wert. Kern 1 liest sie einmal pro Bild – so gehören alle drei Zeiger garantiert zur selben Sekunde.</p>
-<h3>2.2 Vom Zahlenwert zur Ablenkspannung</h3>
+<h3>2.2 Aufbau der Firmware</h3>
+<p>Die Firmware ist ein Arduino-Sketch aus einer Hauptdatei und sechs Teildateien. Die Arduino-IDE fügt vor dem Übersetzen alle
+<code>.ino</code>-Dateien zu einem Programm zusammen: zuerst die Hauptdatei, dann die übrigen alphabetisch – die Buchstaben a–f legen
+so die Reihenfolge fest. Die <code>.h</code>-Dateien enthalten die Startwerte (<code>config.h</code>) und fertig erzeugte Daten;
+die Skripte dazu liegen im Ordner <code>tools/</code>. Eingestellte Werte speichert die Uhr im NVS (Namensraum „scopeclock“);
+<code>config.h</code> liefert nur die Werte für den ersten Start und für „Zurücksetzen“.</p>
+<table class="compact" style="font-size:8pt">
+ <tr><th style="width:30%">Datei</th><th>Inhalt</th></tr>
+ <tr><td>Hauptdatei <code>…v2.0.ino</code></td><td>Bibliotheken, gemeinsame Typen und Variablen beider Kerne (Uhrzeit, Zifferblatt, Profil, Helligkeiten), Protokoll-Ringpuffer</td></tr>
+ <tr><td><code>a_bildausgabe.ino</code></td><td><i>Kern 1, <code>scopeTask</code>:</i> DAC-Ausgabe über die Register, Linien mit gleicher Strahlgeschwindigkeit, Rundtour, Zeiger, Testbild, Flimmerschutz, feste Bildrate</td></tr>
+ <tr><td><code>b_zeit_rtc.ino</code></td><td><i>Kern 0, <code>uiTask</code>:</i> Zeit per NTP, Zeitzone, Uhrzeit von Hand, Echtzeituhr DS3231 (I²C)</td></tr>
+ <tr><td><code>c_wlan.ino</code></td><td><i>Kern 0, <code>wifiTask</code>, <code>mdnsTask</code>:</i> WLAN-Verbindung zum stärksten Netz, Verbindungsprotokoll, Setup-WLAN, mDNS-Name und Uhrensuche</td></tr>
+ <tr><td><code>d_web.ino</code></td><td><i>Kern 0, <code>uiTask</code>:</i> Webserver, JSON-Schnittstellen (<code>/api/…</code>), Einstellungen im NVS, Uhren-Übersicht</td></tr>
+ <tr><td><code>e_oled.ino</code></td><td><i>Kern 0, <code>uiTask</code>:</i> OLED-Anzeige, 7-Segment-Ziffern, BOOT-Taster, Werkseinstellungen</td></tr>
+ <tr><td><code>f_ui_start.ino</code></td><td><i>Kern 0:</i> <code>setup()</code> startet die Tasks; <code>uiTask</code>-Schleife alle 10 ms; Überwachung des Bildzählers</td></tr>
+ <tr><td><code>config.h</code></td><td>Startwerte: Pins, Zeitzone, Zeitserver, Strahlgeschwindigkeit, Profile, Helligkeiten, OLED</td></tr>
+ <tr><td><code>DataTable.h</code>, <code>vectors.h</code>, <code>webpage.h</code>, <code>font.h</code>, <code>icon.h</code></td><td>Erzeugte Daten: Vektordaten (<code>gen_vectors.py</code>), Webinterface aus <code>web/index.html</code> (<code>gen_webpage.py</code>, gzip), Schrift, App-Symbol</td></tr>
+</table>
+<h4>Zusammenspiel</h4>
+<p><code>setup()</code> lädt die gespeicherten Einstellungen (<code>loadSettings()</code>), startet den <code>uiTask</code> auf Kern 0 und den
+<code>scopeTask</code> auf Kern 1; <code>loop()</code> legt sich danach schlafen. Der <code>uiTask</code> richtet OLED, Echtzeituhr und WLAN
+ein (<code>wifiStart()</code> startet den <code>wifiTask</code>, nach dem ersten Verbinden folgt der <code>mdnsTask</code>) und arbeitet dann
+einen festen Zeitplan ab: alle <b>10 ms</b> Uhrzeit übergeben (<code>publishTime()</code>), BOOT-Taster abfragen (<code>buttonPoll()</code>)
+und Webanfragen beantworten (<code>webLoop()</code>); alle <b>200 ms</b> das OLED auffrischen (<code>oledUpdate()</code>, bei fester
+Bildrate nur in der Bildpause); <b>jede Sekunde</b> Bildrate und Auslastung messen, den Bildzähler überwachen, Statusmeldungen ins
+Protokoll schreiben, das Setup-WLAN verwalten, die Bildverschiebung weiterschalten und ggf. das Zifferblatt wechseln.</p>
+<p>Die Kerne tauschen nur Variablen aus der Hauptdatei aus, die in einem Schritt gelesen und geschrieben werden. Von Kern 0 zu Kern 1:
+<code>g_timePacked</code> (Stunde, Minute, Sekunde in 32 Bit), <code>g_dialStyle</code>, <code>g_scopeProfile</code>, <code>g_beamNs</code>,
+die Helligkeiten, <code>g_shiftX/Y</code> (Bildverschiebung), <code>g_testPattern</code> und <code>g_scopeMsg</code> (Anzeige beim Halten des
+BOOT-Tasters). Zurück zu Kern 0: <code>g_frameCount</code> (Bildzähler), <code>g_beamMaxNs</code> (Grenze des Flimmerschutzes) und
+<code>g_pauseUntilUs</code> (Ende der Bildpause für das OLED). Das Protokoll (<code>logMsg()</code>) schreibt jede Meldung seriell und
+in einen 8-KB-Ringpuffer, den das Webinterface abruft; <code>tr()</code> wählt dabei Deutsch oder Englisch.</p>
+<h4>Bildausgabe – <code>a_bildausgabe.ino</code></h4>
+<p><code>dacInit()</code>, <code>dacOutX()</code> und <code>dacOutY()</code> schreiben die beiden 8-Bit-Werte direkt in die DAC-Register.
+<code>beamMove()</code> zieht eine Linie Stufe für Stufe und wartet am Taktzähler eine feste Zahl von CPU-Takten je Stufe – so sind alle
+Linien gleich schnell und gleich hell. <code>beamJump()</code> springt zum nächsten Linienanfang: im Profil DIGITAL hart mit kurzem
+Verweilen am Ziel, im Profil ANALOG gebremst mit Rampe, mit Dunkeltastung immer im Dunkeln. <code>nextStroke()</code> und
+<code>PlotTable()</code> lesen die Linienzüge aus <code>DataTable.h</code>. <code>buildTour()</code> ordnet beim Zifferblattwechsel
+Minutenstriche und Ziffern zu einer Rundtour mit möglichst kurzen Sprüngen; <code>flickerLimitNs()</code> berechnet daraus die
+längste Verweilzeit, bei der noch 75 Bilder pro Sekunde erreicht werden. <code>frameDone()</code> zählt die Bilder und wartet bei fester
+Bildrate bis zum Ende des Bildtakts. Der <code>scopeTask()</code> übernimmt zwischen zwei Bildern geänderte Einstellungen und zeichnet
+dann Stunden- und Minutenzeiger, den Sekundenzeiger nach außen, die Rundtour und den Sekundenzeiger zurück – oder stattdessen Testbild
+bzw. die Meldung des BOOT-Tasters.</p>
+<h4>Uhrzeit – <code>b_zeit_rtc.ino</code></h4>
+<p><code>onNtpSync()</code> wird bei jedem erfolgreichen Zeitabgleich aufgerufen, <code>currentTime()</code> liefert die Ortszeit nach der
+POSIX-Zeitzone, <code>publishTime()</code> packt sie für Kern 1 in <code>g_timePacked</code>. Die Echtzeituhr DS3231 wird über I²C
+angesprochen (<code>rtcRead()</code>/<code>rtcWrite()</code>, Werte im BCD-Format): <code>rtcToSystem()</code> stellt die Systemuhr beim Start und
+ohne NTP alle 10 Minuten nach, <code>rtcSetFromSystem()</code> schreibt nach jedem NTP-Abgleich die genaue Zeit zurück.</p>
+<h4>WLAN und Name im Netz – <code>c_wlan.ino</code></h4>
+<p><code>webNetsLoad()</code>/<code>webNetsSave()</code> verwalten bis zu 10 Netze im NVS. <code>wifiStart()</code> startet den
+<code>wifiTask</code>, der mit <code>WiFiMulti</code> das stärkste bekannte Netz wählt und nach Abbrüchen neu verbindet.
+<code>wifiLogChanges()</code> schreibt Verbindungsaufbau, Abbrüche mit Grund und jeden NTP-Abgleich ins Protokoll. Der
+<code>mdnsTask</code> wählt mit <code>mdnsPickName()</code> den Namen <code>scope-clock-N</code>, meldet den Dienst
+<code>_scopeclock._tcp</code> an und sucht mit <code>mdnsRefresh()</code> alle 30 s die anderen Uhren; die Uhr mit der kleinsten Nummer
+meldet zusätzlich <code>scope-clock.local</code> für die Übersicht an (<code>mdnsAlias()</code>).</p>
+<h4>Webserver und Einstellungen – <code>d_web.ino</code></h4>
+<p><code>webStart()</code> verknüpft jede Adresse mit einer Funktion: <code>handleStatus()</code> liefert den Status als JSON,
+<code>handleSettingsGet()</code>/<code>handleSettingsPost()</code> lesen bzw. prüfen, übernehmen und speichern jede Einstellung,
+<code>handleSettingsReset()</code> setzt Gruppen zurück, dazu <code>handleTimeSet()</code>, <code>handleDial()</code>, <code>handleScan()</code>,
+<code>handleWifiSave()</code> usw. (Liste im Anhang A.2). <code>loadSettings()</code> liest beim Start alle Werte aus dem NVS und prüft
+ihre Grenzen. <code>webApManage()</code> öffnet und schließt das Setup-WLAN samt DNS-Server, <code>sendClockList()</code> erzeugt die
+Übersicht aller Uhren. Die Webseite selbst liegt fertig gzip-komprimiert in <code>webpage.h</code> und fragt den Status alle 2 s ab.</p>
+<h4>OLED und BOOT-Taster – <code>e_oled.ino</code></h4>
+<p><code>oledInit()</code> und <code>oledTune()</code> richten das SSD1309 ein (SPI, Register für Vorladung, Takt und VCOMH).
+<code>oledUpdate()</code> zeichnet Uhrzeit (<code>drawSegTime()</code>), Kalenderwoche und Datum (<code>drawSegTextCentered()</code>), WLAN und
+die wechselnde untere Zeile in den Bildspeicher und überträgt ihn per SPI. <code>buttonPoll()</code> wertet den BOOT-Taster aus: kurz
+drücken wechselt das Zifferblatt, 3 s das Profil, 10 s löst <code>factoryReset()</code> aus; <code>oledProfileOverlay()</code> und
+<code>scopeMsgUpdate()</code> zeigen den Countdown auf OLED und Oszilloskop. <code>saveSetting()</code>/<code>loadSetting()</code> speichern
+einzelne Werte im NVS.</p>
+<h4>Start und Zeitplan – <code>f_ui_start.ino</code></h4>
+<p>Neben <code>setup()</code>, <code>loop()</code> und <code>uiTask()</code> stehen hier <code>oledSlotFree()</code> (darf das OLED jetzt
+senden?), <code>scopeShiftUpdate()</code> (nächste der neun Lagen der Bildverschiebung) und <code>dialAutoUpdate()</code> (automatischer
+Zifferblattwechsel).</p>
+<h4>Erzeugte Daten</h4>
+<p><code>DataTable.h</code> enthält alle Zeichnungen als Byte-Tabellen: Jeder Punkt besteht aus zwei Bytes (x, y) von 2 bis 253, (128, 128)
+ist die Bildmitte. <code>0x00</code> trennt Linienzüge (der Strahl springt), <code>0xFF</code> beendet eine Zeigerstellung; für jeden Zeiger
+gibt es 60 vorberechnete Stellungen. <code>vectors.h</code> enthält dieselben Daten als gzip-komprimiertes JSON für die Vorschau,
+<code>webpage.h</code>, <code>font.h</code> und <code>icon.h</code> die Webseite, die Schrift und das App-Symbol als Byte-Felder im Flash.
+Diese Dateien nie von Hand ändern, sondern das jeweilige Skript in <code>tools/</code> neu ausführen.</p>
+<h3>2.3 Vom Zahlenwert zur Ablenkspannung</h3>
 <p>Die beiden 8-Bit-DACs an GPIO25 (X) und GPIO26 (Y) liefern je 256 Spannungsstufen zwischen etwa 0 und 3,2 V, eine Stufe sind
 rund 12,5 mV. Die Firmware schreibt die Werte direkt in die DAC-Register, statt die langsamere Arduino-Funktion
 <code>dacWrite()</code> zu benutzen, und beschreibt X und Y unmittelbar nacheinander, damit kein Zwischenpunkt sichtbar wird.
 Ein Register wird nur beschrieben, wenn sich der Wert ändert. Die 220-Ω-Widerstände in den Pigtails begrenzen den Strom, falls ein
 BNC-Stecker einmal einen Kurzschluss bekommt. Bei 0,5 V/Div füllt das Bild gut sechs Kästchen des Schirms.</p>
-<h3>2.3 Taktgenaue Strahlführung</h3>
+<h3>2.4 Taktgenaue Strahlführung</h3>
 <p>Wie lange der Strahl auf einem Punkt bleibt, misst die Firmware am Taktzähler der CPU (240 MHz, also auf rund 4 ns genau).
 Jeder Punkt bekommt eine feste Anzahl Takte, und die Firmware wartet aktiv, bis dieser Zeitpunkt erreicht ist – ohne
 <code>delay()</code>, das zu ungenau wäre. Standard ist eine <b>Verweilzeit von 3 µs pro DAC-Stufe</b>. Ein Bild mit Zifferblatt
@@ -257,14 +336,14 @@ Jeder Punkt bekommt eine feste Anzahl Takte, und die Firmware wartet aktiv, bis 
 Zifferblatt etwa 180, das Bahnhof-Zifferblatt etwa 175. Größere Verweilzeiten machen die Linien heller, senken aber die Bildrate (unter etwa 60 Bildern pro Sekunde
 flimmert es). Deshalb gibt es einen <b>Flimmerschutz</b>: Nach jeder Änderung von Zifferblatt, Helligkeiten, Profil oder Rücklauf zählt die Firmware die Schritte eines Bildes zusammen und rechnet daraus die längste Verweilzeit aus, bei der noch 75 Bilder pro Sekunde erreicht werden – mit 15 % Reserve. Ist mehr eingestellt, zeichnet sie mit diesem Grenzwert; die Einstellung selbst bleibt gespeichert. Beim römischen Zifferblatt liegt die Grenze bei etwa 6,8 µs, bei 1–12 bei etwa 7,8 µs. Wird Kern 1 kurz angehalten, etwa für einen Flash-Zugriff, holt die Firmware die verlorene Zeit nicht im
 Zeitraffer nach, sondern setzt den Zeitplan neu – sonst würde ein Stück Linie zu dunkel.</p>
-<h3>2.4 Gleiche Helligkeit</h3>
+<h3>2.5 Gleiche Helligkeit</h3>
 <p>Die Helligkeit einer Linie hängt davon ab, wie lange der Strahl auf jedem Stück Weg verweilt. Die Firmware zerlegt jede Linie
 deshalb in Schritte von genau einer DAC-Stufe Länge – die Länge schräger Linien berechnet sie mit einer ganzzahligen Wurzel,
 ohne Gleitkomma – und hält auf jedem Schritt gleich lange. So sind waagerechte, senkrechte und schräge Linien gleich hell.
 Einzelne Teile lassen sich getrennt abstufen: Stunden- und Minutenzeiger stehen standardmäßig auf 55 %, weil die schmalen Nadeln sonst
 heller wirken als der Rest; Minutenstriche und Ziffern auf 100 %. Der Sekundenzeiger wird hin und zurück gezeichnet, jeweils mit
 halber Verweilzeit, und ist damit genauso hell wie eine einfache Linie.</p>
-<h3>2.5 Ein Bild im Ablauf</h3>
+<h3>2.6 Ein Bild im Ablauf</h3>
 <ol>
  <li>Stunden- und Minutenzeiger aus vorberechneten Tabellen (je 60 Stellungen). Der Stundenzeiger rückt alle 12 Minuten einen
  Schritt weiter und wandert so wie bei einer echten Uhr mit.</li>
@@ -272,7 +351,7 @@ halber Verweilzeit, und ist damit genauso hell wie eine einfache Linie.</p>
  <li>Die <b>Rundtour</b> über alle Minutenstriche und Ziffern – sie beginnt bei dem Linienzug, der der Zeigerspitze am nächsten liegt.</li>
  <li>Sekundenzeiger von der Spitze zurück zur Mitte; dort beginnt das nächste Bild ohne langen Rücksprung.</li>
 </ol>
-<h3>2.6 Rundtour und Sprünge</h3>
+<h3>2.7 Rundtour und Sprünge</h3>
 <p>Zwischen zwei Linienzügen muss der Strahl springen, und jeder Sprung kann eine schwache Spur hinterlassen. Beim Start und nach
 jedem Wechsel des Zifferblatts sortiert die Firmware deshalb alle Linienzüge zu einer Rundtour mit möglichst kurzen Sprüngen:
 zuerst immer zum nächstgelegenen Linienzug (der auch umgedreht durchlaufen werden darf), danach werden Teilstücke umgedreht,
@@ -285,14 +364,14 @@ ein digitales Oszilloskop würde sonst die Zwischenwerte als Punkte anzeigen –
 bis die Ausgangsstufe nachgekommen ist. Wer einen Z-Eingang am Oszilloskop hat, kann zusätzlich
 die <b>Dunkeltastung</b> an GPIO27 einschalten: Während eines Sprungs wird der Strahl dunkelgeschaltet, nach dem Sprung wartet die
 Firmware 5 µs, bis die Ablenkung sich beruhigt hat.</p>
-<h3>2.7 Uhrzeit</h3>
+<h3>2.8 Uhrzeit</h3>
 <p class="keep">Die Zeit kommt per <b>NTP</b> aus dem Internet (standardmäßig <code>de.pool.ntp.org</code>, dazu zwei Ersatzserver) und wird stündlich
 nachgestellt. Zeitzone und Sommerzeitregel stehen in einer POSIX-Zeitzonenangabe, etwa <code>CET-1CEST,M3.5.0,M10.5.0/3</code> für
 Mitteleuropa – die Umstellung passiert damit automatisch. Ohne Internet lässt sich die Zeit im Webinterface von Hand stellen. Mit der
 optionalen <b>Echtzeituhr DS3231</b> übernimmt die Uhr die Zeit nach dem Einschalten aus dem Modul (es läuft in UTC weiter, auch
 ohne Strom); jede NTP-Synchronisierung und jedes Stellen von Hand schreibt die Zeit zurück, und ohne NTP stellt die Firmware die
 Systemuhr alle 10 Minuten aus der genaueren DS3231 nach.</p>
-<h3>2.8 WLAN, Webserver und Einstellungen</h3>
+<h3>2.9 WLAN, Webserver und Einstellungen</h3>
 <p>Die Uhr kennt bis zu 10 WLANs und verbindet sich mit dem stärksten erreichbaren (WiFiMulti); das WLAN-Stromsparen ist für eine stabilere Verbindung abgeschaltet. Ist keines erreichbar, öffnet sie
 das offene Setup-WLAN „ScopeClock-Setup“; ein kleiner DNS-Server leitet dort jede Adresse auf die Uhr um, deshalb öffnet das Handy
 die Einrichtungsseite von selbst. Im Heimnetz ist die Uhr per mDNS unter <code>http://scope-clock.local</code> erreichbar. Die
@@ -301,7 +380,7 @@ Webseite liegt gzip-komprimiert im Flash und wird so ausgeliefert; ihre Daten ho
 <p>Alle Einstellungen und WLANs liegen im <b>NVS</b>, einem eigenen Bereich des Flash-Speichers. Sie bleiben beim Ausschalten, beim
 Hochladen neuer Firmware und beim Wechsel des Partitionsschemas erhalten; nur „Werkseinstellungen“ (BOOT-Taster 10 s) löscht sie.
 Passwörter werden nie an den Browser zurückgegeben.</p>
-<h3>2.9 OLED und Überwachung</h3>
+<h3>2.10 OLED und Überwachung</h3>
 <p>Das OLED wird über Hardware-SPI angesteuert; die Bibliothek U8g2 baut das ganze Bild im RAM auf und überträgt es in etwa 1 ms.
 Die Pixelverschiebung versetzt die Anzeige jede Minute um einen Pixel, damit keine Stelle einbrennt. Für die Fehlersuche zählt der
 <code>scopeTask</code> seine Bilder (Bildrate im Status), ein Leerlauf-Hook misst die Auslastung von Kern 0, und alle Meldungen
@@ -1165,20 +1244,11 @@ Teile ergeben Byte für Byte dasselbe Abbild wie die Arduino-Software. Inzwische
  <tr><td><code>GET /api/log</code>, <code>POST /api/log/clear</code></td><td>Debug-Protokoll lesen bzw. leeren</td></tr>
  <tr><td><code>GET /api/vectors</code></td><td>Vektordaten für die Vorschau (fertig erzeugt in <code>vectors.h</code>, gzip)</td></tr>
 </table>
-<h3>A.3 Aufbau der Firmware und Dateien</h3>
-<p>Die Arduino-IDE fügt alle <code>.ino</code>-Dateien zu einem Programm zusammen: zuerst die Hauptdatei, dann die übrigen
-alphabetisch (daher a–f). Die <code>.h</code>-Dateien enthalten Startwerte und erzeugte Daten (Skripte in <code>tools/</code>).</p>
-<table class="compact" style="font-size:8pt">
+<h3>A.3 Dateien im Projekt</h3>
+<table class="compact">
  <tr><th style="width:30%">Datei</th><th>Inhalt</th></tr>
- <tr><td>Hauptdatei <code>…v2.0.ino</code></td><td>Bibliotheken, gemeinsame Typen und Variablen beider Kerne (Uhrzeit, Zifferblatt, Profil, Helligkeiten), Protokoll-Ringpuffer</td></tr>
- <tr><td><code>a_bildausgabe.ino</code></td><td><i>Kern 1, <code>scopeTask</code>:</i> DAC-Ausgabe über die Register, Linien mit gleicher Strahlgeschwindigkeit, Rundtour, Zeiger, Testbild, Flimmerschutz, feste Bildrate</td></tr>
- <tr><td><code>b_zeit_rtc.ino</code></td><td><i>Kern 0, <code>uiTask</code>:</i> Zeit per NTP, Zeitzone, Uhrzeit von Hand, Echtzeituhr DS3231 (I²C)</td></tr>
- <tr><td><code>c_wlan.ino</code></td><td><i>Kern 0, <code>wifiTask</code>, <code>mdnsTask</code>:</i> WLAN-Verbindung zum stärksten Netz, Verbindungsprotokoll, Setup-WLAN, mDNS-Name und Uhrensuche</td></tr>
- <tr><td><code>d_web.ino</code></td><td><i>Kern 0, <code>uiTask</code>:</i> Webserver, JSON-Schnittstellen (<code>/api/…</code>), Einstellungen im NVS, Uhren-Übersicht</td></tr>
- <tr><td><code>e_oled.ino</code></td><td><i>Kern 0, <code>uiTask</code>:</i> OLED-Anzeige, 7-Segment-Ziffern, BOOT-Taster, Werkseinstellungen</td></tr>
- <tr><td><code>f_ui_start.ino</code></td><td><i>Kern 0:</i> <code>setup()</code> startet die Tasks; <code>uiTask</code>-Schleife alle 10 ms; Überwachung des Bildzählers</td></tr>
- <tr><td><code>config.h</code></td><td>Startwerte: Pins, Zeitzone, Zeitserver, Strahlgeschwindigkeit, Profile, OLED</td></tr>
- <tr><td><code>DataTable.h</code>, <code>vectors.h</code>, <code>webpage.h</code>, <code>font.h</code>, <code>icon.h</code></td><td>Erzeugte Daten: Vektordaten (<code>gen_vectors.py</code>), Webinterface aus <code>web/index.html</code> (<code>gen_webpage.py</code>, gzip), Schrift, App-Symbol</td></tr>
+ <tr><td><code>ESP32_OscilloscopeClock_v2.0/</code></td><td>Firmware – Dateien und Aufbau in Abschnitt 2.2</td></tr>
+ <tr><td><code>tools/</code></td><td>Python-Skripte, die die erzeugten Dateien bauen (Vektordaten, Webseite, Schrift, Symbol, Firmware, Doku)</td></tr>
  <tr><td><code>docs/demo/index.html</code></td><td>Testseite des Webinterfaces ohne Uhr (<code>gen_demo.py</code>)</td></tr>
  <tr><td><code>docs/firmware/</code>, <code>ewt/</code></td><td>Firmware für „Firmware installieren“ und Sketch-ZIP (baut GitHub, <code>gen_firmware.py</code>); Installationsprogramm (<code>gen_ewt.py</code>)</td></tr>
  <tr><td><code>docs/</code>, <code>README.md</code>, <code>HARDWARE.md</code>, <code>SOFTWARE.md</code></td><td>diese Dokumentation (Quellen <code>dokumentation.html</code>, <code>documentation.en.html</code>), Bilder; Kurzfassungen auf GitHub</td></tr>

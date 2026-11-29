@@ -85,7 +85,7 @@ h3+ul>li:nth-child(2),h3+ol>li:nth-child(2),li:last-child{break-before:avoid}
  <ol class="tl">
   <li><span class="tn"></span>List of abbreviations</li>
   <li><span class="tn">1</span>Introduction<div class="tsub">1.1 Structure of this guide · 1.2 Features</div></li>
-  <li><span class="tn">2</span>Fundamentals: how the clock works<div class="tsub">2.1 Two cores with separate jobs · 2.2 From number to deflection voltage · 2.3 Cycle-exact beam control · 2.4 Equal brightness · 2.5 One frame step by step · 2.6 Round trip and jumps · 2.7 Time · 2.8 Wi-Fi, web server and settings · 2.9 OLED and monitoring</div></li>
+  <li><span class="tn">2</span>Fundamentals: how the clock works<div class="tsub">2.1 Two cores with separate jobs · 2.2 Structure of the firmware · 2.3 From number to deflection voltage · 2.4 Cycle-exact beam control · 2.5 Equal brightness · 2.6 One frame step by step · 2.7 Round trip and jumps · 2.8 Time · 2.9 Wi-Fi, web server and settings · 2.10 OLED and monitoring</div></li>
   <li><span class="tn">3</span>State of the art<div class="tsub">3.1 The original Oscilloscope Clock · 3.2 New in version 2.0</div></li>
   <li><span class="tn">4</span>Parts list and tools<div class="tsub">4.1 Tools</div></li>
   <li><span class="tn">5</span>Step-by-step assembly<div class="tsub">5.1 Preparing the enclosure · 5.2 Fitting cables and sockets · 5.3 Mounting the breakout board · 5.4 Wiring · 5.5 Checking before the first power-on</div></li>
@@ -97,7 +97,7 @@ h3+ul>li:nth-child(2),h3+ol>li:nth-child(2),li:last-child{break-before:avoid}
   <li><span class="tn">11</span>Troubleshooting<div class="tsub">11.1 Symptoms and remedies · 11.2 Debug messages (example, language English) · 11.3 Serial console in the browser</div></li>
   <li><span class="tn">12</span>Summary<div class="tsub">12.1 Test status · 12.2 Limitations</div></li>
   <li><span class="tn"></span>References</li>
-  <li><span class="tn">A</span>Appendix<div class="tsub">A.1 Defaults in <code>config.h</code> · A.2 Web server interfaces · A.3 Structure of the firmware and files · A.4 Origin and licences</div></li>
+  <li><span class="tn">A</span>Appendix<div class="tsub">A.1 Defaults in <code>config.h</code> · A.2 Web server interfaces · A.3 Files in the project · A.4 Origin and licences</div></li>
   <li class="bp"><span class="tn">B</span>Drilling template for printing (lid and side walls, scale 1:1)</li>
  </ol>
 <!-- /TOC -->
@@ -238,17 +238,96 @@ watchdog is switched off on core 1 – instead core 0 checks the frame counter e
 for the flash memory. <b>Core 0</b> does everything else: the <code>wifiTask</code> keeps the Wi-Fi connection, the
 <code>uiTask</code> handles time, BOOT button and web server every 10 ms, reads the DS3231 real-time clock (I²C) at start-up, refreshes the OLED every 200 ms and measures frame rate
 and load every second. Wi-Fi and OLED are deliberately started only in the <code>uiTask</code>, so that their interrupts end up on
-core 0 as well. Which file of the firmware does which job is shown in appendix A.3.</p>
+core 0 as well. Which file of the firmware does which job is shown in section 2.2.</p>
 <p>There are no locks between the cores. Core 0 places time, dial, brightness values and profile in a few variables that are read
 and written in a single step; the time is packed into one 32-bit value. Core 1 reads them once per frame – so all three hands are
 guaranteed to belong to the same second.</p>
-<h3>2.2 From number to deflection voltage</h3>
+<h3>2.2 Structure of the firmware</h3>
+<p>The firmware is an Arduino sketch made of a main file and six part files. Before compiling, the Arduino IDE joins all
+<code>.ino</code> files into one program: the main file first, then the others in alphabetical order – the letters a–f thus set the
+order. The <code>.h</code> files hold the start values (<code>config.h</code>) and generated data; the scripts for them are in the
+<code>tools/</code> folder. Values that have been set are stored by the clock in NVS (namespace “scopeclock”); <code>config.h</code>
+only supplies the values for the first start and for “Reset”.</p>
+<table class="compact" style="font-size:8pt">
+ <tr><th style="width:30%">File</th><th>Content</th></tr>
+ <tr><td>main file <code>…v2.0.ino</code></td><td>Libraries, shared types and variables of both cores (time, dial, profile, brightness values), log ring buffer</td></tr>
+ <tr><td><code>a_bildausgabe.ino</code></td><td><i>core 1, <code>scopeTask</code>:</i> DAC output via the registers, lines at equal beam speed, round trip, hands, test pattern, flicker protection, fixed frame rate</td></tr>
+ <tr><td><code>b_zeit_rtc.ino</code></td><td><i>core 0, <code>uiTask</code>:</i> time via NTP, time zone, setting the time by hand, DS3231 real-time clock (I²C)</td></tr>
+ <tr><td><code>c_wlan.ino</code></td><td><i>core 0, <code>wifiTask</code>, <code>mdnsTask</code>:</i> Wi-Fi connection to the strongest network, connection log, setup network, mDNS name and clock discovery</td></tr>
+ <tr><td><code>d_web.ino</code></td><td><i>core 0, <code>uiTask</code>:</i> web server, JSON interfaces (<code>/api/…</code>), settings in NVS, clock overview</td></tr>
+ <tr><td><code>e_oled.ino</code></td><td><i>core 0, <code>uiTask</code>:</i> OLED display, 7-segment digits, BOOT button, factory reset</td></tr>
+ <tr><td><code>f_ui_start.ino</code></td><td><i>core 0:</i> <code>setup()</code> starts the tasks; <code>uiTask</code> loop every 10 ms; frame counter watchdog</td></tr>
+ <tr><td><code>config.h</code></td><td>Start values: pins, time zone, time server, beam speed, profiles, brightness values, OLED</td></tr>
+ <tr><td><code>DataTable.h</code>, <code>vectors.h</code>, <code>webpage.h</code>, <code>font.h</code>, <code>icon.h</code></td><td>Generated data: vector data (<code>gen_vectors.py</code>), web interface from <code>web/index.html</code> (<code>gen_webpage.py</code>, gzip), font, app icon</td></tr>
+</table>
+<h4>How the parts work together</h4>
+<p><code>setup()</code> loads the stored settings (<code>loadSettings()</code>), starts the <code>uiTask</code> on core 0 and the
+<code>scopeTask</code> on core 1; <code>loop()</code> then goes to sleep. The <code>uiTask</code> sets up the OLED, real-time clock and
+Wi-Fi (<code>wifiStart()</code> starts the <code>wifiTask</code>, the <code>mdnsTask</code> follows after the first connection) and then
+works through a fixed schedule: every <b>10 ms</b> it hands over the time (<code>publishTime()</code>), reads the BOOT button
+(<code>buttonPoll()</code>) and answers web requests (<code>webLoop()</code>); every <b>200 ms</b> it refreshes the OLED
+(<code>oledUpdate()</code>, with a fixed frame rate only in the frame pause); <b>every second</b> it measures frame rate and load,
+watches the frame counter, writes status messages to the log, manages the setup network, moves the picture shift on and, if enabled,
+changes the dial.</p>
+<p>The cores only exchange variables from the main file that are read and written in a single step. From core 0 to core 1:
+<code>g_timePacked</code> (hour, minute, second in 32 bits), <code>g_dialStyle</code>, <code>g_scopeProfile</code>, <code>g_beamNs</code>,
+the brightness values, <code>g_shiftX/Y</code> (picture shift), <code>g_testPattern</code> and <code>g_scopeMsg</code> (display while the
+BOOT button is held). Back to core 0: <code>g_frameCount</code> (frame counter), <code>g_beamMaxNs</code> (flicker protection limit) and
+<code>g_pauseUntilUs</code> (end of the frame pause for the OLED). The log (<code>logMsg()</code>) writes every message to the serial port
+and into an 8 KB ring buffer that the web interface fetches; <code>tr()</code> picks German or English.</p>
+<h4>Picture output – <code>a_bildausgabe.ino</code></h4>
+<p><code>dacInit()</code>, <code>dacOutX()</code> and <code>dacOutY()</code> write the two 8-bit values straight into the DAC registers.
+<code>beamMove()</code> draws a line step by step and waits a fixed number of CPU cycles per step on the cycle counter – so all lines are
+equally fast and equally bright. <code>beamJump()</code> jumps to the start of the next line: in the DIGITAL profile hard with a short dwell
+at the target, in the ANALOG profile braked with a ramp, with Z blanking always in the dark. <code>nextStroke()</code> and
+<code>PlotTable()</code> read the strokes from <code>DataTable.h</code>. When the dial changes, <code>buildTour()</code> arranges minute marks
+and numerals into a round trip with jumps as short as possible; from this <code>flickerLimitNs()</code> calculates the longest dwell time
+that still reaches 75 frames per second. <code>frameDone()</code> counts the frames and, with a fixed frame rate, waits until the end of
+the frame period. Between two frames the <code>scopeTask()</code> takes over changed settings and then draws the hour and minute hands, the
+second hand outwards, the round trip and the second hand back – or instead the test pattern or the BOOT button message.</p>
+<h4>Time – <code>b_zeit_rtc.ino</code></h4>
+<p><code>onNtpSync()</code> is called after every successful time sync, <code>currentTime()</code> returns the local time according to the
+POSIX time zone, <code>publishTime()</code> packs it into <code>g_timePacked</code> for core 1. The DS3231 real-time clock is accessed
+via I²C (<code>rtcRead()</code>/<code>rtcWrite()</code>, values in BCD format): <code>rtcToSystem()</code> sets the system clock at start-up
+and, without NTP, every 10 minutes; <code>rtcSetFromSystem()</code> writes the exact time back after every NTP sync.</p>
+<h4>Wi-Fi and network name – <code>c_wlan.ino</code></h4>
+<p><code>webNetsLoad()</code>/<code>webNetsSave()</code> manage up to 10 networks in NVS. <code>wifiStart()</code> starts the
+<code>wifiTask</code>, which uses <code>WiFiMulti</code> to pick the strongest known network and reconnects after drop-outs.
+<code>wifiLogChanges()</code> logs connecting, drop-outs with their reason and every NTP sync. The <code>mdnsTask</code> picks the name
+<code>scope-clock-N</code> with <code>mdnsPickName()</code>, announces the <code>_scopeclock._tcp</code> service and looks for the other
+clocks every 30 s with <code>mdnsRefresh()</code>; the clock with the lowest number also announces <code>scope-clock.local</code> for the
+overview (<code>mdnsAlias()</code>).</p>
+<h4>Web server and settings – <code>d_web.ino</code></h4>
+<p><code>webStart()</code> links every address to a function: <code>handleStatus()</code> returns the status as JSON,
+<code>handleSettingsGet()</code>/<code>handleSettingsPost()</code> read, or check, apply and store, every setting,
+<code>handleSettingsReset()</code> resets groups, plus <code>handleTimeSet()</code>, <code>handleDial()</code>, <code>handleScan()</code>,
+<code>handleWifiSave()</code> etc. (list in appendix A.2). <code>loadSettings()</code> reads all values from NVS at start-up and checks
+their limits. <code>webApManage()</code> opens and closes the setup network including the DNS server, <code>sendClockList()</code> builds
+the overview of all clocks. The web page itself is stored ready gzip-compressed in <code>webpage.h</code> and polls the status every 2 s.</p>
+<h4>OLED and BOOT button – <code>e_oled.ino</code></h4>
+<p><code>oledInit()</code> and <code>oledTune()</code> set up the SSD1309 (SPI, registers for pre-charge, clock and VCOMH).
+<code>oledUpdate()</code> draws the time (<code>drawSegTime()</code>), calendar week and date (<code>drawSegTextCentered()</code>), Wi-Fi and
+the alternating bottom line into the frame buffer and sends it via SPI. <code>buttonPoll()</code> evaluates the BOOT button: a short press
+changes the dial, 3 s the profile, 10 s triggers <code>factoryReset()</code>; <code>oledProfileOverlay()</code> and
+<code>scopeMsgUpdate()</code> show the countdown on the OLED and the oscilloscope. <code>saveSetting()</code>/<code>loadSetting()</code>
+store single values in NVS.</p>
+<h4>Start-up and schedule – <code>f_ui_start.ino</code></h4>
+<p>Besides <code>setup()</code>, <code>loop()</code> and <code>uiTask()</code> this file holds <code>oledSlotFree()</code> (may the OLED send
+now?), <code>scopeShiftUpdate()</code> (next of the nine positions of the picture shift) and <code>dialAutoUpdate()</code> (automatic dial
+change).</p>
+<h4>Generated data</h4>
+<p><code>DataTable.h</code> contains all drawings as byte tables: every point consists of two bytes (x, y) from 2 to 253, (128, 128) is the
+centre of the picture. <code>0x00</code> separates strokes (the beam jumps), <code>0xFF</code> ends a hand position; each hand has 60
+precalculated positions. <code>vectors.h</code> contains the same data as gzip-compressed JSON for the preview, <code>webpage.h</code>,
+<code>font.h</code> and <code>icon.h</code> the web page, the font and the app icon as byte arrays in flash. Never edit these files by hand –
+run the matching script in <code>tools/</code> again instead.</p>
+<h3>2.3 From number to deflection voltage</h3>
 <p>The two 8-bit DACs on GPIO25 (X) and GPIO26 (Y) each provide 256 voltage steps between about 0 and 3.2 V; one step is roughly
 12.5 mV. The firmware writes the values directly into the DAC registers instead of using the slower Arduino function
 <code>dacWrite()</code>, and writes X and Y immediately one after the other so that no intermediate dot becomes visible. A register
 is only written when its value changes. The 220 Ω resistors in the pigtails limit the current should a BNC plug ever be shorted.
 At 0.5 V/div the picture fills a good six divisions of the screen.</p>
-<h3>2.3 Cycle-exact beam control</h3>
+<h3>2.4 Cycle-exact beam control</h3>
 <p>The firmware measures how long the beam stays on a point with the CPU's cycle counter (240 MHz, i.e. to about 4 ns). Every point
 gets a fixed number of cycles, and the firmware waits actively until that moment – without <code>delay()</code>, which would be too
 coarse. The default is a <b>dwell time of 3 µs per DAC step</b>. A frame with the 1–12 dial consists of about 1,600 steps and takes
@@ -256,14 +335,14 @@ about 4.9 ms: that gives about <b>205 frames per second</b>, about 180 with the 
 brighter but lower the frame rate (below about 60 frames per second it flickers). That is why there is a <b>flicker guard</b>: after every change of dial, brightness, profile or retrace the firmware adds up the steps of one frame and computes the longest dwell time that still gives 75 frames per second – with a 15 % reserve. If more is set, it draws with this limit; the setting itself stays saved. For the Roman dial the limit is about 6.8 µs, for 1–12 about 7.8 µs. If core 1 is stopped briefly, for example for a
 flash access, the firmware does not catch up in fast motion but resets its schedule – otherwise a piece of a line would turn out
 too dark.</p>
-<h3>2.4 Equal brightness</h3>
+<h3>2.5 Equal brightness</h3>
 <p>The brightness of a line depends on how long the beam dwells on each piece of the path. The firmware therefore splits every line
 into steps of exactly one DAC step – it computes the length of diagonal lines with an integer square root, without floating point –
 and holds each step equally long. Horizontal, vertical and diagonal lines are thus equally bright. Individual parts can be set
 separately: hour and minute hands are at 55 % by default because the narrow needles would otherwise look brighter than the rest;
 minute marks and numerals are at 100 %. The second hand is drawn out and back, each time with half the dwell time, so it is just as
 bright as a single line.</p>
-<h3>2.5 One frame step by step</h3>
+<h3>2.6 One frame step by step</h3>
 <ol>
  <li>Hour and minute hands from pre-computed tables (60 positions each). The hour hand moves on one step every 12 minutes and so
  travels along like on a real clock.</li>
@@ -271,7 +350,7 @@ bright as a single line.</p>
  <li>The <b>round trip</b> over all minute marks and numerals – it starts at the stroke closest to the hand's tip.</li>
  <li>Second hand from the tip back to the centre; the next frame starts there without a long jump.</li>
 </ol>
-<h3>2.6 Round trip and jumps</h3>
+<h3>2.7 Round trip and jumps</h3>
 <p>Between two strokes the beam has to jump, and every jump can leave a faint trace. At start-up and after every change of dial the
 firmware therefore sorts all strokes into a round trip with jumps as short as possible: first always to the nearest stroke (which may
 also be traced backwards), then sections are reversed as long as that saves jumping (2-opt method). The log reports the result, e.g.
@@ -281,14 +360,14 @@ jump at 24 times the drawing speed and brakes over the last steps, so that even 
 only about 1/24 as bright as a line. In the <b>DIGITAL</b> profile the beam jumps hard in a single step – a digital oscilloscope would
 otherwise show the intermediate values as dots – and then stays at the target briefly (adjustable, 10 µs by default) until the output stage has caught up. If your oscilloscope has a Z input you can additionally enable <b>Z blanking</b> on
 GPIO27: during a jump the beam is blanked, and after the jump the firmware waits 5 µs for the deflection to settle.</p>
-<h3>2.7 Time</h3>
+<h3>2.8 Time</h3>
 <p class="keep">The time comes from the internet via <b>NTP</b> (by default <code>de.pool.ntp.org</code>, plus two fallback servers) and is
 re-synchronised every hour. Time zone and daylight-saving rule are stored in a POSIX time-zone string, e.g.
 <code>CET-1CEST,M3.5.0,M10.5.0/3</code> for Central Europe – the change-over is therefore automatic. Without internet the time can
 be set by hand in the web interface. With the optional <b>DS3231 real-time clock</b> the clock takes the time from the module after
 power-on (it keeps running in UTC, even without power); every NTP sync and every manual setting writes the time back, and without NTP
 the firmware corrects the system clock every 10 minutes from the more accurate DS3231.</p>
-<h3>2.8 Wi-Fi, web server and settings</h3>
+<h3>2.9 Wi-Fi, web server and settings</h3>
 <p>The clock knows up to 10 Wi-Fi networks and connects to the strongest one in range (WiFiMulti); Wi-Fi power saving is switched off for a more stable connection. If none is reachable it opens the
 open setup network “ScopeClock-Setup”; a small DNS server redirects every address to the clock there, which is why the phone opens
 the setup page by itself. In the home network the clock is reachable via mDNS at <code>http://scope-clock.local</code>. The web page
@@ -297,7 +376,7 @@ see appendix). The preview in the web interface draws the same vector data as th
 <p>All settings and networks are stored in the <b>NVS</b>, a separate area of the flash memory. They survive power-off, uploading new
 firmware and changing the partition scheme; only “factory reset” (BOOT button 10 s) erases them. Passwords are never sent back to
 the browser.</p>
-<h3>2.9 OLED and monitoring</h3>
+<h3>2.10 OLED and monitoring</h3>
 <p>The OLED is driven via hardware SPI; the U8g2 library builds the whole picture in RAM and transfers it in about 1 ms. Pixel
 shifting moves the display by one pixel every minute so that nothing burns in. For troubleshooting the <code>scopeTask</code> counts
 its frames (frame rate in the status), an idle hook measures the load of core 0, and all messages go into an 8 KB ring buffer shown in
@@ -1159,20 +1238,11 @@ byte the same image as the Arduino software. The firmware now runs on the first 
  <tr><td><code>GET /api/log</code>, <code>POST /api/log/clear</code></td><td>Read or clear the debug log</td></tr>
  <tr><td><code>GET /api/vectors</code></td><td>Vector data for the preview (generated in <code>vectors.h</code>, gzip)</td></tr>
 </table>
-<h3>A.3 Structure of the firmware and files</h3>
-<p>The Arduino IDE joins all <code>.ino</code> files into one program: the main file first, then the others in alphabetical
-order (hence a–f). The <code>.h</code> files hold start values and generated data (scripts in <code>tools/</code>).</p>
-<table class="compact" style="font-size:8pt">
+<h3>A.3 Files in the project</h3>
+<table class="compact">
  <tr><th style="width:30%">File</th><th>Content</th></tr>
- <tr><td>main file <code>…v2.0.ino</code></td><td>Libraries, shared types and variables of both cores (time, dial, profile, brightness values), log ring buffer</td></tr>
- <tr><td><code>a_bildausgabe.ino</code></td><td><i>core 1, <code>scopeTask</code>:</i> DAC output via the registers, lines at equal beam speed, round trip, hands, test pattern, flicker protection, fixed frame rate</td></tr>
- <tr><td><code>b_zeit_rtc.ino</code></td><td><i>core 0, <code>uiTask</code>:</i> time via NTP, time zone, setting the time by hand, DS3231 real-time clock (I²C)</td></tr>
- <tr><td><code>c_wlan.ino</code></td><td><i>core 0, <code>wifiTask</code>, <code>mdnsTask</code>:</i> Wi-Fi connection to the strongest network, connection log, setup network, mDNS name and clock discovery</td></tr>
- <tr><td><code>d_web.ino</code></td><td><i>core 0, <code>uiTask</code>:</i> web server, JSON interfaces (<code>/api/…</code>), settings in NVS, clock overview</td></tr>
- <tr><td><code>e_oled.ino</code></td><td><i>core 0, <code>uiTask</code>:</i> OLED display, 7-segment digits, BOOT button, factory reset</td></tr>
- <tr><td><code>f_ui_start.ino</code></td><td><i>core 0:</i> <code>setup()</code> starts the tasks; <code>uiTask</code> loop every 10 ms; frame counter watchdog</td></tr>
- <tr><td><code>config.h</code></td><td>Start values: pins, time zone, time server, beam speed, profiles, OLED</td></tr>
- <tr><td><code>DataTable.h</code>, <code>vectors.h</code>, <code>webpage.h</code>, <code>font.h</code>, <code>icon.h</code></td><td>Generated data: vector data (<code>gen_vectors.py</code>), web interface from <code>web/index.html</code> (<code>gen_webpage.py</code>, gzip), font, app icon</td></tr>
+ <tr><td><code>ESP32_OscilloscopeClock_v2.0/</code></td><td>Firmware – files and structure in section 2.2</td></tr>
+ <tr><td><code>tools/</code></td><td>Python scripts that build the generated files (vector data, web page, font, icon, firmware, documentation)</td></tr>
  <tr><td><code>docs/demo/index.html</code></td><td>test page of the web interface without a clock (<code>gen_demo.py</code>)</td></tr>
  <tr><td><code>docs/firmware/</code>, <code>ewt/</code></td><td>Firmware for “Install firmware” and sketch ZIP (built by GitHub, <code>gen_firmware.py</code>); installer (<code>gen_ewt.py</code>)</td></tr>
  <tr><td><code>docs/</code>, <code>README.md</code>, <code>HARDWARE.md</code>, <code>SOFTWARE.md</code></td><td>this documentation (sources <code>dokumentation.html</code>, <code>documentation.en.html</code>), images; summaries on GitHub</td></tr>
