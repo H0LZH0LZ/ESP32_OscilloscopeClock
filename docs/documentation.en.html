@@ -921,18 +921,19 @@ phones and can be added to the home screen like an app (“Add to home screen”
 <p>At the top the time in 7-segment style, below it the calendar week and date with small 7-segment digits, then the Wi-Fi network and, alternating every 4 s, signal strength, name (e.g. <code>scope-clock-1.local</code>) and IP.
 Without a valid time it shows “No NTP connection”; in the setup network it shows the network name “ScopeClock-Setup” and the address.
 Brightness 0–100 %, seconds, rotation by 180° and pixel shifting against burn-in can be set.</p>
-<figure><img src="images/oled_englisch_12h.png" style="width:25%"><figcaption>Fig. 12 – OLED in English in 12-hour format</figcaption></figure>
+<figure><img src="images/oled_name_wechsel_en.png" style="width:78%"><figcaption>Fig. 12 – Bottom line alternating every 4 s: signal strength, network name, IP address</figcaption></figure>
+<figure><img src="images/oled_englisch_12h.png" style="width:25%"><figcaption>Fig. 13 – OLED in English in 12-hour format</figcaption></figure>
 <h3>9.3 BOOT button</h3>
 <p><b>A short press</b> (under 1 second) switches to the next dial – like swiping over the preview in the web interface; the dial is saved.</p>
 <p><b>Holding it for 3 seconds</b> switches the oscilloscope profile (DIGITAL ↔ ANALOG). From 1 second the OLED shows the change with a countdown
-2, 1; releasing earlier cancels (Fig. 13 and 14). <b>The oscilloscope shows the same:</b> instead of the clock the target
+2, 1; releasing earlier cancels (Fig. 14 and 15). <b>The oscilloscope shows the same:</b> instead of the clock the target
 profile (“&gt; ANALOG” or “&gt; DIGITAL”) and the countdown, for the factory reset RESET and 5 … 1 – so the change is visible even without an
 OLED or with the display switched off. The setting is saved. <b>Do not press it while powering on</b> – otherwise the ESP32 starts in download mode.</p>
-<p><b>Factory reset: hold for 10 seconds.</b> From 5 s the OLED counts down 5 … 1 (Fig. 15), then <b>all settings and networks are erased</b> and the clock restarts with the setup network. Releasing earlier cancels.</p>
+<p><b>Factory reset: hold for 10 seconds.</b> From 5 s the OLED counts down 5 … 1 (Fig. 16), then <b>all settings and networks are erased</b> and the clock restarts with the setup network. Releasing earlier cancels.</p>
 <div class="two" style="width:62%;margin:0 auto">
- <figure><img src="images/oled_profil_en.png"><figcaption>Fig. 13 – Switching DIGITAL → ANALOG (BOOT button held, 2 s to go)</figcaption></figure>
- <figure><img src="images/oled_profil_analog_digital_en.png"><figcaption>Fig. 14 – Switching ANALOG → DIGITAL (back to the profile for digital oscilloscopes)</figcaption></figure>
- <figure><img src="images/oled_werksreset_en.png"><figcaption>Fig. 15 – OLED shortly before the factory reset (BOOT button held)</figcaption></figure>
+ <figure><img src="images/oled_profil_en.png"><figcaption>Fig. 14 – Switching DIGITAL → ANALOG (BOOT button held, 2 s to go)</figcaption></figure>
+ <figure><img src="images/oled_profil_analog_digital_en.png"><figcaption>Fig. 15 – Switching ANALOG → DIGITAL (back to the profile for digital oscilloscopes)</figcaption></figure>
+ <figure><img src="images/oled_werksreset_en.png"><figcaption>Fig. 16 – OLED shortly before the factory reset (BOOT button held)</figcaption></figure>
 </div>
 
 <h2>10 All settings at a glance</h2>
