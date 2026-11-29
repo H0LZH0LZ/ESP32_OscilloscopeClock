@@ -283,7 +283,7 @@ html{background:var(--card)}body{min-height:100vh}   /* Safari zeigt beim Herunt
  <a href="#anhang-a"><span data-l="de">A Anhang</span><span data-l="en">A Appendix</span></a>
  <a class="subnav" data-l="de" href="#anhang-a-1">A.1 Startwerte in config.h</a><a class="subnav" data-l="en" href="#anhang-a-1-en">A.1 Defaults in config.h</a>
  <a class="subnav" data-l="de" href="#anhang-a-2">A.2 Schnittstellen des Webservers</a><a class="subnav" data-l="en" href="#anhang-a-2-en">A.2 Web server interfaces</a>
- <a class="subnav" data-l="de" href="#anhang-a-3">A.3 Dateien im Projekt</a><a class="subnav" data-l="en" href="#anhang-a-3-en">A.3 Files in the project</a>
+ <a class="subnav" data-l="de" href="#anhang-a-3">A.3 Aufbau der Firmware und Dateien</a><a class="subnav" data-l="en" href="#anhang-a-3-en">A.3 Structure of the firmware and files</a>
  <a class="subnav" data-l="de" href="#anhang-a-4">A.4 Herkunft und Lizenzen</a><a class="subnav" data-l="en" href="#anhang-a-4-en">A.4 Origin and licences</a>
  <a href="#abkuerzungen"><span data-l="de">Abkürzungsverzeichnis</span><span data-l="en">List of abbreviations</span></a>
 <!-- /KAPITEL-MENUE -->
@@ -307,8 +307,8 @@ html{background:var(--card)}body{min-height:100vh}   /* Safari zeigt beim Herunt
 <div class="grp"><h2 id="downloads-h" class="coll" role="button" tabindex="0" aria-expanded="true"><span data-l="de">Links &amp; Dokumente</span><span data-l="en">Links &amp; documents</span></h2>
 <section>
  <a class="row" target="_blank" rel="noopener" href="https://github.com/H0LZH0LZ/ESP32_OscilloscopeClock"><span><span data-l="de">GitHub – Version 2.0</span><span data-l="en">GitHub – version 2.0</span><small class="note" data-l="de">Diese Firmware mit Quellcode, Anleitung und Werkzeugen</small><small class="note" data-l="en">This firmware with source code, guide and tools</small></span><span>›</span></a>
- <a class="row" target="_blank" rel="noopener" data-l="de" href="ESP32_Oscilloscope_Clock_Dokumentation.pdf?v=17a7229d"><span>Dokumentation (PDF)<small class="note">Aufbauanleitung, Bohrplan 1:1, Bedienung, Fehlersuche</small></span><span>›</span></a>
- <a class="row" target="_blank" rel="noopener" data-l="en" href="ESP32_Oscilloscope_Clock_Documentation.pdf?v=19cb45dd"><span>Documentation (PDF)<small class="note">Assembly guide, 1:1 drilling template, operation, troubleshooting</small></span><span>›</span></a>
+ <a class="row" target="_blank" rel="noopener" data-l="de" href="ESP32_Oscilloscope_Clock_Dokumentation.pdf?v=b7b572a8"><span>Dokumentation (PDF)<small class="note">Aufbauanleitung, Bohrplan 1:1, Bedienung, Fehlersuche</small></span><span>›</span></a>
+ <a class="row" target="_blank" rel="noopener" data-l="en" href="ESP32_Oscilloscope_Clock_Documentation.pdf?v=2eef5b14"><span>Documentation (PDF)<small class="note">Assembly guide, 1:1 drilling template, operation, troubleshooting</small></span><span>›</span></a>
  <a class="row" target="_blank" rel="noopener" href="demo/"><span><span data-l="de">Testseite</span><span data-l="en">Test page</span><small class="note" data-l="de">Das Webinterface der Uhr ausprobieren – läuft im Browser, alle Werte sind simuliert</small><small class="note" data-l="en">Try the clock's web interface – runs in the browser, all values are simulated</small></span><span>›</span></a>
  <a class="row" href="#kap6"><span><span data-l="de">Firmware installieren</span><span data-l="en">Install firmware</span><small class="note" data-l="de">Direkt im Browser auf den ESP32 schreiben – oder den Sketch mit Arduino Cloud hochladen</small><small class="note" data-l="en">Write it to the ESP32 straight from the browser – or upload the sketch with Arduino Cloud</small></span><span>›</span></a>
  <a class="row" target="_blank" rel="noopener" href="https://github.com/maurohh/ESP32_OscilloscopeClock"><span><span data-l="de">GitHub – Original</span><span data-l="en">GitHub – original</span><small class="note" data-l="de">Die ursprüngliche ESP32 Oscilloscope Clock von Mauro Pintus (2018), nach deren Idee diese Version entstand</small><small class="note" data-l="en">The original ESP32 Oscilloscope Clock by Mauro Pintus (2018) that inspired this version</small></span><span>›</span></a>
@@ -422,7 +422,7 @@ Kern 1 der Watchdog des Leerlauf-Tasks abgeschaltet – stattdessen prüft Kern 
 damit er nicht auf den Flash-Speicher warten muss. <b>Kern 0</b> erledigt alles andere: der <code>wifiTask</code> hält die
 WLAN-Verbindung, der <code>uiTask</code> arbeitet alle 10 ms Uhrzeit, BOOT-Taster und Webserver ab, liest beim Start die Echtzeituhr DS3231 (I²C), aktualisiert alle 200 ms
 das OLED und misst jede Sekunde Bildrate und Auslastung. WLAN und OLED werden bewusst erst im <code>uiTask</code> gestartet,
-damit auch ihre Interrupts auf Kern 0 landen.</p>
+damit auch ihre Interrupts auf Kern 0 landen. Welche Datei der Firmware welche Aufgabe übernimmt, zeigt Anhang A.3.</p>
 <p>Zwischen den Kernen gibt es keine Sperren. Kern 0 legt Uhrzeit, Zifferblatt, Helligkeiten und Profil in wenigen
 Variablen ab, die in einem Schritt gelesen und geschrieben werden; die Uhrzeit steckt dabei gepackt in einem einzigen
 32-Bit-Wert. Kern 1 liest sie einmal pro Bild – so gehören alle drei Zeiger garantiert zur selben Sekunde.</p>
@@ -489,8 +489,6 @@ Passwörter werden nie an den Browser zurückgegeben.</p>
 Die Pixelverschiebung versetzt die Anzeige jede Minute um einen Pixel, damit keine Stelle einbrennt. Für die Fehlersuche zählt der
 <code>scopeTask</code> seine Bilder (Bildrate im Status), ein Leerlauf-Hook misst die Auslastung von Kern 0, und alle Meldungen
 landen in einem 8-KB-Ringpuffer, den der Debug-Bereich anzeigt.</p>
-<p><b>Vektordaten:</b> Zifferblatt, Ziffern, Zeiger und Testbild sind eigene Zeichnungen, erzeugt mit <code>tools/gen_vectors.py</code>
-(Koordinaten 0–255, 8 Bit je Achse).</p>
 <p><b>Speicher:</b> Programmspeicher 1.265.750 Byte (96 % beim Standard-Partitionsschema, ca. 40 % mit „Huge APP“), globale Variablen
 76.284 Byte (23 %). Die Webseite liegt gzip-komprimiert im Flash (26 KB), die Schrift (Raleway, auf die benötigten Zeichen reduziert) als WOFF2 (30 KB).</p>
 </div><div data-l="en">
@@ -544,7 +542,7 @@ watchdog is switched off on core 1 – instead core 0 checks the frame counter e
 for the flash memory. <b>Core 0</b> does everything else: the <code>wifiTask</code> keeps the Wi-Fi connection, the
 <code>uiTask</code> handles time, BOOT button and web server every 10 ms, reads the DS3231 real-time clock (I²C) at start-up, refreshes the OLED every 200 ms and measures frame rate
 and load every second. Wi-Fi and OLED are deliberately started only in the <code>uiTask</code>, so that their interrupts end up on
-core 0 as well.</p>
+core 0 as well. Which file of the firmware does which job is shown in appendix A.3.</p>
 <p>There are no locks between the cores. Core 0 places time, dial, brightness values and profile in a few variables that are read
 and written in a single step; the time is packed into one 32-bit value. Core 1 reads them once per frame – so all three hands are
 guaranteed to belong to the same second.</p>
@@ -608,8 +606,6 @@ the browser.</p>
 shifting moves the display by one pixel every minute so that nothing burns in. For troubleshooting the <code>scopeTask</code> counts
 its frames (frame rate in the status), an idle hook measures the load of core 0, and all messages go into an 8 KB ring buffer shown in
 the debug section.</p>
-<p><b>Vector data:</b> dial, numerals, hands and test pattern are original drawings, generated with <code>tools/gen_vectors.py</code>
-(coordinates 0–255, 8 bits per axis).</p>
 <p><b>Memory:</b> program memory 1,265,750 bytes (96 % with the default partition scheme, approx. 40 % with “Huge APP”), global variables
 76,284 bytes (23 %). The web page is stored gzip-compressed in flash (26 KB), the font (Raleway, reduced to the characters needed) as WOFF2 (30 KB).</p>
 </div></section></div>
@@ -2277,7 +2273,7 @@ byte the same image as the Arduino software. The firmware now runs on the first 
 <section class="doc"><div data-l="de">
 <h3 id="anhang-a-1">A.1 Startwerte in <code>config.h</code></h3>
 <p class="small">Fast alles lässt sich im Webinterface ändern; <code>config.h</code> liefert nur die Startwerte bzw. feste Pins.</p>
-<div class="tw"><table>
+<div class="tw"><table class="compact">
  <tr><th>Parameter</th><th>Standard</th><th>Bedeutung</th></tr>
  <tr><td data-th="Parameter"><code>DAC_X_PIN</code>, <code>DAC_Y_PIN</code></td><td data-th="Standard">25, 26</td><td data-th="Bedeutung">DAC-Ausgänge (fest)</td></tr>
  <tr><td data-th="Parameter"><code>OLED_CS/DC/RST_PIN</code></td><td data-th="Standard">5, 17, 4</td><td data-th="Bedeutung">OLED-Anschlüsse; CLK 18 und DIN 23 sind fest (Hardware-SPI)</td></tr>
@@ -2301,7 +2297,7 @@ byte the same image as the Arduino software. The firmware now runs on the first 
  <tr><td data-th="Parameter"><code>ZBLANK_PIN</code>, <code>ZBLANK_ENABLE</code>, <code>ZBLANK_ACTIVE_HIGH</code></td><td data-th="Standard">27, 0, 1</td><td data-th="Bedeutung">Optionale Dunkeltastung: GPIO, Startwert aus, High = dunkel (im Webinterface umschaltbar)</td></tr>
 </table></div>
 <h3 id="anhang-a-2">A.2 Schnittstellen des Webservers</h3>
-<div class="tw"><table>
+<div class="tw"><table class="compact">
  <tr><th>Aufruf</th><th>Funktion</th></tr>
  <tr><td data-th="Aufruf"><code>GET /</code></td><td data-th="Funktion">Webseite (gzip)</td></tr>
  <tr><td data-th="Aufruf"><code>GET /api/status</code></td><td data-th="Funktion">Uhrzeit, NTP, WLAN, Setup-WLAN, Profil, Bildrate, Speicher, Last, Neustartgrund, OLED-Helligkeit</td></tr>
@@ -2313,25 +2309,30 @@ byte the same image as the Arduino software. The firmware now runs on the first 
  <tr><td data-th="Aufruf"><code>GET /api/log</code>, <code>POST /api/log/clear</code></td><td data-th="Funktion">Debug-Protokoll lesen bzw. leeren</td></tr>
  <tr><td data-th="Aufruf"><code>GET /api/vectors</code></td><td data-th="Funktion">Vektordaten für die Vorschau (fertig erzeugt in <code>vectors.h</code>, gzip)</td></tr>
 </table></div>
-<h3 id="anhang-a-3">A.3 Dateien im Projekt</h3>
-<div class="tw"><table>
- <tr><th>Datei</th><th>Inhalt</th></tr>
- <tr><td data-th="Datei"><code>ESP32_OscilloscopeClock_v2.0/*.ino</code></td><td data-th="Inhalt">Firmware, in Abschnitte aufgeteilt (<code>SOFTWARE.md</code>)</td></tr>
- <tr><td data-th="Datei"><code>config.h</code></td><td data-th="Inhalt">Startwerte und Pins</td></tr>
- <tr><td data-th="Datei"><code>DataTable.h</code></td><td data-th="Inhalt">Vektordaten (aus <code>tools/gen_vectors.py</code>)</td></tr>
- <tr><td data-th="Datei"><code>vectors.h</code></td><td data-th="Inhalt">Vorschau-Daten für das Webinterface (aus <code>tools/gen_vectors.py --vectors</code>)</td></tr>
- <tr><td data-th="Datei"><code>webpage.h</code>, <code>font.h</code>, <code>icon.h</code></td><td data-th="Inhalt">Webseite: Quelle <code>web/index.html</code>; nach Änderungen <code>python3 tools/gen_webpage.py</code> ausführen (entfernt Kommentare, gzip, ca. 24 statt 82 KB). Schrift, App-Symbol</td></tr>
- <tr><td data-th="Datei"><code>docs/demo/index.html</code></td><td data-th="Inhalt">Testseite des Webinterfaces ohne Uhr, im Browser öffnen (erzeugt mit <code>tools/gen_demo.py</code>)</td></tr>
- <tr><td data-th="Datei"><code>docs/firmware/</code>, <code>ewt/</code></td><td data-th="Inhalt">Firmware für „Firmware installieren“ und Sketch-ZIP für Arduino Cloud (baut GitHub, <code>tools/gen_firmware.py</code>); Installationsprogramm mit deutschen Dialogen (<code>tools/gen_ewt.py</code>)</td></tr>
- <tr><td data-th="Datei"><code>docs/</code></td><td data-th="Inhalt">diese Dokumentation auf Deutsch und Englisch (Quellen <code>dokumentation.html</code>, <code>documentation.en.html</code>), Bilder</td></tr>
- <tr><td data-th="Datei"><code>README.md</code>, <code>HARDWARE.md</code>, <code>SOFTWARE.md</code></td><td data-th="Inhalt">Kurzfassung auf GitHub (Deutsch und Englisch)</td></tr>
+<h3 id="anhang-a-3">A.3 Aufbau der Firmware und Dateien</h3>
+<p>Die Arduino-IDE fügt alle <code>.ino</code>-Dateien zu einem Programm zusammen: zuerst die Hauptdatei, dann die übrigen
+alphabetisch (daher a–f). Die <code>.h</code>-Dateien enthalten Startwerte und erzeugte Daten (Skripte in <code>tools/</code>).</p>
+<div class="tw"><table class="compact" style="font-size:8pt">
+ <tr><th style="width:30%">Datei</th><th>Inhalt</th></tr>
+ <tr><td data-th="Datei">Hauptdatei <code>…v2.0.ino</code></td><td data-th="Inhalt">Bibliotheken, gemeinsame Typen und Variablen beider Kerne (Uhrzeit, Zifferblatt, Profil, Helligkeiten), Protokoll-Ringpuffer</td></tr>
+ <tr><td data-th="Datei"><code>a_bildausgabe.ino</code></td><td data-th="Inhalt"><i>Kern 1, <code>scopeTask</code>:</i> DAC-Ausgabe über die Register, Linien mit gleicher Strahlgeschwindigkeit, Rundtour, Zeiger, Testbild, Flimmerschutz, feste Bildrate</td></tr>
+ <tr><td data-th="Datei"><code>b_zeit_rtc.ino</code></td><td data-th="Inhalt"><i>Kern 0, <code>uiTask</code>:</i> Zeit per NTP, Zeitzone, Uhrzeit von Hand, Echtzeituhr DS3231 (I²C)</td></tr>
+ <tr><td data-th="Datei"><code>c_wlan.ino</code></td><td data-th="Inhalt"><i>Kern 0, <code>wifiTask</code>, <code>mdnsTask</code>:</i> WLAN-Verbindung zum stärksten Netz, Verbindungsprotokoll, Setup-WLAN, mDNS-Name und Uhrensuche</td></tr>
+ <tr><td data-th="Datei"><code>d_web.ino</code></td><td data-th="Inhalt"><i>Kern 0, <code>uiTask</code>:</i> Webserver, JSON-Schnittstellen (<code>/api/…</code>), Einstellungen im NVS, Uhren-Übersicht</td></tr>
+ <tr><td data-th="Datei"><code>e_oled.ino</code></td><td data-th="Inhalt"><i>Kern 0, <code>uiTask</code>:</i> OLED-Anzeige, 7-Segment-Ziffern, BOOT-Taster, Werkseinstellungen</td></tr>
+ <tr><td data-th="Datei"><code>f_ui_start.ino</code></td><td data-th="Inhalt"><i>Kern 0:</i> <code>setup()</code> startet die Tasks; <code>uiTask</code>-Schleife alle 10 ms; Überwachung des Bildzählers</td></tr>
+ <tr><td data-th="Datei"><code>config.h</code></td><td data-th="Inhalt">Startwerte: Pins, Zeitzone, Zeitserver, Strahlgeschwindigkeit, Profile, OLED</td></tr>
+ <tr><td data-th="Datei"><code>DataTable.h</code>, <code>vectors.h</code>, <code>webpage.h</code>, <code>font.h</code>, <code>icon.h</code></td><td data-th="Inhalt">Erzeugte Daten: Vektordaten (<code>gen_vectors.py</code>), Webinterface aus <code>web/index.html</code> (<code>gen_webpage.py</code>, gzip), Schrift, App-Symbol</td></tr>
+ <tr><td data-th="Datei"><code>docs/demo/index.html</code></td><td data-th="Inhalt">Testseite des Webinterfaces ohne Uhr (<code>gen_demo.py</code>)</td></tr>
+ <tr><td data-th="Datei"><code>docs/firmware/</code>, <code>ewt/</code></td><td data-th="Inhalt">Firmware für „Firmware installieren“ und Sketch-ZIP (baut GitHub, <code>gen_firmware.py</code>); Installationsprogramm (<code>gen_ewt.py</code>)</td></tr>
+ <tr><td data-th="Datei"><code>docs/</code>, <code>README.md</code>, <code>HARDWARE.md</code>, <code>SOFTWARE.md</code></td><td data-th="Inhalt">diese Dokumentation (Quellen <code>dokumentation.html</code>, <code>documentation.en.html</code>), Bilder; Kurzfassungen auf GitHub</td></tr>
 </table></div>
 <h3 id="anhang-a-4">A.4 Herkunft und Lizenzen</h3>
 <p><b>Lizenz:</b> MIT, © 2026 Christian Holz (Datei <code>LICENSE</code>) – nutzen, ändern und weitergeben erlaubt, auch kommerziell; der Copyright-Hinweis bleibt erhalten. Die Idee stammt von der <b>ESP32 Oscilloscope Clock von Mauro Pintus</b> (Mailand 2018) – vielen Dank! Diese Version ist komplett neu geschrieben. Eigene Lizenzen haben die Schrift <b>Raleway</b> (SIL Open Font License 1.1, <code>fonts/OFL.txt</code>, hier „ScopeClock Sans“) und ESP Web Tools (Apache License 2.0).</p>
 </div><div data-l="en">
 <h3 id="anhang-a-1-en">A.1 Defaults in <code>config.h</code></h3>
 <p class="small">Almost everything can be changed in the web interface; <code>config.h</code> only provides the defaults and fixed pins.</p>
-<div class="tw"><table>
+<div class="tw"><table class="compact">
  <tr><th>Parameter</th><th>Default</th><th>Meaning</th></tr>
  <tr><td data-th="Parameter"><code>DAC_X_PIN</code>, <code>DAC_Y_PIN</code></td><td data-th="Default">25, 26</td><td data-th="Meaning">DAC outputs (fixed)</td></tr>
  <tr><td data-th="Parameter"><code>OLED_CS/DC/RST_PIN</code></td><td data-th="Default">5, 17, 4</td><td data-th="Meaning">OLED connections; CLK 18 and DIN 23 are fixed (hardware SPI)</td></tr>
@@ -2355,7 +2356,7 @@ byte the same image as the Arduino software. The firmware now runs on the first 
  <tr><td data-th="Parameter"><code>ZBLANK_PIN</code>, <code>ZBLANK_ENABLE</code>, <code>ZBLANK_ACTIVE_HIGH</code></td><td data-th="Default">27, 0, 1</td><td data-th="Meaning">Optional Z blanking: GPIO, start value off, high = dark (switchable in the web interface)</td></tr>
 </table></div>
 <h3 id="anhang-a-2-en">A.2 Web server interfaces</h3>
-<div class="tw"><table>
+<div class="tw"><table class="compact">
  <tr><th>Request</th><th>Function</th></tr>
  <tr><td data-th="Request"><code>GET /</code></td><td data-th="Function">Web page (gzip)</td></tr>
  <tr><td data-th="Request"><code>GET /api/status</code></td><td data-th="Function">Time, NTP, Wi-Fi, setup network, profile, frame rate, memory, load, restart reason, OLED brightness</td></tr>
@@ -2367,18 +2368,23 @@ byte the same image as the Arduino software. The firmware now runs on the first 
  <tr><td data-th="Request"><code>GET /api/log</code>, <code>POST /api/log/clear</code></td><td data-th="Function">Read or clear the debug log</td></tr>
  <tr><td data-th="Request"><code>GET /api/vectors</code></td><td data-th="Function">Vector data for the preview (generated in <code>vectors.h</code>, gzip)</td></tr>
 </table></div>
-<h3 id="anhang-a-3-en">A.3 Files in the project</h3>
-<div class="tw"><table>
- <tr><th>File</th><th>Content</th></tr>
- <tr><td data-th="File"><code>ESP32_OscilloscopeClock_v2.0/*.ino</code></td><td data-th="Content">firmware, split into sections (<code>SOFTWARE.md</code>)</td></tr>
- <tr><td data-th="File"><code>config.h</code></td><td data-th="Content">Defaults and pins</td></tr>
- <tr><td data-th="File"><code>DataTable.h</code></td><td data-th="Content">Vector data (from <code>tools/gen_vectors.py</code>)</td></tr>
- <tr><td data-th="File"><code>vectors.h</code></td><td data-th="Content">Preview data for the web interface (from <code>tools/gen_vectors.py --vectors</code>)</td></tr>
- <tr><td data-th="File"><code>webpage.h</code>, <code>font.h</code>, <code>icon.h</code></td><td data-th="Content">Web page: source <code>web/index.html</code>; after changes run <code>python3 tools/gen_webpage.py</code> (removes comments, gzip, approx. 24 instead of 82 KB). Font, app icon</td></tr>
- <tr><td data-th="File"><code>docs/demo/index.html</code></td><td data-th="Content">test page of the web interface without a clock, open it in a browser (generated with <code>tools/gen_demo.py</code>)</td></tr>
- <tr><td data-th="File"><code>docs/firmware/</code>, <code>ewt/</code></td><td data-th="Content">firmware for “Install firmware” and sketch ZIP for Arduino Cloud (built by GitHub, <code>tools/gen_firmware.py</code>); installer with German dialogs (<code>tools/gen_ewt.py</code>)</td></tr>
- <tr><td data-th="File"><code>docs/</code></td><td data-th="Content">this documentation in German and English (sources <code>dokumentation.html</code>, <code>documentation.en.html</code>), images</td></tr>
- <tr><td data-th="File"><code>README.md</code>, <code>HARDWARE.md</code>, <code>SOFTWARE.md</code></td><td data-th="Content">Summary on GitHub (German and English)</td></tr>
+<h3 id="anhang-a-3-en">A.3 Structure of the firmware and files</h3>
+<p>The Arduino IDE joins all <code>.ino</code> files into one program: the main file first, then the others in alphabetical
+order (hence a–f). The <code>.h</code> files hold start values and generated data (scripts in <code>tools/</code>).</p>
+<div class="tw"><table class="compact" style="font-size:8pt">
+ <tr><th style="width:30%">File</th><th>Content</th></tr>
+ <tr><td data-th="File">main file <code>…v2.0.ino</code></td><td data-th="Content">Libraries, shared types and variables of both cores (time, dial, profile, brightness values), log ring buffer</td></tr>
+ <tr><td data-th="File"><code>a_bildausgabe.ino</code></td><td data-th="Content"><i>core 1, <code>scopeTask</code>:</i> DAC output via the registers, lines at equal beam speed, round trip, hands, test pattern, flicker protection, fixed frame rate</td></tr>
+ <tr><td data-th="File"><code>b_zeit_rtc.ino</code></td><td data-th="Content"><i>core 0, <code>uiTask</code>:</i> time via NTP, time zone, setting the time by hand, DS3231 real-time clock (I²C)</td></tr>
+ <tr><td data-th="File"><code>c_wlan.ino</code></td><td data-th="Content"><i>core 0, <code>wifiTask</code>, <code>mdnsTask</code>:</i> Wi-Fi connection to the strongest network, connection log, setup network, mDNS name and clock discovery</td></tr>
+ <tr><td data-th="File"><code>d_web.ino</code></td><td data-th="Content"><i>core 0, <code>uiTask</code>:</i> web server, JSON interfaces (<code>/api/…</code>), settings in NVS, clock overview</td></tr>
+ <tr><td data-th="File"><code>e_oled.ino</code></td><td data-th="Content"><i>core 0, <code>uiTask</code>:</i> OLED display, 7-segment digits, BOOT button, factory reset</td></tr>
+ <tr><td data-th="File"><code>f_ui_start.ino</code></td><td data-th="Content"><i>core 0:</i> <code>setup()</code> starts the tasks; <code>uiTask</code> loop every 10 ms; frame counter watchdog</td></tr>
+ <tr><td data-th="File"><code>config.h</code></td><td data-th="Content">Start values: pins, time zone, time server, beam speed, profiles, OLED</td></tr>
+ <tr><td data-th="File"><code>DataTable.h</code>, <code>vectors.h</code>, <code>webpage.h</code>, <code>font.h</code>, <code>icon.h</code></td><td data-th="Content">Generated data: vector data (<code>gen_vectors.py</code>), web interface from <code>web/index.html</code> (<code>gen_webpage.py</code>, gzip), font, app icon</td></tr>
+ <tr><td data-th="File"><code>docs/demo/index.html</code></td><td data-th="Content">test page of the web interface without a clock (<code>gen_demo.py</code>)</td></tr>
+ <tr><td data-th="File"><code>docs/firmware/</code>, <code>ewt/</code></td><td data-th="Content">Firmware for “Install firmware” and sketch ZIP (built by GitHub, <code>gen_firmware.py</code>); installer (<code>gen_ewt.py</code>)</td></tr>
+ <tr><td data-th="File"><code>docs/</code>, <code>README.md</code>, <code>HARDWARE.md</code>, <code>SOFTWARE.md</code></td><td data-th="Content">this documentation (sources <code>dokumentation.html</code>, <code>documentation.en.html</code>), images; summaries on GitHub</td></tr>
 </table></div>
 <h3 id="anhang-a-4-en">A.4 Origin and licences</h3>
 <p><b>License:</b> MIT, © 2026 Christian Holz (file <code>LICENSE</code>) – use, modification and redistribution allowed, also commercially; the copyright notice must be kept. The idea comes from the <b>ESP32 Oscilloscope Clock by Mauro Pintus</b> (Milan 2018) – many thanks! This version is a complete rewrite. The font <b>Raleway</b> (SIL Open Font License 1.1, <code>fonts/OFL.txt</code>, called “ScopeClock Sans” here) and ESP Web Tools (Apache License 2.0) have their own licences.</p>
