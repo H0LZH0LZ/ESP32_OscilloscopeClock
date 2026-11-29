@@ -86,6 +86,8 @@ sind Screenshots der Seite. Fotos des fertigen Geräts folgen nach dem Bau des P
   HP 54200A und Digilent Analog Discovery 2.
 
 ### Schnellstart (Arduino IDE 2.x)
+Am einfachsten geht es ohne Arduino-Software: [Firmware installieren](https://h0lzh0lz.github.io/ESP32_OscilloscopeClock/#kap6) schreibt die fertige Firmware direkt im Browser auf den ESP32 (Chrome/Edge am PC). Die Arduino IDE braucht man nur, wenn man die Firmware selbst ändern will:
+
 1. Boardverwalter: **esp32 by Espressif** (2.0.x oder 3.x) installieren, Board **ESP32 Dev Module**.
    Unter **Werkzeuge → Partition Scheme** eine der beiden Varianten wählen:
 

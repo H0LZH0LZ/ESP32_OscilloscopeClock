@@ -96,6 +96,8 @@ pictures are screenshots of the page. Photos of the finished device will follow 
   Analog Discovery 2.
 
 ### Quick start (Arduino IDE 2.x)
+The easiest way needs no Arduino software: [Install firmware](https://h0lzh0lz.github.io/ESP32_OscilloscopeClock/#kap6) writes the ready-made firmware straight from the browser to the ESP32 (Chrome/Edge on a PC). The Arduino IDE is only needed if you want to change the firmware yourself:
+
 1. Boards manager: install **esp32 by Espressif** (2.0.x or 3.x), board **ESP32 Dev Module**.
    Under **Tools → Partition Scheme** choose one of the two variants:
 
