@@ -12,7 +12,7 @@ Diese Datei beschreibt, wie die Firmware aufgebaut ist. Für Verdrahtung und Geh
 | `ESP32_OscilloscopeClock_v2.0/ESP32_OscilloscopeClock_v2.0.ino` | Firmware, Hauptdatei: Beschreibung, Includes, Typen, gemeinsamer Zustand, Protokoll |
 | `…/a_bildausgabe.ino` | Bildausgabe auf Kern 1: Vektor-Engine, Linienzüge, Zifferblätter, Rundtour, Flimmerschutz, `scopeTask` |
 | `…/b_zeit_rtc.ino` | Uhrzeit (NTP, von Hand) und Echtzeituhr DS3231 |
-| `…/c_wlan.ino` | WLAN, Protokoll der Verbindung, mDNS mit freiem Namen, Setup-WLAN |
+| `…/c_wlan.ino` | WLAN, Protokoll der Verbindung, mDNS mit Nummer (`-1`, `-2` …), Übersichtsname, Uhrensuche, Setup-WLAN |
 | `…/d_web.ino` | Webserver, JSON-Schnittstellen, Einstellungen (NVS) |
 | `…/e_oled.ino` | OLED, 7-Segment-Ziffern, BOOT-Taster |
 | `…/f_ui_start.ino` | `uiTask` (Kern 0), `setup()`, `loop()` – die Buchstaben legen die Reihenfolge fest, in der die Arduino-IDE die Dateien zusammenfügt |
@@ -143,8 +143,8 @@ Die Firmware spricht ihn direkt über `Wire` an (keine zusätzliche Bibliothek);
 
 ## Webinterface
 
-Erreichbar unter `http://scope-clock.local` bzw. der IP-Adresse der Uhr (steht im Log), ohne
-Passwort. Das gilt immer, wenn die Uhr mit einem WLAN verbunden ist, nicht nur im Setup-WLAN. Der `WebServer` läuft im `uiTask` auf Core 0 (`webLoop()` alle 10 ms) und beeinflusst
+Erreichbar unter `http://scope-clock-1.local` (Nummer siehe OLED/Log), `http://scope-clock.local` bzw. der IP-Adresse der Uhr, ohne
+Passwort. **Mehrere Uhren:** Jede Uhr meldet den Dienst `_scopeclock._tcp` (TXT `n`, `base`, `fw`) und fragt ihn alle 30 s ab (`mdnsRefresh()`). Die Uhr mit der kleinsten Nummer meldet zusätzlich `scope-clock.local` (`mdns_delegate_hostname_add`); kommt eine Anfrage über diesen Namen und sind mehrere Uhren im Netz, zeigt `/` die Übersicht mit Links zu allen Uhren (`sendClockList()`, auch direkt unter `/uhren`). Doppelte Nummer → die Uhr mit der höheren IP wählt eine neue. Das gilt immer, wenn die Uhr mit einem WLAN verbunden ist, nicht nur im Setup-WLAN. Der `WebServer` läuft im `uiTask` auf Core 0 (`webLoop()` alle 10 ms) und beeinflusst
 die Strahlausgabe auf Core 1 nicht.
 
 **Seite (`webpage.h`):** eine Seite mit **einklappbarem Seitenmenü** (☰ oben links, bleibt beim
@@ -224,7 +224,7 @@ Darunter folgen drei Bereiche. **Status** und **Protokoll** sind einklappbar (Pf
   „Leeren“ löscht nach Rückfrage den Ringpuffer der Uhr (`POST /api/log/clear`); die erste neue Zeile
   ist „Protokoll geloescht“.
 - **System** (Gruppe in den Einstellungen): Gerätename (`host`, a–z, 0–9, Bindestrich, max. 32; gilt
-  sofort für mDNS `http://<name>.local` – ist der Name im Netz vergeben, nimmt die Uhr `<name>-2`, `-3` … (`mdnsTask()`) und beim nächsten Verbinden für den Router), Einstellungen
+  sofort für mDNS `http://<name>.local` – die Uhr heißt `<name>-1`, `-2` … (erste freie Nummer, gespeichert als `mdnsn`; `mdnsTask()`) und beim nächsten Verbinden für den Router), Einstellungen
   sichern (JSON-Datei mit allen Einstellungen außer WLANs)
   und laden (sendet die Werte an `POST /api/settings`), „Alle Einstellungen zurücksetzen“ (alle Gruppen,
   Sprache und Gerätename auf `config.h`, Testbild aus; WLANs bleiben; 8 s „Rückgängig“).
@@ -256,6 +256,7 @@ eingesetzt (`textContent`), nie als HTML.
 |---|---|
 | `GET /` | die Seite |
 | `GET /manifest.json`, `/icon.svg`, `/icon.png` | App-Manifest und Symbol für den Startbildschirm |
+| `GET /uhren` | HTML-Übersicht aller Uhren im Netz (Name, IP, Firmware), eigene Uhr markiert |
 | `GET /api/status` | JSON: `time`, `date`, `kw`, `ntp{synced,overdue,manual,dst,last,server}`, `wifi{configured,connected,ssid,rssi,ip,host}`, `ap{active,ssid,ip}`, `profile`, `dial`, `fps`, `beamMax` (Flimmerschutz: längste flimmerfreie Verweilzeit in ns), `heap`, `heapTotal`, `heapMin`, `heapBlock`, `cpu0`, `reset`, `uptime`, `fw`, `lang`, `h12`, `oled` (Helligkeit in %, 0 = aus), `test` (Testbild an) |
 | `GET /api/log` | Log als Text, älteste Zeile zuerst |
 | `POST /api/log/clear` | Log-Ringpuffer leeren (serielle Ausgabe unberührt) |
@@ -319,6 +320,7 @@ Knopf „Auf Standardwerte zurücksetzen“: Er löscht nur die gespeicherten We
 | Dunkeltastung (Z-Eingang) | `zbl`, `zhi` | an/aus; High oder Low = dunkel | `g_zblank`, `g_zblankHigh`: `zblankApply()` schaltet GPIO `ZBLANK_PIN` (27) als Ausgang bzw. hochohmig; `beamJump()` springt dann im Dunkeln. Nur mit drittem Kabel zum Z-Eingang |
 | Verweilen nach Sprüngen | `jset` | 0–20000 ns | `g_jumpSettleNs`: nur Profil DIGITAL ohne Dunkeltastung; `beamJump()` hält den Strahl so lange am Sprungziel |
 | WLAN-Stromsparen | `wps` | `wifiPs` 0/1 | `s_wifiPs`: 0 = kein Modem-Sleep (Standard, `WIFI_PS_DEFAULT`), 1 = Modem-Sleep (`WiFi.setSleep`), wirkt sofort. Nur über `/api/settings` – zum Messen von WLAN-Einflüssen auf die DAC-Spannungen |
+| mDNS-Nummer | `mdnsn` | – | Nummer N von `<name>-N` (1–9), wird automatisch gewählt und gespeichert |
 | OLED-Register | `opre`, `oclk`, `ovcm` | `oledPre`, `oledClk`, `oledVcomh` (dezimal oder 0x..) | SSD1309-Vorladung (0xD9), Takt (0xD5), VCOMH (0xDB); Standard 0x11/0xF0/0x00 (`OLED_PRECHARGE`/`OLED_CLOCK`/`OLED_VCOMH` in `config.h`), `oledTune()`. Kürzere Stromstöße des OLED → ruhigere DAC-Spannungen. Nur über `/api/settings`, nicht im Webinterface; „Auf Standardwerte zurücksetzen“ lässt sie unverändert |
 | Feste Bildrate für Messgeräte | `ffps` | an/aus | `g_fixedFps`: nur im Profil DIGITAL wirksam; `frameDone()` wartet am Bildende, bis 1/`FIXED_FPS` (50) s seit Bildbeginn vergangen ist; der Flimmerschutz rechnet dann mit 50 statt 75 Bildern/s; das OLED wird nur in der Bildpause aufgefrischt (`g_pauseUntilUs`, `oledSlotFree()`) |
 | Rücklauf-Tempo | `jump` | 0 (sofortiger Sprung) – 48 (× Zeichentempo) | `g_jumpSpeed`, nur im Profil ANALOG wirksam. Bei DIGITAL zeigt der Regler ausgegraut 0 (sofortiger Sprung); der ANALOG-Wert bleibt gespeichert und erscheint beim Zurückschalten wieder |
@@ -329,7 +331,7 @@ Knopf „Auf Standardwerte zurücksetzen“: Er löscht nur die gespeicherten We
 | Sekunden anzeigen | `osec` | an/aus | OLED-Uhrzeit HH:MM:SS oder HH:MM |
 | OLED-Pixelverschiebung | `shift` | an/aus | Versatz gegen Einbrennen |
 | OLED um 180° drehen | `flip` | an/aus | `u8g2.setDisplayRotation(U8G2_R2)`, für ein kopfüber eingebautes Display |
-| Gerätename | `host` | a–z, 0–9, Bindestrich, max. 32 | `WiFi.setHostname()`, `mdnsStart()`: Name frei? sonst `-2` … `-9` |
+| Gerätename | `host` | a–z, 0–9, Bindestrich, max. 32 | `WiFi.setHostname()`, `mdnsStart()`: `<name>-1` … `-9`, kleinste Nummer meldet zusätzlich `<name>.local` |
 | Testbild | – | an/aus | `g_testPattern`: `scopeTask` zeichnet `TestData` statt der Uhr; nicht gespeichert |
 | Sprache | `lang` | Deutsch / English | `s_lang`: Webinterface, OLED, Protokoll |
 | Zeitformat | `h12` | 24 Stunden / 12 Stunden (AM/PM) | `s_h12`: Uhrzeit auf OLED und Webseite (Protokoll bleibt 24 h) |
@@ -390,7 +392,7 @@ Beide zeigen dieselben Zeilen, mit Zeitstempel (`+<s>s` bis zum ersten NTP-Sync)
 +0s [WiFi] bekanntes Netz: "Werkstatt"
 +0s [Web] Webserver gestartet (Port 80)
 +3s [WiFi] verbunden mit "Gastzugang", IP 192.168.1.23, RSSI -61 dBm
-+3s [Web] erreichbar unter http://scope-clock.local und http://192.168.1.23
++3s [Web] erreichbar unter http://scope-clock-1.local und http://192.168.1.23
 21:15:06 [NTP] Sync 15.11.2026 21:15:06
 21:40:12 [WiFi] Verbindung verloren (Grund 200: BEACON_TIMEOUT) – versuche erneut
 21:41:12 [Web] Setup-WLAN "ScopeClock-Setup" aktiv – Einrichtung unter http://192.168.4.1
