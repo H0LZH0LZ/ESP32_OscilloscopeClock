@@ -463,7 +463,9 @@ static void oledUpdate()
   //    -85 schwach), eigener Name (scope-clock-1.local) und IP-Adresse – so findet man die Uhr auch,
   //    wenn mehrere im selben WLAN hängen oder das Handy keine .local-Namen kennt
   if (connected) {
-    const uint32_t phase = (millis() / 4000UL) % 3;
+    // An die Sekunden der Uhrzeit gebunden (0–3 Signal, 4–7 Name, 8–11 IP, …; 60 s = 15 × 4 s, also
+    // jede Minute gleich): alle Uhren mit NTP-Zeit zeigen zur selben Zeit denselben Text
+    const uint32_t phase = valid ? (uint32_t)(t.tm_sec / 4) % 3 : (millis() / 4000UL) % 3;
     if (phase == 1 && s_mdnsName[0]) snprintf(buf, sizeof(buf), "%s.local", s_mdnsName);
     else if (phase == 2)             snprintf(buf, sizeof(buf), "%s", WiFi.localIP().toString().c_str());
     else                             snprintf(buf, sizeof(buf), "Signal %d dBm", (int)WiFi.RSSI());

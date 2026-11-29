@@ -302,7 +302,7 @@ its frames (frame rate in the status), an idle hook measures the load of core 0,
 the debug section.</p>
 <p><b>Vector data:</b> dial, numerals, hands and test pattern are original drawings, generated with <code>tools/gen_vectors.py</code>
 (coordinates 0–255, 8 bits per axis).</p>
-<p><b>Memory:</b> program memory 1,266,046 bytes (96 % with the default partition scheme, approx. 40 % with “Huge APP”), global variables
+<p><b>Memory:</b> program memory 1,266,086 bytes (96 % with the default partition scheme, approx. 40 % with “Huge APP”), global variables
 76,284 bytes (23 %). The web page is stored gzip-compressed in flash (26 KB), the font (Raleway, reduced to the characters needed) as WOFF2 (30 KB).</p>
 
 <h2>3 State of the art</h2>
@@ -742,8 +742,8 @@ version download and import the ZIP file again.</p>
 <h3>6.4 Partition scheme: two variants</h3>
 <table style="break-inside:avoid">
  <tr><th>Variant</th><th>Arduino IDE: Partition Scheme</th><th>PlatformIO</th><th>Program memory</th></tr>
- <tr><td><b>A – Huge APP</b> (recommended)</td><td>“Huge APP (3MB No OTA/1MB SPIFFS)”</td><td><code>pio run -t upload</code></td><td>1,266,046 of 3,145,728 bytes (<b>40 %</b>)</td></tr>
- <tr><td><b>B – Standard</b></td><td>“Default 4MB with spiffs (1.2MB APP/1.5MB SPIFFS)” – the default, nothing to change</td><td><code>pio run -e standard -t upload</code></td><td>1,266,046 of 1,310,720 bytes (<b>96 %</b>)</td></tr>
+ <tr><td><b>A – Huge APP</b> (recommended)</td><td>“Huge APP (3MB No OTA/1MB SPIFFS)”</td><td><code>pio run -t upload</code></td><td>1,266,086 of 3,145,728 bytes (<b>40 %</b>)</td></tr>
+ <tr><td><b>B – Standard</b></td><td>“Default 4MB with spiffs (1.2MB APP/1.5MB SPIFFS)” – the default, nothing to change</td><td><code>pio run -e standard -t upload</code></td><td>1,266,086 of 1,310,720 bytes (<b>96 %</b>)</td></tr>
 </table>
 <p>Both variants work the same. A leaves about 1.9 MB for extensions; the clock uses neither OTA updates nor SPIFFS,
 so nothing is lost. B works without changing anything but leaves only about 64 KB. You can switch at any time (choose
@@ -918,7 +918,7 @@ phones and can be added to the home screen like an app (“Add to home screen”
 <figure><img src="images/web_uebersicht_en.png" style="width:58%"><figcaption>Fig. 10 – Web interface: start view light and dark, side menu</figcaption></figure>
 <figure><img src="images/web_einstellungen_en.png" style="width:58%"><figcaption>Fig. 11 – Oscilloscope group, Wi-Fi group with network scan, debug section</figcaption></figure>
 <h3>9.2 OLED display</h3>
-<p>At the top the time in 7-segment style, below it the calendar week and date with small 7-segment digits, then the Wi-Fi network and, alternating every 4 s, signal strength, name (e.g. <code>scope-clock-1.local</code>) and IP.
+<p>At the top the time in 7-segment style, below it the calendar week and date with small 7-segment digits, then the Wi-Fi network and, alternating every 4 s, signal strength, name (e.g. <code>scope-clock-1.local</code>) and IP – tied to the seconds, so all clocks switch at the same time.
 Without a valid time it shows “No NTP connection”; in the setup network it shows the network name “ScopeClock-Setup” and the address.
 Brightness 0–100 %, seconds, rotation by 180° and pixel shifting against burn-in can be set.</p>
 <figure><img src="images/oled_name_wechsel_en.png" style="width:78%"><figcaption>Fig. 12 – Bottom line alternating every 4 s: signal strength, network name, IP address</figcaption></figure>
