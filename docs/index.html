@@ -307,8 +307,8 @@ html{background:var(--card)}body{min-height:100vh}   /* Safari zeigt beim Herunt
 <div class="grp"><h2 id="downloads-h" class="coll" role="button" tabindex="0" aria-expanded="true"><span data-l="de">Links &amp; Dokumente</span><span data-l="en">Links &amp; documents</span></h2>
 <section>
  <a class="row" target="_blank" rel="noopener" href="https://github.com/H0LZH0LZ/ESP32_OscilloscopeClock"><span><span data-l="de">GitHub – Version 2.0</span><span data-l="en">GitHub – version 2.0</span><small class="note" data-l="de">Diese Firmware mit Quellcode, Anleitung und Werkzeugen</small><small class="note" data-l="en">This firmware with source code, guide and tools</small></span><span>›</span></a>
- <a class="row" target="_blank" rel="noopener" data-l="de" href="ESP32_Oscilloscope_Clock_Dokumentation.pdf?v=44d5833c"><span>Dokumentation (PDF)<small class="note">Aufbauanleitung, Bohrplan 1:1, Bedienung, Fehlersuche</small></span><span>›</span></a>
- <a class="row" target="_blank" rel="noopener" data-l="en" href="ESP32_Oscilloscope_Clock_Documentation.pdf?v=475fa91b"><span>Documentation (PDF)<small class="note">Assembly guide, 1:1 drilling template, operation, troubleshooting</small></span><span>›</span></a>
+ <a class="row" target="_blank" rel="noopener" data-l="de" href="ESP32_Oscilloscope_Clock_Dokumentation.pdf?v=dc60700c"><span>Dokumentation (PDF)<small class="note">Aufbauanleitung, Bohrplan 1:1, Bedienung, Fehlersuche</small></span><span>›</span></a>
+ <a class="row" target="_blank" rel="noopener" data-l="en" href="ESP32_Oscilloscope_Clock_Documentation.pdf?v=bb9fd874"><span>Documentation (PDF)<small class="note">Assembly guide, 1:1 drilling template, operation, troubleshooting</small></span><span>›</span></a>
  <a class="row" target="_blank" rel="noopener" href="demo/"><span><span data-l="de">Testseite</span><span data-l="en">Test page</span><small class="note" data-l="de">Das Webinterface der Uhr ausprobieren – läuft im Browser, alle Werte sind simuliert</small><small class="note" data-l="en">Try the clock's web interface – runs in the browser, all values are simulated</small></span><span>›</span></a>
  <a class="row" href="#kap6"><span><span data-l="de">Firmware installieren</span><span data-l="en">Install firmware</span><small class="note" data-l="de">Direkt im Browser auf den ESP32 schreiben – oder den Sketch mit Arduino Cloud hochladen</small><small class="note" data-l="en">Write it to the ESP32 straight from the browser – or upload the sketch with Arduino Cloud</small></span><span>›</span></a>
  <a class="row" target="_blank" rel="noopener" href="https://github.com/maurohh/ESP32_OscilloscopeClock"><span><span data-l="de">GitHub – Original</span><span data-l="en">GitHub – original</span><small class="note" data-l="de">Die ursprüngliche ESP32 Oscilloscope Clock von Mauro Pintus (2018), nach deren Idee diese Version entstand</small><small class="note" data-l="en">The original ESP32 Oscilloscope Clock by Mauro Pintus (2018) that inspired this version</small></span><span>›</span></a>
@@ -1582,7 +1582,7 @@ sinngemäß, Unterschiede unten):</p>
  unten. Reicht der Stellbereich nicht, kurz auf 1 V/Div, mitteln, dann zurück auf 0,5 V/Div und fein nachstellen.</li>
  <li><b>Größe und Form prüfen:</b> Der Rahmen ist gut 6 × 6 Teilungen groß, der Kreis berührt ihn in der Mitte jeder Seite. Wer das
  Bild größer möchte, dreht beide Feinregler um denselben Betrag auf – der Kreis muss rund bleiben.</li>
- <li><b>Schärfe:</b> Fokus und – falls vorhanden – Astigmatismus am Kreis einstellen, bis er überall gleich dünn ist. Intensität
+ <li><b>Schärfe:</b> Fokus und – falls vorhanden – den Regler für die Strahlform (oft „ASTIG“ beschriftet) am Kreis einstellen, bis er überall gleich dünn ist. Intensität
  so niedrig wie möglich, so hoch wie nötig.</li>
  <li><b>Uhr:</b> Testbild ausschalten. Profil ANALOG wählen (BOOT-Taster 3 s oder Webinterface) und die Zeigerhelligkeit abgleichen
  (Abschnitt 8.4).</li>
@@ -1656,7 +1656,7 @@ dort ist die Bildverschiebung unnötig, schadet aber nicht. Ältere digitale Ger
  <tr><td data-th="Bild">Bild wandert, wackelt oder ist verzerrt</td><td data-th="Ursache und Abhilfe">AC-Kopplung statt DC; Brummschleife über den geerdeten PC (Netzteil verwenden); Bandbreitenbegrenzung einschalten.</td></tr>
  <tr><td data-th="Bild">Schwache Linien zwischen Ziffern und Strichen</td><td data-th="Ursache und Abhilfe">Rücklaufspuren beim Sprung. ANALOG: Rücklauf-Tempo erhöhen oder Dunkeltastung (Z-Eingang). DIGITAL: Profil DIGITAL und Darstellung „Punkte“.</td></tr>
  <tr><td data-th="Bild">Punktspur quer durchs Bild (digital)</td><td data-th="Ursache und Abhilfe">Profil ANALOG ist eingestellt – auf DIGITAL umschalten.</td></tr>
- <tr><td data-th="Bild">Linien unscharf, doppelt oder mit hellen Enden</td><td data-th="Ursache und Abhilfe">Fokus und Astigmatismus nachstellen, Intensität senken; bei Tastköpfen diese am Kalibrierausgang abgleichen.</td></tr>
+ <tr><td data-th="Bild">Linien unscharf, doppelt oder mit hellen Enden</td><td data-th="Ursache und Abhilfe">Fokus und Strahlform (ASTIG) nachstellen, Intensität senken; bei Tastköpfen diese am Kalibrierausgang abgleichen.</td></tr>
  <tr><td data-th="Bild">Bild flimmert (Röhre)</td><td data-th="Ursache und Abhilfe">Verweilzeit zu lang – der Flimmerschutz begrenzt sie; Raum abdunkeln, Intensität eher senken als erhöhen.</td></tr>
 </table></div>
 <h3 id="kap8-6">8.6 Beispiele für einzelne Geräte (andere sinngemäß)</h3>
