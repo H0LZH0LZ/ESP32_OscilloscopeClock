@@ -307,8 +307,8 @@ html{background:var(--card)}body{min-height:100vh}   /* Safari zeigt beim Herunt
 <div class="grp"><h2 id="downloads-h" class="coll" role="button" tabindex="0" aria-expanded="true"><span data-l="de">Links &amp; Dokumente</span><span data-l="en">Links &amp; documents</span></h2>
 <section>
  <a class="row" target="_blank" rel="noopener" href="https://github.com/H0LZH0LZ/ESP32_OscilloscopeClock"><span><span data-l="de">GitHub – Version 2.0</span><span data-l="en">GitHub – version 2.0</span><small class="note" data-l="de">Diese Firmware mit Quellcode, Anleitung und Werkzeugen</small><small class="note" data-l="en">This firmware with source code, guide and tools</small></span><span>›</span></a>
- <a class="row" target="_blank" rel="noopener" data-l="de" href="ESP32_Oscilloscope_Clock_Dokumentation.pdf?v=dc60700c"><span>Dokumentation (PDF)<small class="note">Aufbauanleitung, Bohrplan 1:1, Bedienung, Fehlersuche</small></span><span>›</span></a>
- <a class="row" target="_blank" rel="noopener" data-l="en" href="ESP32_Oscilloscope_Clock_Documentation.pdf?v=bb9fd874"><span>Documentation (PDF)<small class="note">Assembly guide, 1:1 drilling template, operation, troubleshooting</small></span><span>›</span></a>
+ <a class="row" target="_blank" rel="noopener" data-l="de" href="ESP32_Oscilloscope_Clock_Dokumentation.pdf?v=6d2b5089"><span>Dokumentation (PDF)<small class="note">Aufbauanleitung, Bohrplan 1:1, Bedienung, Fehlersuche</small></span><span>›</span></a>
+ <a class="row" target="_blank" rel="noopener" data-l="en" href="ESP32_Oscilloscope_Clock_Documentation.pdf?v=4a93f8cb"><span>Documentation (PDF)<small class="note">Assembly guide, 1:1 drilling template, operation, troubleshooting</small></span><span>›</span></a>
  <a class="row" target="_blank" rel="noopener" href="demo/"><span><span data-l="de">Testseite</span><span data-l="en">Test page</span><small class="note" data-l="de">Das Webinterface der Uhr ausprobieren – läuft im Browser, alle Werte sind simuliert</small><small class="note" data-l="en">Try the clock's web interface – runs in the browser, all values are simulated</small></span><span>›</span></a>
  <a class="row" href="#kap6"><span><span data-l="de">Firmware installieren</span><span data-l="en">Install firmware</span><small class="note" data-l="de">Direkt im Browser auf den ESP32 schreiben – oder den Sketch mit Arduino Cloud hochladen</small><small class="note" data-l="en">Write it to the ESP32 straight from the browser – or upload the sketch with Arduino Cloud</small></span><span>›</span></a>
  <a class="row" target="_blank" rel="noopener" href="https://github.com/maurohh/ESP32_OscilloscopeClock"><span><span data-l="de">GitHub – Original</span><span data-l="en">GitHub – original</span><small class="note" data-l="de">Die ursprüngliche ESP32 Oscilloscope Clock von Mauro Pintus (2018), nach deren Idee diese Version entstand</small><small class="note" data-l="en">The original ESP32 Oscilloscope Clock by Mauro Pintus (2018) that inspired this version</small></span><span>›</span></a>
@@ -1632,13 +1632,8 @@ oder verbundene Punkte dar. Daraus ergeben sich einige Unterschiede:</p>
 <h3 id="kap8-4">8.4 Helligkeit der Zeiger abgleichen</h3>
 <p>Stunden- und Minutenzeiger sind schmale Nadeln aus zwei dicht nebeneinander liegenden Kanten. Je nachdem, wie ein Oszilloskop
 Helligkeit darstellt, wirken sie heller oder gleich hell wie der Rest. Der Regler <b>Helligkeit Stunden-/Minutenzeiger</b>
-(Einstellungen → Oszilloskop, standardmäßig 55 %) gleicht das aus. Richtwerte:</p>
-<ul>
- <li><b>Analoge Röhren-Oszilloskope:</b> 55 %, bei sehr scharfem, dünnem Strahl bis 85 % – dann sind die beiden Kanten getrennt zu sehen.</li>
- <li><b>Digitale Oszilloskope mit Helligkeitsabstufung</b> (Digital Phosphor, Intensity Grading – z. B. Tektronix TDS3000): 50–65 %; die doppelt überfahrenen Zeiger leuchten dort stark.</li>
- <li><b>Digitale Oszilloskope und USB-Messgeräte ohne Helligkeitsabstufung</b> (z. B. HP 54200A, Digilent Analog Discovery 2): 100 % – alle Punkte gleich hell; weniger Prozent macht die Zeiger nur lückenhaft.</li>
-</ul>
-<p><b>Genau einstellen</b> (bei anderen Geräten mit 55 % beginnen): erst Fokus und Intensität am Oszilloskop einstellen. Dann auf die Kreuzungen von Zeigern und
+(Einstellungen → Oszilloskop, standardmäßig 55 %) gleicht das aus. Startwerte je Gerätetyp stehen in Abschnitt 8.6.</p>
+<p><b>Genau einstellen</b> (mit dem Startwert aus Abschnitt 8.6 beginnen): erst Fokus und Intensität am Oszilloskop einstellen. Dann auf die Kreuzungen von Zeigern und
 Minutenstrichen schauen und den Regler in 5-%-Schritten schieben, bis beide gleich hell wirken; kurz auf 100 % und zurück zeigt die
 Richtung. Der Wert gilt sofort und bleibt gespeichert.</p>
 <div class="warn"><b>Röhre schonen (Einbrennen):</b> Ein Bild, das stundenlang an derselben Stelle steht, nutzt die Leuchtschicht
@@ -1660,25 +1655,26 @@ dort ist die Bildverschiebung unnötig, schadet aber nicht. Ältere digitale Ger
  <tr><td data-th="Bild">Bild flimmert (Röhre)</td><td data-th="Ursache und Abhilfe">Verweilzeit zu lang – der Flimmerschutz begrenzt sie; Raum abdunkeln, Intensität eher senken als erhöhen.</td></tr>
 </table></div>
 <h3 id="kap8-6">8.6 Beispiele für einzelne Geräte (andere sinngemäß)</h3>
-<p>Menünamen unterscheiden sich je nach Gerät und Firmware; das Vorgehen ist überall gleich. Die Zahlen bei der Zeigerhelligkeit
-sind Startwerte für Abschnitt 8.4.</p>
+<p>Menünamen unterscheiden sich je nach Gerät und Firmware; das Vorgehen ist überall gleich. Startwerte für die Zeigerhelligkeit
+(Feinabgleich in Abschnitt 8.4): <b>Röhren-Oszilloskope 55 %</b>, <b>digitale mit Helligkeitsabstufung</b> (Digital Phosphor,
+Intensity Grading) <b>50–65 %</b>, <b>digitale und USB-Messgeräte ohne Abstufung 100 %</b>.</p>
 <ul>
  <li><b>Analoge Röhren-Oszilloskope</b> (z. B. Hameg HM203/HM303, Tektronix 2200-Serie): X/Y über die Taste „X-Y“ bzw. bei der
  Tektronix 2200-Serie über den SEC/DIV-Schalter ganz links in Stellung „X-Y“. Welcher Kanal die X-Achse ist, steht am Gerät oder
  im Handbuch (meist Kanal 1). Kein Offset – das Bild wie in Abschnitt 8.2 mit POSITION mittig schieben. Profil ANALOG,
- Zeigerhelligkeit 55 %, Bildverschiebung an.</li>
+ Zeigerhelligkeit 55 %, bei sehr scharfem, dünnem Strahl bis 85 %, Bildverschiebung an.</li>
  <li><b>Tektronix TDS3012</b> (digital, Helligkeitsabstufung): CH1 = X, CH2 = Y, im Display-Menü „XY Display“ einschalten. Offset
  beider Kanäle −1,6 V, Erfassung „Sample“, kurzes Nachleuchten (Persist) beruhigt das Bild. Profil DIGITAL, Zeigerhelligkeit
  50–65 %.</li>
  <li><b>Rigol DS1000Z</b> (z. B. DS1054Z): Horizontal-Menü → Zeitbasis „XY“; CH1 = X, CH2 = Y, Offset je Kanal −1,6 V, vorher
  Zeitbasis etwa 1 ms/Div. Unter „Display“ Nachleuchten kurz und Darstellung „Punkte“. Profil DIGITAL, Zeigerhelligkeit 50–65 %.</li>
  <li><b>HP 54200A</b> (digital, mit Bildröhre): X/Y-Möglichkeiten im Handbuch prüfen; unendliches Nachleuchten sammelt das Bild über
- mehrere Aufnahmen. Keine Helligkeitsabstufung – Zeigerhelligkeit 100 %. Wegen der Röhre die Bildverschiebung eingeschaltet lassen.</li>
+ mehrere Aufnahmen. Keine Helligkeitsabstufung – Zeigerhelligkeit 100 %; weniger macht die Zeiger nur lückenhaft. Wegen der Röhre die Bildverschiebung eingeschaltet lassen.</li>
 </ul>
 <h4>Digilent Analog Discovery 2</h4>
 <p>USB-Messgerät, am einfachsten mit der <b>BNC-Adapterplatine</b> (Digilent Discovery BNC): X-Pigtail an Kanal 1, Y-Pigtail an Kanal 2,
-Jumper JP2 und JP3 auf DC – die Platine legt die „−“-Eingänge auf Masse. Ohne Platine (Steckdrähte) sind die Eingänge differenziell:
-1+ an X, 1− an GND, 2+ an Y, 2− an GND, zusätzlich GND verbinden. Bewährte Einstellungen:</p>
+Jumper JP2 und JP3 auf DC – die Platine legt die „−“-Eingänge auf Masse. Ohne Platine (Steckdrähte): 1+ an X, 2+ an Y,
+1−, 2− und GND an GND. Bewährte Einstellungen:</p>
 <div class="tw"><table class="compact">
  <tr><th style="width:22%">WaveForms</th><th style="width:28%">Wert</th><th style="width:22%">Uhr (Webinterface)</th><th>Wert</th></tr>
  <tr><td data-th="WaveForms">Range / Offset</td><td data-th="Wert">500 mV/Div / −1,6 V (beide Kanäle)</td><td data-th="Uhr (Webinterface)">Profil</td><td data-th="Wert">DIGITAL</td></tr>
@@ -1764,13 +1760,8 @@ or connected dots. This leads to a few differences:</p>
 <h3 id="kap8-4-en">8.4 Matching the brightness of the hands</h3>
 <p>The hour and minute hands are narrow needles made of two closely spaced edges. Depending on how an oscilloscope displays
 brightness, they look brighter than or as bright as the rest. The <b>hour/minute hand brightness</b> slider (Settings →
-Oscilloscope, 55 % by default) compensates for this. Guide values:</p>
-<ul>
- <li><b>Analogue CRT oscilloscopes:</b> 55 %, up to 85 % with a very sharp, thin beam – the two edges are then seen separately.</li>
- <li><b>Digital oscilloscopes with intensity grading</b> (digital phosphor – e.g. Tektronix TDS3000): 50–65 %; the hands, traced twice, glow strongly there.</li>
- <li><b>Digital oscilloscopes and USB instruments without intensity grading</b> (e.g. HP 54200A, Digilent Analog Discovery 2): 100 % – all dots equally bright; fewer percent only makes the hands patchy.</li>
-</ul>
-<p><b>How to set the value exactly</b> (with other devices start at 55 %): first set focus and intensity on the oscilloscope.
+Oscilloscope, 55 % by default) compensates for this. Start values for each type of device are given in section 8.6.</p>
+<p><b>How to set the value exactly</b> (start with the value from section 8.6): first set focus and intensity on the oscilloscope.
 Then look at where the hands cross the minute marks and move the slider in 5 % steps until both look equally bright; briefly going
 to 100 % and back shows the direction. The value is applied and saved immediately.</p>
 <div class="warn"><b>Protect the CRT (burn-in):</b> a picture that stays at the same spot for hours wears the phosphor of a CRT
@@ -1793,24 +1784,25 @@ there the image shift is unnecessary but does no harm. Older digital instruments
  <tr><td data-th="Picture">Picture flickers (CRT)</td><td data-th="Cause and remedy">Dwell time too long – the flicker guard limits it; darken the room, rather lower the intensity than raise it.</td></tr>
 </table></div>
 <h3 id="kap8-6-en">8.6 Examples of individual devices (others likewise)</h3>
-<p>Menu names differ between instruments and firmware versions; the procedure is the same everywhere. The hand brightness
-figures are start values for section 8.4.</p>
+<p>Menu names differ between instruments and firmware versions; the procedure is the same everywhere. Start values for the hand
+brightness (fine adjustment in section 8.4): <b>CRT oscilloscopes 55 %</b>, <b>digital ones with intensity grading</b> (digital
+phosphor) <b>50–65 %</b>, <b>digital and USB instruments without grading 100 %</b>.</p>
 <ul>
  <li><b>Analogue CRT oscilloscopes</b> (e.g. Hameg HM203/HM303, Tektronix 2200 series): X/Y via the “X-Y” button or, on the
  Tektronix 2200 series, via the SEC/DIV switch fully counter-clockwise in the “X-Y” position. Which channel is the X axis is marked
  on the instrument or in the manual (usually channel 1). No offset – centre the picture with POSITION as in section 8.2. ANALOG
- profile, hand brightness 55 %, picture shift on.</li>
+ profile, hand brightness 55 %, up to 85 % with a very sharp, thin beam, picture shift on.</li>
  <li><b>Tektronix TDS3012</b> (digital, intensity grading): CH1 = X, CH2 = Y, switch on “XY Display” in the Display menu. Offset of
  both channels −1.6 V, acquisition “Sample”, short persistence calms the picture. DIGITAL profile, hand brightness 50–65 %.</li>
  <li><b>Rigol DS1000Z</b> (e.g. DS1054Z): Horizontal menu → time base “XY”; CH1 = X, CH2 = Y, offset per channel −1.6 V, time base
  about 1 ms/div beforehand. Under “Display” short persistence and display type “dots”. DIGITAL profile, hand brightness 50–65 %.</li>
  <li><b>HP 54200A</b> (digital, with CRT): check the X/Y options in the manual; infinite persistence collects the picture over several
- acquisitions. No intensity grading – hand brightness 100 %. Because of the CRT, leave the picture shift switched on.</li>
+ acquisitions. No intensity grading – hand brightness 100 %; fewer percent only makes the hands patchy. Because of the CRT, leave the picture shift switched on.</li>
 </ul>
 <h4>Digilent Analog Discovery 2</h4>
 <p>USB instrument, easiest with the <b>BNC adapter board</b> (Digilent Discovery BNC): X pigtail to channel 1, Y pigtail to channel 2,
-jumpers JP2 and JP3 on DC – the board ties the “−” inputs to ground. Without the board (flying wires) the inputs are differential:
-1+ to X, 1− to GND, 2+ to Y, 2− to GND, also connect GND. Proven settings:</p>
+jumpers JP2 and JP3 on DC – the board ties the “−” inputs to ground. Without the board (flying wires): 1+ to X, 2+ to Y,
+1−, 2− and GND to GND. Proven settings:</p>
 <div class="tw"><table class="compact">
  <tr><th style="width:22%">WaveForms</th><th style="width:28%">Value</th><th style="width:22%">Clock (web interface)</th><th>Value</th></tr>
  <tr><td data-th="WaveForms">Range / offset</td><td data-th="Value">500 mV/div / −1.6 V (both channels)</td><td data-th="Clock (web interface)">Profile</td><td data-th="Value">DIGITAL</td></tr>
@@ -1921,7 +1913,7 @@ beschrieben wird. Jede Gruppe hat „Auf Standardwerte zurücksetzen“; danach 
  sauberere Ecken, aber weniger Bilder pro Sekunde (mehr Flimmern). <b>Kürzer</b> = ruhigeres Bild, aber dunklere Linien; ein
  langsames Oszilloskop rundet dann Ecken ab. Die geschätzte Bildrate wird beim Ziehen angezeigt (Standard ca. 205 Bilder/s). <b>Flimmerschutz:</b> Würde das Bild unter 75 Bilder pro Sekunde fallen, zeichnet die Uhr automatisch mit einer kürzeren Verweilzeit; darunter steht dann, mit welcher.</td></tr>
  <tr><td data-th="Einstellung">Helligkeit Stunden-/Minutenzeiger</td><td data-th="Bereich (Standard)">0–100 % (55 %)</td><td data-th="Wirkung">Verweilzeit auf den beiden Zeigern im Verhältnis zum Rest. Die schmalen, eng beieinander liegenden
- Doppellinien der Zeiger wirken sonst heller als Zifferblatt und Ziffern. Richtwerte je Oszilloskop und Einstellanleitung: Abschnitt 8.4.
+ Doppellinien der Zeiger wirken sonst heller als Zifferblatt und Ziffern. Richtwerte je Oszilloskop: Abschnitt 8.6, Einstellanleitung: Abschnitt 8.4.
  0 % blendet die Zeiger aus. Der Sekundenzeiger ist davon nicht betroffen.</td></tr>
  <tr><td data-th="Einstellung">Helligkeit Minutenstriche</td><td data-th="Bereich (Standard)">0–100 % (100 %)</td><td data-th="Wirkung">Helligkeit der 60 Striche am Rand. Weniger Helligkeit lässt die Zeiger stärker hervortreten und
  verkürzt das Bild etwas; 0 % blendet die Striche ganz aus.</td></tr>
@@ -2010,7 +2002,7 @@ group has “Reset to defaults”; the change can then be undone with “Undo”
  cleaner corners, but fewer frames per second (more flicker). <b>Shorter</b> = calmer picture but darker lines; a slow oscilloscope
  then rounds the corners. The estimated frame rate is shown while dragging (default approx. 205 frames/s). <b>Flicker guard:</b> if the picture would drop below 75 frames per second, the clock automatically draws with a shorter dwell time and shows which one below the slider.</td></tr>
  <tr><td data-th="Setting">Hour/minute hand brightness</td><td data-th="Range (default)">0–100 % (55 %)</td><td data-th="Effect">Dwell time on the two hands relative to the rest. The narrow, closely spaced double lines of the
- hands otherwise look brighter than the dial and numerals. Guide values per oscilloscope and how to set it: section 8.4. 0 % hides the hands. The second hand is not affected.</td></tr>
+ hands otherwise look brighter than the dial and numerals. Guide values per oscilloscope: section 8.6, how to set it: section 8.4. 0 % hides the hands. The second hand is not affected.</td></tr>
  <tr><td data-th="Setting">Tick mark brightness</td><td data-th="Range (default)">0–100 % (100 %)</td><td data-th="Effect">Brightness of the 60 marks around the edge. Less brightness makes the hands stand out more and
  shortens the frame slightly; 0 % hides the marks completely.</td></tr>
  <tr><td data-th="Setting">Numeral brightness</td><td data-th="Range (default)">0–100 % (100 %)</td><td data-th="Effect">Brightness of the numbers on the dial. 0 % hides them, leaving only the minute marks.</td></tr>
