@@ -262,7 +262,7 @@ inserted as text (`textContent`), never as HTML.
 | `GET /` | the page |
 | `GET /manifest.json`, `/icon.svg`, `/icon.png` | app manifest and icon for the home screen |
 | `GET /font.woff2`, `GET /font-600.woff2` | font of the page, Light and SemiBold (from `font.h`), cached by the browser for one year. Two static styles instead of a variable font, because some Android browsers otherwise show bold text of a variable font in the system font |
-| `GET /uhren` | HTML overview of all clocks on the network (name, IP, firmware), own clock marked |
+| `GET /uhren` | HTML overview of all clocks on the network (name and IP, sorted by number), same font and colours as the web interface |
 | `GET /api/status` | JSON: `time`, `date`, `kw`, `ntp{synced,overdue,manual,dst,last,server}`, `wifi{configured,connected,ssid,rssi,ip,host}`, `ap{active,ssid,ip}`, `profile`, `dial`, `fps`, `beamMax` (flicker guard: longest flicker-free dwell time in ns), `heap`, `heapTotal`, `heapMin`, `heapBlock`, `cpu0`, `reset`, `uptime`, `fw`, `lang`, `h12`, `oled` (brightness in %, 0 = off), `test` (test pattern on) |
 | `GET /api/log` | log as text, oldest line first |
 | `POST /api/log/clear` | empty the log ring buffer (serial output unaffected) |

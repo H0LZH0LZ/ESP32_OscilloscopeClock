@@ -897,15 +897,21 @@ static void sendClockList()
     for (int b = a + 1; b < cnt; b++)
       if (list[b].n < list[a].n) { const ClockEntry t = list[a]; list[a] = list[b]; list[b] = t; }
   String o;
-  o.reserve(2048);
+  o.reserve(3072);
   o += F("<!doctype html><html lang=\"");
   o += s_lang ? "en" : "de";
-  o += F("\"><meta charset=utf-8><meta name=viewport content=\"width=device-width,initial-scale=1\"><title>Scope Clocks</title>"
-         "<style>:root{color-scheme:light dark}body{margin:0;padding:28px 16px;font:16px/1.4 system-ui,-apple-system,sans-serif;"
-         "background:Canvas;color:CanvasText}main{max-width:520px;margin:auto}h1{font-size:21px;margin:0 0 6px}p{opacity:.75;margin:0 0 18px}"
-         "a.c{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:14px 16px;margin:10px 0;border:1px solid #8885;"
-         "border-radius:12px;text-decoration:none;color:inherit}a.c:hover{border-color:#1a8a4a}b{color:#1a8a4a;font-weight:600}"
-         "small{opacity:.7}span{font-size:22px;color:#1a8a4a}</style><main><h1>ESP32 Oscilloscope Clocks</h1><p>");
+  o += F("\"><meta charset=utf-8><meta name=viewport content=\"width=device-width,initial-scale=1\"><title>Scope Clocks</title><style>"
+         "@font-face{font-family:'ScopeClock Sans';src:url(/font.woff2) format('woff2');font-weight:300 500}"   // dieselbe Schrift wie das Webinterface
+         "@font-face{font-family:'ScopeClock Sans';src:url(/font-600.woff2) format('woff2');font-weight:600}"
+         ":root{color-scheme:light dark;--bg:#f2f2f5;--card:#fff;--fg:#000;--mute:#38383d;--line:#e3e3e8;--acc:#0a7d44}"
+         "@media(prefers-color-scheme:dark){:root{--bg:#050805;--card:#1c1c1e;--fg:#fff;--mute:#d0d0d6;--line:#2c2c2e;--acc:#30d158}}"
+         "body{margin:0;padding:28px 16px;background:var(--bg);color:var(--fg);letter-spacing:.01em;"
+         "font:300 16px/1.45 'ScopeClock Sans',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif}"
+         "main{max-width:520px;margin:auto}h1{font-size:22px;font-weight:600;margin:0 0 6px}p{color:var(--mute);margin:0 0 18px}"
+         "a.c{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:14px 16px;margin:10px 0;background:var(--card);"
+         "border:1px solid var(--line);border-radius:12px;text-decoration:none;color:inherit}a.c:hover{border-color:var(--acc)}"
+         "b{color:var(--acc);font-weight:600}small{color:var(--mute)}span{font-size:22px;color:var(--acc)}</style>"
+         "<main><h1>ESP32 Oscilloscope Clocks</h1><p>");
   o += cnt;
   o += s_lang ? F(" clocks on this network – choose one:") : F(" Uhren in diesem Netz – bitte eine auswählen:");
   o += F("</p>");
@@ -913,7 +919,6 @@ static void sendClockList()
     const String ip = IPAddress(list[k].ip).toString();
     o += F("<a class=c href=\"http://"); o += ip; o += F("/\"><div><b>");
     o += list[k].name; o += F(".local</b><br><small>"); o += ip;
-    if (list[k].self) o += s_lang ? F(" · this clock") : F(" · diese Uhr");
     o += F("</small></div><span>›</span></a>");
   }
   o += F("</main>");

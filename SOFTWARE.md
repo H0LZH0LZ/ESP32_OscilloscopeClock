@@ -256,7 +256,7 @@ eingesetzt (`textContent`), nie als HTML.
 |---|---|
 | `GET /` | die Seite |
 | `GET /manifest.json`, `/icon.svg`, `/icon.png` | App-Manifest und Symbol für den Startbildschirm |
-| `GET /uhren` | HTML-Übersicht aller Uhren im Netz (Name, IP, Firmware), eigene Uhr markiert |
+| `GET /uhren` | HTML-Übersicht aller Uhren im Netz (Name und IP, nach Nummer sortiert), Schrift und Farben wie das Webinterface |
 | `GET /api/status` | JSON: `time`, `date`, `kw`, `ntp{synced,overdue,manual,dst,last,server}`, `wifi{configured,connected,ssid,rssi,ip,host}`, `ap{active,ssid,ip}`, `profile`, `dial`, `fps`, `beamMax` (Flimmerschutz: längste flimmerfreie Verweilzeit in ns), `heap`, `heapTotal`, `heapMin`, `heapBlock`, `cpu0`, `reset`, `uptime`, `fw`, `lang`, `h12`, `oled` (Helligkeit in %, 0 = aus), `test` (Testbild an) |
 | `GET /api/log` | Log als Text, älteste Zeile zuerst |
 | `POST /api/log/clear` | Log-Ringpuffer leeren (serielle Ausgabe unberührt) |
