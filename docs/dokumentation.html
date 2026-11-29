@@ -85,7 +85,7 @@ h3+ul>li:nth-child(2),h3+ol>li:nth-child(2),li:last-child{break-before:avoid}
  <ol class="tl">
   <li><span class="tn"></span>Abkürzungsverzeichnis</li>
   <li><span class="tn">1</span>Einleitung<div class="tsub">1.1 Aufbau dieser Anleitung · 1.2 Funktionen</div></li>
-  <li><span class="tn">2</span>Grundlagen: wie die Uhr arbeitet<div class="tsub">2.1 Zwei Kerne mit getrennten Aufgaben · 2.2 Aufbau der Firmware · 2.3 Vom Zahlenwert zur Ablenkspannung · 2.4 Taktgenaue Strahlführung · 2.5 Gleiche Helligkeit · 2.6 Ein Bild im Ablauf · 2.7 Rundtour und Sprünge · 2.8 Uhrzeit · 2.9 WLAN, Webserver und Einstellungen · 2.10 OLED und Überwachung</div></li>
+  <li><span class="tn">2</span>Grundlagen: wie die Uhr arbeitet<div class="tsub">2.1 Zwei Kerne mit getrennten Aufgaben · 2.2 Aufbau der Firmware · 2.3 Vom Zahlenwert zur Ablenkspannung · 2.4 Taktgenaue Strahlführung · 2.5 Gleiche Helligkeit · 2.6 Ein Bild im Ablauf · 2.7 Rundtour und Sprünge · 2.8 Uhrzeit · 2.9 WLAN, Webserver und Einstellungen · 2.10 OLED-Anzeige mit U8g2 · 2.11 Überwachung und Watchdogs</div></li>
   <li><span class="tn">3</span>Stand der Technik<div class="tsub">3.1 Die ursprüngliche Oscilloscope Clock · 3.2 Neu in Version 2.0</div></li>
   <li><span class="tn">4</span>Teileliste und Werkzeug<div class="tsub">4.1 Werkzeug</div></li>
   <li><span class="tn">5</span>Aufbauanleitung Schritt für Schritt<div class="tsub">5.1 Gehäuse vorbereiten · 5.2 Kabel und Buchsen einbauen · 5.3 Breakout-Board einbauen · 5.4 Verdrahten · 5.5 Prüfen vor dem ersten Einschalten</div></li>
@@ -235,7 +235,7 @@ Quellenverzeichnis, Anhang A (Startwerte, Schnittstellen, Dateien) und Anhang B 
 <h3>2.1 Zwei Kerne mit getrennten Aufgaben</h3>
 <p>Der ESP32 hat zwei Prozessorkerne. <b>Kern 1</b> führt nur den <code>scopeTask</code> aus: Er zeichnet ohne Pause Bild für Bild
 und gibt den Kern nie frei – jede Unterbrechung wäre als heller Punkt oder Ruckeln auf dem Schirm zu sehen. Deshalb ist auf
-Kern 1 der Watchdog des Leerlauf-Tasks abgeschaltet – stattdessen prüft Kern 0 jede Sekunde den Bildzähler und startet die Uhr neu, wenn er 10 s lang stillsteht –, und der Zeichenpfad liegt vollständig im schnellen internen RAM (IRAM),
+Kern 1 der Watchdog des Leerlauf-Tasks abgeschaltet – stattdessen prüft Kern 0 jede Sekunde den Bildzähler und startet die Uhr neu, wenn er 10 s lang stillsteht (Abschnitt 2.11) –, und der Zeichenpfad liegt vollständig im schnellen internen RAM (IRAM),
 damit er nicht auf den Flash-Speicher warten muss. <b>Kern 0</b> erledigt alles andere: der <code>wifiTask</code> hält die
 WLAN-Verbindung, der <code>uiTask</code> arbeitet alle 10 ms Uhrzeit, BOOT-Taster und Webserver ab, liest beim Start die Echtzeituhr DS3231 (I²C), aktualisiert alle 200 ms
 das OLED und misst jede Sekunde Bildrate und Auslastung. WLAN und OLED werden bewusst erst im <code>uiTask</code> gestartet,
@@ -380,10 +380,41 @@ Webseite liegt gzip-komprimiert im Flash und wird so ausgeliefert; ihre Daten ho
 <p>Alle Einstellungen und WLANs liegen im <b>NVS</b>, einem eigenen Bereich des Flash-Speichers. Sie bleiben beim Ausschalten, beim
 Hochladen neuer Firmware und beim Wechsel des Partitionsschemas erhalten; nur „Werkseinstellungen“ (BOOT-Taster 10 s) löscht sie.
 Passwörter werden nie an den Browser zurückgegeben.</p>
-<h3>2.10 OLED und Überwachung</h3>
-<p>Das OLED wird über Hardware-SPI angesteuert; die Bibliothek U8g2 baut das ganze Bild im RAM auf und überträgt es in etwa 1 ms.
-Die Pixelverschiebung versetzt die Anzeige jede Minute um einen Pixel, damit keine Stelle einbrennt. Für die Fehlersuche zählt der
-<code>scopeTask</code> seine Bilder (Bildrate im Status), ein Leerlauf-Hook misst die Auslastung von Kern 0, und alle Meldungen
+<h3>2.10 OLED-Anzeige mit U8g2</h3>
+<p>Das OLED steuert die Bibliothek <b>U8g2</b> von Oliver Kraus an [<a class="ref" href="#q4">4</a>]. Sie kennt fast alle einfarbigen
+Display-Controller, bringt viele Schriften mit und ist in der fertigen Firmware bereits enthalten; nur beim Übersetzen mit der Arduino
+IDE muss sie über den Bibliotheksverwalter installiert werden. Die Firmware nutzt die Variante
+<code>U8G2_SSD1309_128X64_NONAME0_F_4W_HW_SPI</code>: Controller SSD1309 mit 128 × 64 Pixeln, voller Bildspeicher im RAM („F“, 1 KB)
+und 4-Draht-Hardware-SPI (CLK an GPIO18, DIN an GPIO23, CS, DC und RST aus <code>config.h</code>) mit 8 MHz. Erscheint das Bild bei
+einem anderen Modul um 2 Pixel verschoben, hilft <code>NONAME2</code> statt <code>NONAME0</code>.</p>
+<p>Alle 200 ms baut <code>oledUpdate()</code> die Anzeige neu auf: Bildspeicher leeren (<code>clearBuffer()</code>), Inhalt zeichnen und
+mit <code>sendBuffer()</code> in einem Rutsch übertragen (etwa 1 ms) – so flackert nichts. Das geschieht nur im <code>uiTask</code> auf
+Kern 0; bei fester Bildrate wartet die Übertragung auf die Bildpause. Für Texte verwendet die Firmware drei Schriften aus U8g2:
+<code>u8g2_font_7x14B_tf</code> (fett, Meldungen), <code>u8g2_font_6x10_tf</code> (Datum, Kalenderwoche) und <code>u8g2_font_5x8_tf</code>
+(WLAN-Zeilen); „_tf“ heißt, dass auch Umlaute enthalten sind. Die großen Ziffern der Uhrzeit zeichnet die Firmware selbst aus
+Rechtecken (<code>drawBox()</code>) im 7-Segment-Stil, weil die 7-Segment-Schriften von U8g2 für „HH:MM:SS“ auf 128 Pixeln zu breit sind.
+Die Helligkeit setzt <code>setContrast()</code> (0–100 % ergeben 0–255), 0 % schaltet das Panel mit <code>setPowerSave()</code> ab;
+<code>setDisplayRotation()</code> dreht die Anzeige um 180°. Vorladung, Takt und VCOMH-Pegel schreibt die Firmware mit
+<code>sendF()</code> direkt in die Register des SSD1309. Die Pixelverschiebung versetzt die Anzeige jede Minute um einen Pixel, damit
+keine Stelle einbrennt.</p>
+<h3>2.11 Überwachung und Watchdogs</h3>
+<p>Ein <b>Watchdog</b> ist ein Zeitwächter: Wird er nicht rechtzeitig bedient, gilt das Programm als hängengeblieben und der ESP32
+startet neu. Die Uhr nutzt drei Stufen:</p>
+<ul>
+ <li><b>Interrupt-Watchdog</b> (ESP-IDF, 300 ms, beide Kerne): löst aus, wenn ein Kern die Interrupts zu lange sperrt.</li>
+ <li><b>Task-Watchdog</b> (ESP-IDF, 5 s, Kern 0): Der Leerlauf-Task von Kern 0 muss regelmäßig zum Zug kommen. <code>uiTask</code>,
+ <code>wifiTask</code> und <code>mdnsTask</code> geben dafür mit <code>vTaskDelay()</code> Rechenzeit ab; hängt einer von ihnen in einer
+ Endlosschleife, startet der ESP32 nach 5 s neu. Auf Kern 1 ist dieser Watchdog bewusst aus: Der <code>scopeTask</code> gibt den Kern nie
+ frei, damit kein Bild unterbrochen wird – <code>disableCore1WDT()</code> schaltet ihn sicherheitshalber auch in Core-Versionen ab, die
+ ihn dort einschalten.</li>
+ <li><b>Bild-Wächter der Firmware</b> (10 s): An die Stelle des Watchdogs auf Kern 1 tritt der Bildzähler. Der <code>scopeTask</code> erhöht
+ <code>g_frameCount</code> nach jedem Bild, der <code>uiTask</code> prüft ihn jede Sekunde. Steht er 10 s lang still, schreibt die Uhr
+ „[Scope] Bildausgabe steht seit 10 s – Neustart“ ins Protokoll, setzt einen Merker im RTC-Speicher (er übersteht den Neustart) und
+ startet neu. Nach dem Start meldet das Protokoll dann „[Scope] vorheriger Neustart: Bildausgabe stand still (Waechter)“.</li>
+</ul>
+<p>Den <b>Grund des letzten Neustarts</b> zeigt der Status im Webinterface, z. B. „Einschalten“, „Neustart durch Software“ (Bild-Wächter,
+neues Passwort, Werkseinstellungen), „Absturz (Task-Watchdog)“ oder „Unterspannung“ (Netzteil zu schwach). Für die Fehlersuche zählt der
+<code>scopeTask</code> außerdem seine Bilder (Bildrate im Status), ein Leerlauf-Hook misst die Auslastung von Kern 0, und alle Meldungen
 landen in einem 8-KB-Ringpuffer, den der Debug-Bereich anzeigt.</p>
 <p><b>Speicher:</b> Programmspeicher 1.265.750 Byte (96 % beim Standard-Partitionsschema, ca. 40 % mit „Huge APP“), globale Variablen
 76.284 Byte (23 %). Die Webseite liegt gzip-komprimiert im Flash (26 KB), die Schrift (Raleway, auf die benötigten Zeichen reduziert) als WOFF2 (30 KB).</p>

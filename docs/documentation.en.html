@@ -85,7 +85,7 @@ h3+ul>li:nth-child(2),h3+ol>li:nth-child(2),li:last-child{break-before:avoid}
  <ol class="tl">
   <li><span class="tn"></span>List of abbreviations</li>
   <li><span class="tn">1</span>Introduction<div class="tsub">1.1 Structure of this guide · 1.2 Features</div></li>
-  <li><span class="tn">2</span>Fundamentals: how the clock works<div class="tsub">2.1 Two cores with separate jobs · 2.2 Structure of the firmware · 2.3 From number to deflection voltage · 2.4 Cycle-exact beam control · 2.5 Equal brightness · 2.6 One frame step by step · 2.7 Round trip and jumps · 2.8 Time · 2.9 Wi-Fi, web server and settings · 2.10 OLED and monitoring</div></li>
+  <li><span class="tn">2</span>Fundamentals: how the clock works<div class="tsub">2.1 Two cores with separate jobs · 2.2 Structure of the firmware · 2.3 From number to deflection voltage · 2.4 Cycle-exact beam control · 2.5 Equal brightness · 2.6 One frame step by step · 2.7 Round trip and jumps · 2.8 Time · 2.9 Wi-Fi, web server and settings · 2.10 OLED display with U8g2 · 2.11 Monitoring and watchdogs</div></li>
   <li><span class="tn">3</span>State of the art<div class="tsub">3.1 The original Oscilloscope Clock · 3.2 New in version 2.0</div></li>
   <li><span class="tn">4</span>Parts list and tools<div class="tsub">4.1 Tools</div></li>
   <li><span class="tn">5</span>Step-by-step assembly<div class="tsub">5.1 Preparing the enclosure · 5.2 Fitting cables and sockets · 5.3 Mounting the breakout board · 5.4 Wiring · 5.5 Checking before the first power-on</div></li>
@@ -234,7 +234,7 @@ interfaces, files) and appendix B (drilling template for printing).</p>
 <h3>2.1 Two cores with separate jobs</h3>
 <p>The ESP32 has two processor cores. <b>Core 1</b> runs only the <code>scopeTask</code>: it draws frame after frame without a pause
 and never releases the core – any interruption would show up as a bright dot or a jerk on the screen. That is why the idle-task
-watchdog is switched off on core 1 – instead core 0 checks the frame counter every second and restarts the clock if it stands still for 10 s –, and the whole drawing path lives in the fast internal RAM (IRAM) so that it never has to wait
+watchdog is switched off on core 1 – instead core 0 checks the frame counter every second and restarts the clock if it stands still for 10 s (section 2.11) –, and the whole drawing path lives in the fast internal RAM (IRAM) so that it never has to wait
 for the flash memory. <b>Core 0</b> does everything else: the <code>wifiTask</code> keeps the Wi-Fi connection, the
 <code>uiTask</code> handles time, BOOT button and web server every 10 ms, reads the DS3231 real-time clock (I²C) at start-up, refreshes the OLED every 200 ms and measures frame rate
 and load every second. Wi-Fi and OLED are deliberately started only in the <code>uiTask</code>, so that their interrupts end up on
@@ -376,11 +376,40 @@ see appendix). The preview in the web interface draws the same vector data as th
 <p>All settings and networks are stored in the <b>NVS</b>, a separate area of the flash memory. They survive power-off, uploading new
 firmware and changing the partition scheme; only “factory reset” (BOOT button 10 s) erases them. Passwords are never sent back to
 the browser.</p>
-<h3>2.10 OLED and monitoring</h3>
-<p>The OLED is driven via hardware SPI; the U8g2 library builds the whole picture in RAM and transfers it in about 1 ms. Pixel
-shifting moves the display by one pixel every minute so that nothing burns in. For troubleshooting the <code>scopeTask</code> counts
-its frames (frame rate in the status), an idle hook measures the load of core 0, and all messages go into an 8 KB ring buffer shown in
-the debug section.</p>
+<h3>2.10 OLED display with U8g2</h3>
+<p>The OLED is driven by the <b>U8g2</b> library by Oliver Kraus [<a class="ref" href="#q4">4</a>]. It supports almost all monochrome
+display controllers, comes with many fonts and is already included in the ready-made firmware; only when compiling with the Arduino IDE
+does it have to be installed via the library manager. The firmware uses the variant
+<code>U8G2_SSD1309_128X64_NONAME0_F_4W_HW_SPI</code>: SSD1309 controller with 128 × 64 pixels, full frame buffer in RAM (“F”, 1 KB) and
+4-wire hardware SPI (CLK on GPIO18, DIN on GPIO23, CS, DC and RST from <code>config.h</code>) at 8 MHz. If the picture appears shifted by
+2 pixels on another module, use <code>NONAME2</code> instead of <code>NONAME0</code>.</p>
+<p>Every 200 ms <code>oledUpdate()</code> rebuilds the display: clear the frame buffer (<code>clearBuffer()</code>), draw the content and
+send it in one go with <code>sendBuffer()</code> (about 1 ms) – so nothing flickers. This happens only in the <code>uiTask</code> on
+core 0; with a fixed frame rate the transfer waits for the frame pause. For text the firmware uses three U8g2 fonts:
+<code>u8g2_font_7x14B_tf</code> (bold, messages), <code>u8g2_font_6x10_tf</code> (date, calendar week) and <code>u8g2_font_5x8_tf</code>
+(Wi-Fi lines); “_tf” means umlauts are included. The large digits of the time are drawn by the firmware itself from rectangles
+(<code>drawBox()</code>) in 7-segment style, because the U8g2 7-segment fonts are too wide for “HH:MM:SS” on 128 pixels. Brightness is set
+with <code>setContrast()</code> (0–100 % become 0–255), 0 % switches the panel off with <code>setPowerSave()</code>;
+<code>setDisplayRotation()</code> turns the display by 180°. Pre-charge, clock and VCOMH level are written by the firmware straight into
+the SSD1309 registers with <code>sendF()</code>. Pixel shifting moves the display by one pixel every minute so that nothing burns in.</p>
+<h3>2.11 Monitoring and watchdogs</h3>
+<p>A <b>watchdog</b> is a timer that has to be served regularly; if it is not, the program is considered hung and the ESP32 restarts.
+The clock uses three levels:</p>
+<ul>
+ <li><b>Interrupt watchdog</b> (ESP-IDF, 300 ms, both cores): triggers if a core keeps interrupts disabled for too long.</li>
+ <li><b>Task watchdog</b> (ESP-IDF, 5 s, core 0): the idle task of core 0 has to get its turn regularly. <code>uiTask</code>,
+ <code>wifiTask</code> and <code>mdnsTask</code> give up CPU time with <code>vTaskDelay()</code>; if one of them gets stuck in an endless
+ loop, the ESP32 restarts after 5 s. On core 1 this watchdog is deliberately off: the <code>scopeTask</code> never releases the core so that
+ no frame is interrupted – <code>disableCore1WDT()</code> switches it off as a precaution even in core versions that enable it there.</li>
+ <li><b>Frame watchdog of the firmware</b> (10 s): the frame counter takes the place of the watchdog on core 1. The <code>scopeTask</code>
+ increments <code>g_frameCount</code> after every frame, the <code>uiTask</code> checks it every second. If it stands still for 10 s, the
+ clock writes “[Scope] picture output stalled for 10 s – restarting” to the log, sets a flag in RTC memory (it survives the restart) and
+ restarts. After start-up the log then reports “[Scope] previous restart: picture output had stalled (watchdog)”.</li>
+</ul>
+<p>The <b>reason for the last restart</b> is shown in the status of the web interface, e.g. “Power on”, “Software restart” (frame watchdog,
+new password, factory reset), “Crash (task watchdog)” or “Brown-out” (power supply too weak). For troubleshooting the <code>scopeTask</code>
+also counts its frames (frame rate in the status), an idle hook measures the load of core 0, and all messages go into an 8 KB ring buffer
+shown in the debug section.</p>
 <p><b>Memory:</b> program memory 1,265,750 bytes (96 % with the default partition scheme, approx. 40 % with “Huge APP”), global variables
 76,284 bytes (23 %). The web page is stored gzip-compressed in flash (26 KB), the font (Raleway, reduced to the characters needed) as WOFF2 (30 KB).</p>
 

@@ -238,7 +238,8 @@ html{background:var(--card)}body{min-height:100vh}   /* Safari zeigt beim Herunt
  <a class="subnav" data-l="de" href="#kap2-7">2.7 Rundtour und Sprünge</a><a class="subnav" data-l="en" href="#kap2-7-en">2.7 Round trip and jumps</a>
  <a class="subnav" data-l="de" href="#kap2-8">2.8 Uhrzeit</a><a class="subnav" data-l="en" href="#kap2-8-en">2.8 Time</a>
  <a class="subnav" data-l="de" href="#kap2-9">2.9 WLAN, Webserver und Einstellungen</a><a class="subnav" data-l="en" href="#kap2-9-en">2.9 Wi-Fi, web server and settings</a>
- <a class="subnav" data-l="de" href="#kap2-10">2.10 OLED und Überwachung</a><a class="subnav" data-l="en" href="#kap2-10-en">2.10 OLED and monitoring</a>
+ <a class="subnav" data-l="de" href="#kap2-10">2.10 OLED-Anzeige mit U8g2</a><a class="subnav" data-l="en" href="#kap2-10-en">2.10 OLED display with U8g2</a>
+ <a class="subnav" data-l="de" href="#kap2-11">2.11 Überwachung und Watchdogs</a><a class="subnav" data-l="en" href="#kap2-11-en">2.11 Monitoring and watchdogs</a>
  <a href="#kap3"><span data-l="de">3 Stand der Technik</span><span data-l="en">3 State of the art</span></a>
  <a class="subnav" data-l="de" href="#kap3-1">3.1 Die ursprüngliche Oscilloscope Clock</a><a class="subnav" data-l="en" href="#kap3-1-en">3.1 The original Oscilloscope Clock</a>
  <a class="subnav" data-l="de" href="#kap3-2">3.2 Neu in Version 2.0</a><a class="subnav" data-l="en" href="#kap3-2-en">3.2 New in version 2.0</a>
@@ -308,8 +309,8 @@ html{background:var(--card)}body{min-height:100vh}   /* Safari zeigt beim Herunt
 <div class="grp"><h2 id="downloads-h" class="coll" role="button" tabindex="0" aria-expanded="true"><span data-l="de">Links &amp; Dokumente</span><span data-l="en">Links &amp; documents</span></h2>
 <section>
  <a class="row" target="_blank" rel="noopener" href="https://github.com/H0LZH0LZ/ESP32_OscilloscopeClock"><span><span data-l="de">GitHub – Version 2.0</span><span data-l="en">GitHub – version 2.0</span><small class="note" data-l="de">Diese Firmware mit Quellcode, Anleitung und Werkzeugen</small><small class="note" data-l="en">This firmware with source code, guide and tools</small></span><span>›</span></a>
- <a class="row" target="_blank" rel="noopener" data-l="de" href="ESP32_Oscilloscope_Clock_Dokumentation.pdf?v=32f01ecc"><span>Dokumentation (PDF)<small class="note">Aufbauanleitung, Bohrplan 1:1, Bedienung, Fehlersuche</small></span><span>›</span></a>
- <a class="row" target="_blank" rel="noopener" data-l="en" href="ESP32_Oscilloscope_Clock_Documentation.pdf?v=8c2d64e1"><span>Documentation (PDF)<small class="note">Assembly guide, 1:1 drilling template, operation, troubleshooting</small></span><span>›</span></a>
+ <a class="row" target="_blank" rel="noopener" data-l="de" href="ESP32_Oscilloscope_Clock_Dokumentation.pdf?v=c4b5c3d5"><span>Dokumentation (PDF)<small class="note">Aufbauanleitung, Bohrplan 1:1, Bedienung, Fehlersuche</small></span><span>›</span></a>
+ <a class="row" target="_blank" rel="noopener" data-l="en" href="ESP32_Oscilloscope_Clock_Documentation.pdf?v=c1e08d32"><span>Documentation (PDF)<small class="note">Assembly guide, 1:1 drilling template, operation, troubleshooting</small></span><span>›</span></a>
  <a class="row" target="_blank" rel="noopener" href="demo/"><span><span data-l="de">Testseite</span><span data-l="en">Test page</span><small class="note" data-l="de">Das Webinterface der Uhr ausprobieren – läuft im Browser, alle Werte sind simuliert</small><small class="note" data-l="en">Try the clock's web interface – runs in the browser, all values are simulated</small></span><span>›</span></a>
  <a class="row" href="#kap6"><span><span data-l="de">Firmware installieren</span><span data-l="en">Install firmware</span><small class="note" data-l="de">Direkt im Browser auf den ESP32 schreiben – oder den Sketch mit Arduino Cloud hochladen</small><small class="note" data-l="en">Write it to the ESP32 straight from the browser – or upload the sketch with Arduino Cloud</small></span><span>›</span></a>
  <a class="row" target="_blank" rel="noopener" href="https://github.com/maurohh/ESP32_OscilloscopeClock"><span><span data-l="de">GitHub – Original</span><span data-l="en">GitHub – original</span><small class="note" data-l="de">Die ursprüngliche ESP32 Oscilloscope Clock von Mauro Pintus (2018), nach deren Idee diese Version entstand</small><small class="note" data-l="en">The original ESP32 Oscilloscope Clock by Mauro Pintus (2018) that inspired this version</small></span><span>›</span></a>
@@ -419,7 +420,7 @@ interfaces, files) and appendix B (drilling template for printing).</p>
 <h3 id="kap2-1">2.1 Zwei Kerne mit getrennten Aufgaben</h3>
 <p>Der ESP32 hat zwei Prozessorkerne. <b>Kern 1</b> führt nur den <code>scopeTask</code> aus: Er zeichnet ohne Pause Bild für Bild
 und gibt den Kern nie frei – jede Unterbrechung wäre als heller Punkt oder Ruckeln auf dem Schirm zu sehen. Deshalb ist auf
-Kern 1 der Watchdog des Leerlauf-Tasks abgeschaltet – stattdessen prüft Kern 0 jede Sekunde den Bildzähler und startet die Uhr neu, wenn er 10 s lang stillsteht –, und der Zeichenpfad liegt vollständig im schnellen internen RAM (IRAM),
+Kern 1 der Watchdog des Leerlauf-Tasks abgeschaltet – stattdessen prüft Kern 0 jede Sekunde den Bildzähler und startet die Uhr neu, wenn er 10 s lang stillsteht (Abschnitt 2.11) –, und der Zeichenpfad liegt vollständig im schnellen internen RAM (IRAM),
 damit er nicht auf den Flash-Speicher warten muss. <b>Kern 0</b> erledigt alles andere: der <code>wifiTask</code> hält die
 WLAN-Verbindung, der <code>uiTask</code> arbeitet alle 10 ms Uhrzeit, BOOT-Taster und Webserver ab, liest beim Start die Echtzeituhr DS3231 (I²C), aktualisiert alle 200 ms
 das OLED und misst jede Sekunde Bildrate und Auslastung. WLAN und OLED werden bewusst erst im <code>uiTask</code> gestartet,
@@ -564,10 +565,41 @@ Webseite liegt gzip-komprimiert im Flash und wird so ausgeliefert; ihre Daten ho
 <p>Alle Einstellungen und WLANs liegen im <b>NVS</b>, einem eigenen Bereich des Flash-Speichers. Sie bleiben beim Ausschalten, beim
 Hochladen neuer Firmware und beim Wechsel des Partitionsschemas erhalten; nur „Werkseinstellungen“ (BOOT-Taster 10 s) löscht sie.
 Passwörter werden nie an den Browser zurückgegeben.</p>
-<h3 id="kap2-10">2.10 OLED und Überwachung</h3>
-<p>Das OLED wird über Hardware-SPI angesteuert; die Bibliothek U8g2 baut das ganze Bild im RAM auf und überträgt es in etwa 1 ms.
-Die Pixelverschiebung versetzt die Anzeige jede Minute um einen Pixel, damit keine Stelle einbrennt. Für die Fehlersuche zählt der
-<code>scopeTask</code> seine Bilder (Bildrate im Status), ein Leerlauf-Hook misst die Auslastung von Kern 0, und alle Meldungen
+<h3 id="kap2-10">2.10 OLED-Anzeige mit U8g2</h3>
+<p>Das OLED steuert die Bibliothek <b>U8g2</b> von Oliver Kraus an [<a class="ref" id="zq4-1" href="#q4">4</a>]. Sie kennt fast alle einfarbigen
+Display-Controller, bringt viele Schriften mit und ist in der fertigen Firmware bereits enthalten; nur beim Übersetzen mit der Arduino
+IDE muss sie über den Bibliotheksverwalter installiert werden. Die Firmware nutzt die Variante
+<code>U8G2_SSD1309_128X64_NONAME0_F_4W_HW_SPI</code>: Controller SSD1309 mit 128 × 64 Pixeln, voller Bildspeicher im RAM („F“, 1 KB)
+und 4-Draht-Hardware-SPI (CLK an GPIO18, DIN an GPIO23, CS, DC und RST aus <code>config.h</code>) mit 8 MHz. Erscheint das Bild bei
+einem anderen Modul um 2 Pixel verschoben, hilft <code>NONAME2</code> statt <code>NONAME0</code>.</p>
+<p>Alle 200 ms baut <code>oledUpdate()</code> die Anzeige neu auf: Bildspeicher leeren (<code>clearBuffer()</code>), Inhalt zeichnen und
+mit <code>sendBuffer()</code> in einem Rutsch übertragen (etwa 1 ms) – so flackert nichts. Das geschieht nur im <code>uiTask</code> auf
+Kern 0; bei fester Bildrate wartet die Übertragung auf die Bildpause. Für Texte verwendet die Firmware drei Schriften aus U8g2:
+<code>u8g2_font_7x14B_tf</code> (fett, Meldungen), <code>u8g2_font_6x10_tf</code> (Datum, Kalenderwoche) und <code>u8g2_font_5x8_tf</code>
+(WLAN-Zeilen); „_tf“ heißt, dass auch Umlaute enthalten sind. Die großen Ziffern der Uhrzeit zeichnet die Firmware selbst aus
+Rechtecken (<code>drawBox()</code>) im 7-Segment-Stil, weil die 7-Segment-Schriften von U8g2 für „HH:MM:SS“ auf 128 Pixeln zu breit sind.
+Die Helligkeit setzt <code>setContrast()</code> (0–100 % ergeben 0–255), 0 % schaltet das Panel mit <code>setPowerSave()</code> ab;
+<code>setDisplayRotation()</code> dreht die Anzeige um 180°. Vorladung, Takt und VCOMH-Pegel schreibt die Firmware mit
+<code>sendF()</code> direkt in die Register des SSD1309. Die Pixelverschiebung versetzt die Anzeige jede Minute um einen Pixel, damit
+keine Stelle einbrennt.</p>
+<h3 id="kap2-11">2.11 Überwachung und Watchdogs</h3>
+<p>Ein <b>Watchdog</b> ist ein Zeitwächter: Wird er nicht rechtzeitig bedient, gilt das Programm als hängengeblieben und der ESP32
+startet neu. Die Uhr nutzt drei Stufen:</p>
+<ul>
+ <li><b>Interrupt-Watchdog</b> (ESP-IDF, 300 ms, beide Kerne): löst aus, wenn ein Kern die Interrupts zu lange sperrt.</li>
+ <li><b>Task-Watchdog</b> (ESP-IDF, 5 s, Kern 0): Der Leerlauf-Task von Kern 0 muss regelmäßig zum Zug kommen. <code>uiTask</code>,
+ <code>wifiTask</code> und <code>mdnsTask</code> geben dafür mit <code>vTaskDelay()</code> Rechenzeit ab; hängt einer von ihnen in einer
+ Endlosschleife, startet der ESP32 nach 5 s neu. Auf Kern 1 ist dieser Watchdog bewusst aus: Der <code>scopeTask</code> gibt den Kern nie
+ frei, damit kein Bild unterbrochen wird – <code>disableCore1WDT()</code> schaltet ihn sicherheitshalber auch in Core-Versionen ab, die
+ ihn dort einschalten.</li>
+ <li><b>Bild-Wächter der Firmware</b> (10 s): An die Stelle des Watchdogs auf Kern 1 tritt der Bildzähler. Der <code>scopeTask</code> erhöht
+ <code>g_frameCount</code> nach jedem Bild, der <code>uiTask</code> prüft ihn jede Sekunde. Steht er 10 s lang still, schreibt die Uhr
+ „[Scope] Bildausgabe steht seit 10 s – Neustart“ ins Protokoll, setzt einen Merker im RTC-Speicher (er übersteht den Neustart) und
+ startet neu. Nach dem Start meldet das Protokoll dann „[Scope] vorheriger Neustart: Bildausgabe stand still (Waechter)“.</li>
+</ul>
+<p>Den <b>Grund des letzten Neustarts</b> zeigt der Status im Webinterface, z. B. „Einschalten“, „Neustart durch Software“ (Bild-Wächter,
+neues Passwort, Werkseinstellungen), „Absturz (Task-Watchdog)“ oder „Unterspannung“ (Netzteil zu schwach). Für die Fehlersuche zählt der
+<code>scopeTask</code> außerdem seine Bilder (Bildrate im Status), ein Leerlauf-Hook misst die Auslastung von Kern 0, und alle Meldungen
 landen in einem 8-KB-Ringpuffer, den der Debug-Bereich anzeigt.</p>
 <p><b>Speicher:</b> Programmspeicher 1.265.750 Byte (96 % beim Standard-Partitionsschema, ca. 40 % mit „Huge APP“), globale Variablen
 76.284 Byte (23 %). Die Webseite liegt gzip-komprimiert im Flash (26 KB), die Schrift (Raleway, auf die benötigten Zeichen reduziert) als WOFF2 (30 KB).</p>
@@ -618,7 +650,7 @@ landen in einem 8-KB-Ringpuffer, den der Debug-Bereich anzeigt.</p>
 <h3 id="kap2-1-en">2.1 Two cores with separate jobs</h3>
 <p>The ESP32 has two processor cores. <b>Core 1</b> runs only the <code>scopeTask</code>: it draws frame after frame without a pause
 and never releases the core – any interruption would show up as a bright dot or a jerk on the screen. That is why the idle-task
-watchdog is switched off on core 1 – instead core 0 checks the frame counter every second and restarts the clock if it stands still for 10 s –, and the whole drawing path lives in the fast internal RAM (IRAM) so that it never has to wait
+watchdog is switched off on core 1 – instead core 0 checks the frame counter every second and restarts the clock if it stands still for 10 s (section 2.11) –, and the whole drawing path lives in the fast internal RAM (IRAM) so that it never has to wait
 for the flash memory. <b>Core 0</b> does everything else: the <code>wifiTask</code> keeps the Wi-Fi connection, the
 <code>uiTask</code> handles time, BOOT button and web server every 10 ms, reads the DS3231 real-time clock (I²C) at start-up, refreshes the OLED every 200 ms and measures frame rate
 and load every second. Wi-Fi and OLED are deliberately started only in the <code>uiTask</code>, so that their interrupts end up on
@@ -760,11 +792,40 @@ see appendix). The preview in the web interface draws the same vector data as th
 <p>All settings and networks are stored in the <b>NVS</b>, a separate area of the flash memory. They survive power-off, uploading new
 firmware and changing the partition scheme; only “factory reset” (BOOT button 10 s) erases them. Passwords are never sent back to
 the browser.</p>
-<h3 id="kap2-10-en">2.10 OLED and monitoring</h3>
-<p>The OLED is driven via hardware SPI; the U8g2 library builds the whole picture in RAM and transfers it in about 1 ms. Pixel
-shifting moves the display by one pixel every minute so that nothing burns in. For troubleshooting the <code>scopeTask</code> counts
-its frames (frame rate in the status), an idle hook measures the load of core 0, and all messages go into an 8 KB ring buffer shown in
-the debug section.</p>
+<h3 id="kap2-10-en">2.10 OLED display with U8g2</h3>
+<p>The OLED is driven by the <b>U8g2</b> library by Oliver Kraus [<a class="ref" id="zq4-1-en" href="#q4-en">4</a>]. It supports almost all monochrome
+display controllers, comes with many fonts and is already included in the ready-made firmware; only when compiling with the Arduino IDE
+does it have to be installed via the library manager. The firmware uses the variant
+<code>U8G2_SSD1309_128X64_NONAME0_F_4W_HW_SPI</code>: SSD1309 controller with 128 × 64 pixels, full frame buffer in RAM (“F”, 1 KB) and
+4-wire hardware SPI (CLK on GPIO18, DIN on GPIO23, CS, DC and RST from <code>config.h</code>) at 8 MHz. If the picture appears shifted by
+2 pixels on another module, use <code>NONAME2</code> instead of <code>NONAME0</code>.</p>
+<p>Every 200 ms <code>oledUpdate()</code> rebuilds the display: clear the frame buffer (<code>clearBuffer()</code>), draw the content and
+send it in one go with <code>sendBuffer()</code> (about 1 ms) – so nothing flickers. This happens only in the <code>uiTask</code> on
+core 0; with a fixed frame rate the transfer waits for the frame pause. For text the firmware uses three U8g2 fonts:
+<code>u8g2_font_7x14B_tf</code> (bold, messages), <code>u8g2_font_6x10_tf</code> (date, calendar week) and <code>u8g2_font_5x8_tf</code>
+(Wi-Fi lines); “_tf” means umlauts are included. The large digits of the time are drawn by the firmware itself from rectangles
+(<code>drawBox()</code>) in 7-segment style, because the U8g2 7-segment fonts are too wide for “HH:MM:SS” on 128 pixels. Brightness is set
+with <code>setContrast()</code> (0–100 % become 0–255), 0 % switches the panel off with <code>setPowerSave()</code>;
+<code>setDisplayRotation()</code> turns the display by 180°. Pre-charge, clock and VCOMH level are written by the firmware straight into
+the SSD1309 registers with <code>sendF()</code>. Pixel shifting moves the display by one pixel every minute so that nothing burns in.</p>
+<h3 id="kap2-11-en">2.11 Monitoring and watchdogs</h3>
+<p>A <b>watchdog</b> is a timer that has to be served regularly; if it is not, the program is considered hung and the ESP32 restarts.
+The clock uses three levels:</p>
+<ul>
+ <li><b>Interrupt watchdog</b> (ESP-IDF, 300 ms, both cores): triggers if a core keeps interrupts disabled for too long.</li>
+ <li><b>Task watchdog</b> (ESP-IDF, 5 s, core 0): the idle task of core 0 has to get its turn regularly. <code>uiTask</code>,
+ <code>wifiTask</code> and <code>mdnsTask</code> give up CPU time with <code>vTaskDelay()</code>; if one of them gets stuck in an endless
+ loop, the ESP32 restarts after 5 s. On core 1 this watchdog is deliberately off: the <code>scopeTask</code> never releases the core so that
+ no frame is interrupted – <code>disableCore1WDT()</code> switches it off as a precaution even in core versions that enable it there.</li>
+ <li><b>Frame watchdog of the firmware</b> (10 s): the frame counter takes the place of the watchdog on core 1. The <code>scopeTask</code>
+ increments <code>g_frameCount</code> after every frame, the <code>uiTask</code> checks it every second. If it stands still for 10 s, the
+ clock writes “[Scope] picture output stalled for 10 s – restarting” to the log, sets a flag in RTC memory (it survives the restart) and
+ restarts. After start-up the log then reports “[Scope] previous restart: picture output had stalled (watchdog)”.</li>
+</ul>
+<p>The <b>reason for the last restart</b> is shown in the status of the web interface, e.g. “Power on”, “Software restart” (frame watchdog,
+new password, factory reset), “Crash (task watchdog)” or “Brown-out” (power supply too weak). For troubleshooting the <code>scopeTask</code>
+also counts its frames (frame rate in the status), an idle hook measures the load of core 0, and all messages go into an 8 KB ring buffer
+shown in the debug section.</p>
 <p><b>Memory:</b> program memory 1,265,750 bytes (96 % with the default partition scheme, approx. 40 % with “Huge APP”), global variables
 76,284 bytes (23 %). The web page is stored gzip-compressed in flash (26 KB), the font (Raleway, reduced to the characters needed) as WOFF2 (30 KB).</p>
 </div></section></div>
@@ -783,7 +844,7 @@ zum Oszilloskop.</p>
  <li><b>Gleich helle Linien</b> durch konstante Strahlgeschwindigkeit und eine Rundtour mit möglichst kurzen Sprüngen.</li>
  <li><b>Profile ANALOG und DIGITAL</b> für Röhren- und Speicher-Oszilloskope, optional Dunkeltastung über den Z-Eingang.</li>
  <li><b>Webinterface</b> mit Live-Vorschau, allen Einstellungen und WLAN-Verwaltung; Einrichtung über ein Setup-WLAN.</li>
- <li><b>OLED-Anzeige</b> mit der Bibliothek U8g2 [<a class="ref" id="zq4-1" href="#q4">4</a>] und optionale <b>Echtzeituhr DS3231</b> [<a class="ref" id="zq6-1" href="#q6">6</a>].</li>
+ <li><b>OLED-Anzeige</b> mit der Bibliothek U8g2 [<a class="ref" id="zq4-2" href="#q4">4</a>] und optionale <b>Echtzeituhr DS3231</b> [<a class="ref" id="zq6-1" href="#q6">6</a>].</li>
  <li><b>Fünf Zifferblätter</b>, Bildverschiebung gegen Einbrennen und ein <b>Flimmerschutz</b>.</li>
  <li><b>Installation im Browser</b> mit ESP Web Tools [<a class="ref" id="zq5-1" href="#q5">5</a>]; Bohrplan als technische Zeichnung nach [<a class="ref" id="zq7-1" href="#q7">7</a>, <a class="ref" id="zq8-1" href="#q8">8</a>].</li>
 </ul>
@@ -799,7 +860,7 @@ polylines which the beam traces one after another. Apart from the ESP32, the clo
  <li><b>Equally bright lines</b> thanks to a constant beam speed and a round trip with jumps as short as possible.</li>
  <li><b>Profiles ANALOG and DIGITAL</b> for CRT and storage oscilloscopes, optional Z blanking via the Z input.</li>
  <li><b>Web interface</b> with live preview, all settings and Wi-Fi management; set-up via a setup network.</li>
- <li><b>OLED display</b> with the U8g2 library [<a class="ref" id="zq4-1-en" href="#q4-en">4</a>] and optional <b>DS3231 real-time clock</b> [<a class="ref" id="zq6-1-en" href="#q6-en">6</a>].</li>
+ <li><b>OLED display</b> with the U8g2 library [<a class="ref" id="zq4-2-en" href="#q4-en">4</a>] and optional <b>DS3231 real-time clock</b> [<a class="ref" id="zq6-1-en" href="#q6-en">6</a>].</li>
  <li><b>Five dials</b>, picture shift against burn-in and a <b>flicker guard</b>.</li>
  <li><b>Installation in the browser</b> with ESP Web Tools [<a class="ref" id="zq5-1-en" href="#q5-en">5</a>]; drilling template as a technical drawing according to [<a class="ref" id="zq7-1-en" href="#q7-en">7</a>, <a class="ref" id="zq8-1-en" href="#q8-en">8</a>].</li>
 </ul>
@@ -2405,7 +2466,7 @@ byte the same image as the Arduino software. The firmware now runs on the first 
  <tr id="q1"><td><a class="back" href="#zq1-1" title="Zur Textstelle">[1]&nbsp;↑</a></td><td>M. Pintus: <i>ESP32 Oscilloscope Clock</i>, Mailand 2018<br><a href="https://github.com/maurohh/ESP32_OscilloscopeClock" target="_blank" rel="noopener">github.com/maurohh/ESP32_OscilloscopeClock</a></td></tr>
  <tr id="q2"><td><a class="back" href="#zq2-1" title="Zur Textstelle">[2]&nbsp;↑</a></td><td>Espressif Systems: <i>ESP32 Technical Reference Manual</i> (Digital-Analog-Wandler)<br><a href="https://www.espressif.com/sites/default/files/documentation/esp32_technical_reference_manual_en.pdf" target="_blank" rel="noopener">www.espressif.com/sites/default/files/documentation/esp32_technical_reference_manual_en.pdf</a></td></tr>
  <tr id="q3"><td><a class="back" href="#zq3-1" title="Zur Textstelle">[3]&nbsp;↑</a></td><td>Espressif Systems: <i>Arduino core for the ESP32</i> (arduino-esp32), Version 3.3.12<br><a href="https://github.com/espressif/arduino-esp32" target="_blank" rel="noopener">github.com/espressif/arduino-esp32</a></td></tr>
- <tr id="q4"><td><a class="back" href="#zq4-1" title="Zur Textstelle">[4]&nbsp;↑</a></td><td>O. Kraus: <i>U8g2</i> – Bibliothek für monochrome Displays, Version 2.36<br><a href="https://github.com/olikraus/u8g2" target="_blank" rel="noopener">github.com/olikraus/u8g2</a></td></tr>
+ <tr id="q4"><td><a class="back" href="#zq4-1" title="Zur Textstelle">[4]&nbsp;↑</a> <a class="back" href="#zq4-2" title="Zur Textstelle">b</a></td><td>O. Kraus: <i>U8g2</i> – Bibliothek für monochrome Displays, Version 2.36<br><a href="https://github.com/olikraus/u8g2" target="_blank" rel="noopener">github.com/olikraus/u8g2</a></td></tr>
  <tr id="q5"><td><a class="back" href="#zq5-1" title="Zur Textstelle">[5]&nbsp;↑</a></td><td>ESPHome: <i>ESP Web Tools</i> – Firmware im Browser installieren, Version 10.4<br><a href="https://esphome.github.io/esp-web-tools/" target="_blank" rel="noopener">esphome.github.io/esp-web-tools/</a></td></tr>
  <tr id="q6"><td><a class="back" href="#zq6-1" title="Zur Textstelle">[6]&nbsp;↑</a></td><td>Analog Devices (Maxim Integrated): <i>DS3231</i> – Datenblatt der Echtzeituhr<br><a href="https://www.analog.com/media/en/technical-documentation/data-sheets/DS3231.pdf" target="_blank" rel="noopener">www.analog.com/media/en/technical-documentation/data-sheets/DS3231.pdf</a></td></tr>
  <tr id="q7"><td><a class="back" href="#zq7-1" title="Zur Textstelle">[7]&nbsp;↑</a></td><td>TU München, Werkstatt EWT: <i>Grundlagen des Technischen Zeichnens</i><br><a href="https://www.epe.ed.tum.de/fileadmin/w00bzo/ewt/Werkstatt/Zeichnungserstellung.pdf" target="_blank" rel="noopener">www.epe.ed.tum.de/fileadmin/w00bzo/ewt/Werkstatt/Zeichnungserstellung.pdf</a></td></tr>
@@ -2418,7 +2479,7 @@ byte the same image as the Arduino software. The firmware now runs on the first 
  <tr id="q1-en"><td><a class="back" href="#zq1-1-en" title="Back to the text">[1]&nbsp;↑</a></td><td>M. Pintus: <i>ESP32 Oscilloscope Clock</i>, Milan 2018<br><a href="https://github.com/maurohh/ESP32_OscilloscopeClock" target="_blank" rel="noopener">github.com/maurohh/ESP32_OscilloscopeClock</a></td></tr>
  <tr id="q2-en"><td><a class="back" href="#zq2-1-en" title="Back to the text">[2]&nbsp;↑</a></td><td>Espressif Systems: <i>ESP32 Technical Reference Manual</i> (digital-to-analogue converter)<br><a href="https://www.espressif.com/sites/default/files/documentation/esp32_technical_reference_manual_en.pdf" target="_blank" rel="noopener">www.espressif.com/sites/default/files/documentation/esp32_technical_reference_manual_en.pdf</a></td></tr>
  <tr id="q3-en"><td><a class="back" href="#zq3-1-en" title="Back to the text">[3]&nbsp;↑</a></td><td>Espressif Systems: <i>Arduino core for the ESP32</i> (arduino-esp32), version 3.3.12<br><a href="https://github.com/espressif/arduino-esp32" target="_blank" rel="noopener">github.com/espressif/arduino-esp32</a></td></tr>
- <tr id="q4-en"><td><a class="back" href="#zq4-1-en" title="Back to the text">[4]&nbsp;↑</a></td><td>O. Kraus: <i>U8g2</i> – library for monochrome displays, version 2.36<br><a href="https://github.com/olikraus/u8g2" target="_blank" rel="noopener">github.com/olikraus/u8g2</a></td></tr>
+ <tr id="q4-en"><td><a class="back" href="#zq4-1-en" title="Back to the text">[4]&nbsp;↑</a> <a class="back" href="#zq4-2-en" title="Back to the text">b</a></td><td>O. Kraus: <i>U8g2</i> – library for monochrome displays, version 2.36<br><a href="https://github.com/olikraus/u8g2" target="_blank" rel="noopener">github.com/olikraus/u8g2</a></td></tr>
  <tr id="q5-en"><td><a class="back" href="#zq5-1-en" title="Back to the text">[5]&nbsp;↑</a></td><td>ESPHome: <i>ESP Web Tools</i> – install firmware from the browser, version 10.4<br><a href="https://esphome.github.io/esp-web-tools/" target="_blank" rel="noopener">esphome.github.io/esp-web-tools/</a></td></tr>
  <tr id="q6-en"><td><a class="back" href="#zq6-1-en" title="Back to the text">[6]&nbsp;↑</a></td><td>Analog Devices (Maxim Integrated): <i>DS3231</i> – real-time clock data sheet<br><a href="https://www.analog.com/media/en/technical-documentation/data-sheets/DS3231.pdf" target="_blank" rel="noopener">www.analog.com/media/en/technical-documentation/data-sheets/DS3231.pdf</a></td></tr>
  <tr id="q7-en"><td><a class="back" href="#zq7-1-en" title="Back to the text">[7]&nbsp;↑</a></td><td>TU Munich, EWT workshop: <i>Grundlagen des Technischen Zeichnens</i> (basics of technical drawing)<br><a href="https://www.epe.ed.tum.de/fileadmin/w00bzo/ewt/Werkstatt/Zeichnungserstellung.pdf" target="_blank" rel="noopener">www.epe.ed.tum.de/fileadmin/w00bzo/ewt/Werkstatt/Zeichnungserstellung.pdf</a></td></tr>
