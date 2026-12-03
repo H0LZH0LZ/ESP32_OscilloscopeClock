@@ -52,9 +52,13 @@
 <meta name="apple-mobile-web-app-title" content="Scope Clock">
 <title>Scope Clock</title>
 <!-- Gewählte Darstellung (hell/dunkel) sofort setzen, damit nichts aufblitzt -->
-<script>try{const m=localStorage.getItem('theme');if(m==='light'||m==='dark'){document.documentElement.dataset.theme=m;document.documentElement.style.colorScheme=m}
- if(localStorage.getItem('navoff')==='1')document.documentElement.classList.add('navoff');   // Seitenmenü eingeklappt (breite Bildschirme)
- const c=localStorage.getItem('tint');if(c==='neon'||c==='emerald'||c==='mint'||c==='gray')document.documentElement.dataset.tint=c}catch(e){}</script>
+<script>
+// Eigene Speicher-Namen: alle Projektseiten auf h0lzh0lz.github.io teilen sich einen localStorage.
+// Mit Präfix beeinflussen sich die Seiten (z. B. Hell/Dunkel, Sprache) nicht gegenseitig.
+var KEY='oscilloscope-clock.';
+try{const m=localStorage.getItem(KEY+'theme');if(m==='light'||m==='dark'){document.documentElement.dataset.theme=m;document.documentElement.style.colorScheme=m}
+ if(localStorage.getItem(KEY+'navoff')==='1')document.documentElement.classList.add('navoff');   // Seitenmenü eingeklappt (breite Bildschirme)
+ const c=localStorage.getItem(KEY+'tint');if(c==='neon'||c==='emerald'||c==='mint'||c==='gray')document.documentElement.dataset.tint=c}catch(e){}</script>
 <style>
 /* Schrift aus der Firmware (Raleway, verkleinert – siehe tools/gen_font.py): zwei feste Schnitte,
    Light (300) für Text und SemiBold (600) für Überschriften/Knöpfe. Der schlanke Light-Schnitt ist
@@ -602,7 +606,7 @@ Object.assign(EN,{"Herunterladen":"Download","protokoll":"log"});
 Object.assign(EN,{"Wird gestellt …":"Setting …"});
 Object.assign(EN,{"Debug":"Debug","Keine NTP-Verbindung":"No NTP connection"});
 const DE={};for(const k in EN)DE[EN[k]]=k;
-let lang='de';try{if(localStorage.getItem('lang')==='en')lang='en'}catch(e){}
+let lang='de';try{if(localStorage.getItem(KEY+'lang')==='en')lang='en'}catch(e){}
 const t=s=>lang==='en'&&EN[s]||s;
 function trText(v){const k=v.trim();if(!k)return v;const de=DE[k]||k;const n=lang==='en'?(EN[de]||de):de;return n===k?v:v.replace(k,n)}
 function applyLang(){document.documentElement.lang=lang;
@@ -775,7 +779,7 @@ function syncNav(){const w=wideNav.matches,on=w?!docEl.classList.contains('navof
  $('menuBtn').setAttribute('aria-expanded',on);$('nav').setAttribute('aria-hidden',!on);$('menuBtn').textContent=!w&&on?'✕':'☰'}
 function menu(open){$('nav').classList.toggle('open',open);$('shade').classList.toggle('open',open);syncNav()}
 wideNav.addEventListener('change',syncNav);syncNav();
-$('menuBtn').onclick=()=>{if(wideNav.matches){const off=docEl.classList.toggle('navoff');try{localStorage.setItem('navoff',off?'1':'0')}catch(x){}syncNav()}
+$('menuBtn').onclick=()=>{if(wideNav.matches){const off=docEl.classList.toggle('navoff');try{localStorage.setItem(KEY+'navoff',off?'1':'0')}catch(x){}syncNav()}
  else menu(!$('nav').classList.contains('open'))};
 $('shade').onclick=()=>menu(false);$('navClose').onclick=()=>{menu(false);$('menuBtn').focus()};
 addEventListener('keydown',e=>{if(e.key==='Escape'&&$('nav').classList.contains('open'))menu(false)});
@@ -818,12 +822,12 @@ matchMedia('(prefers-color-scheme: dark)').addEventListener('change',()=>drawSco
 $('sTheme').value=document.documentElement.dataset.theme||'auto';
 $('sTheme').onchange=e=>{const m=e.target.value,r=document.documentElement;
  if(m==='auto'){delete r.dataset.theme;r.style.colorScheme=''}else{r.dataset.theme=m;r.style.colorScheme=m}
- try{localStorage.setItem('theme',m)}catch(x){}drawScope()};
+ try{localStorage.setItem(KEY+'theme',m)}catch(x){}drawScope()};
 // Farbe der Uhr (Seitenmenü): Grün ist Standard; nur im Browser gespeichert
 $('sTint').value=document.documentElement.dataset.tint||'green';
 $('sTint').onchange=e=>{const c=e.target.value,r=document.documentElement;
  if(c==='green')delete r.dataset.tint;else r.dataset.tint=c;
- try{localStorage.setItem('tint',c)}catch(x){}drawScope()};
+ try{localStorage.setItem(KEY+'tint',c)}catch(x){}drawScope()};
 get('/api/vectors').then(r=>r.json()).then(v=>{V=v;drawScope()}).catch(()=>{});
 let lastSec=-1;
 setInterval(()=>{if(tBase===null)return;const n=Math.floor((performance.now()-tAt)/1000);
@@ -978,7 +982,7 @@ $('tSave').onclick=()=>{const d=$('tDate').value,tm=$('tTime').value;
  setClockTime({local:d+'T'+(tm.length===5?tm+':00':tm)},$('tSave'))};
 // ---- Sprache umschalten: sofort auf der Seite, dann auf der Uhr speichern (OLED, Protokoll)
 let langBusy=false;
-function setLangLocal(l){lang=l;try{localStorage.setItem('lang',l)}catch(e){}applyLang();
+function setLangLocal(l){lang=l;try{localStorage.setItem(KEY+'lang',l)}catch(e){}applyLang();
  ['msg','setMsg'].forEach(i=>$(i).textContent='');document.querySelectorAll('#timeRow .svd').forEach(x=>x.remove());   // alte Meldungen in der anderen Sprache entfernen
 
  if(S)renderSettings();status();saved();log()}

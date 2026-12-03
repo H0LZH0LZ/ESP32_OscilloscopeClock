@@ -8,9 +8,13 @@
 <!-- Projektseite für GitHub Pages (Quelle: Ordner docs/) im Stil des Webinterfaces: feste Titelzeile,
      Seitenmenü (Abschnitte, Sprache, Darstellung), Abschnitte als Karten. Die interaktive Vorschau gibt es
      auf der Testseite (demo/). Deutsch/Englisch: Texte stehen doppelt (data-l). -->
-<script>try{const m=localStorage.getItem('theme');if(m==='light'||m==='dark'){document.documentElement.dataset.theme=m;document.documentElement.style.colorScheme=m}
- if(localStorage.getItem('navoff')==='1')document.documentElement.classList.add('navoff');   // Seitenmenü eingeklappt (breite Bildschirme)
- const l=localStorage.getItem('lang');document.documentElement.lang=l==='de'||l==='en'?l:((navigator.language||'de').slice(0,2)==='de'?'de':'en')}catch(e){}</script>
+<script>
+// Eigene Speicher-Namen: alle Projektseiten auf h0lzh0lz.github.io teilen sich einen localStorage.
+// Mit Präfix beeinflussen sich die Seiten (z. B. Hell/Dunkel, Sprache) nicht gegenseitig.
+var KEY='oscilloscope-clock.';
+try{const m=localStorage.getItem(KEY+'theme');if(m==='light'||m==='dark'){document.documentElement.dataset.theme=m;document.documentElement.style.colorScheme=m}
+ if(localStorage.getItem(KEY+'navoff')==='1')document.documentElement.classList.add('navoff');   // Seitenmenü eingeklappt (breite Bildschirme)
+ const l=localStorage.getItem(KEY+'lang');document.documentElement.lang=l==='de'||l==='en'?l:((navigator.language||'de').slice(0,2)==='de'?'de':'en')}catch(e){}</script>
 <style>
 /* Schrift: Raleway (SIL OFL 1.1), verkleinert wie im Webinterface als "ScopeClock Sans";
    selbst gehostet in fonts/ (aus font.h, tools/gen_demo.py) – kein Abruf von Google Fonts */
@@ -2712,7 +2716,7 @@ function syncNav(){const w=wideNav.matches,on=w?!docEl.classList.contains('navof
  $('menuBtn').setAttribute('aria-expanded',on);$('nav').setAttribute('aria-hidden',!on);$('menuBtn').textContent=!w&&on?'✕':'☰'}
 function menu(o){$('nav').classList.toggle('open',o);$('shade').classList.toggle('open',o);syncNav()}
 wideNav.addEventListener('change',syncNav);syncNav();
-$('menuBtn').onclick=()=>{if(wideNav.matches){const off=docEl.classList.toggle('navoff');try{localStorage.setItem('navoff',off?'1':'0')}catch(x){}syncNav()}
+$('menuBtn').onclick=()=>{if(wideNav.matches){const off=docEl.classList.toggle('navoff');try{localStorage.setItem(KEY+'navoff',off?'1':'0')}catch(x){}syncNav()}
  else menu(!$('nav').classList.contains('open'))};$('shade').onclick=()=>menu(false);$('navClose').onclick=()=>{menu(false);$('menuBtn').focus()};
 addEventListener('keydown',e=>{if(e.key==='Escape'&&$('nav').classList.contains('open'))menu(false)});
 document.addEventListener('keydown',e=>{if(e.key==='Escape')menu(false)});
@@ -2752,10 +2756,10 @@ document.addEventListener('click',()=>setTimeout(spy,350));   // Auf-/Zuklappen 
 const THEME={de:['Automatisch','Hell','Dunkel'],en:['Automatic','Light','Dark']};
 function themeLabels(){[...$('sTheme').options].forEach((o,i)=>o.textContent=THEME[root.lang==='en'?'en':'de'][i])}
 $('sLang').value=root.lang;themeLabels();
-$('sLang').onchange=e=>{root.lang=e.target.value;themeLabels();try{localStorage.setItem('lang',root.lang)}catch(x){}};
+$('sLang').onchange=e=>{root.lang=e.target.value;themeLabels();try{localStorage.setItem(KEY+'lang',root.lang)}catch(x){}};
 $('sTheme').value=root.dataset.theme||'auto';
 $('sTheme').onchange=e=>{const m=e.target.value;if(m==='auto'){delete root.dataset.theme;root.style.colorScheme=''}else{root.dataset.theme=m;root.style.colorScheme=m}
- try{localStorage.setItem('theme',m)}catch(x){}};
+ try{localStorage.setItem(KEY+'theme',m)}catch(x){}};
 // Serielle Konsole (Kapitel 11.3): Anschluss wählen, Meldungen der Uhr mitlesen (115200 Baud)
 document.querySelectorAll('.sercon').forEach(w=>{
  const q=c=>w.querySelector(c),box=q('.scbox');let port=null,con=null;

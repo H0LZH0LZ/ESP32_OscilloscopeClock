@@ -5,7 +5,7 @@ const t0=Date.now();
 const pad=n=>String(n).padStart(2,'0');
 function isoWeek(d){const t=new Date(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate()));const day=t.getUTCDay()||7;t.setUTCDate(t.getUTCDate()+4-day);const y=new Date(Date.UTC(t.getUTCFullYear(),0,1));return Math.ceil(((t-y)/864e5+1)/7)}
 const hms=d=>pad(d.getHours())+':'+pad(d.getMinutes())+':'+pad(d.getSeconds());
-let dial=0;try{dial=+(localStorage.getItem('demoDial')||0)%5}catch(e){}
+let dial=0;try{dial=+(localStorage.getItem(KEY+'demoDial')||0)%5}catch(e){}
 const st={setup:false,ssid:'Heimnetz',rssi:-61,nets:[{ssid:'Heimnetz',source:'web'},{ssid:'Werkstatt',source:'web'}],scanN:0,lastSync:new Date(t0-17*60000)};
 const log=[];
 function L(msg){const up=Math.floor((Date.now()-t0)/1000);log.push(hms(new Date())+' '+msg)}
@@ -479,7 +479,7 @@ window.fetch=function(url,init){
    case '/api/reconnect':L('[Web] Neu verbinden angefordert');setTimeout(()=>L('[WiFi] verbunden mit "'+st.ssid+'", IP 192.168.178.42, RSSI -59 dBm'),2500);
     return R(true,'Verbinde neu … die Seite ist kurz nicht erreichbar.');
    case '/api/dial':{const v=+p.get('style');if(!(v>=0&&v<5))return R(false,'style muss 0 bis 4 sein');
-    if(v!==dial){dial=v;try{localStorage.setItem('demoDial',v)}catch(e){}L('[Scope] Zifferblatt: '+DN[v]+', gespeichert')}return J({ok:true,dial:v})}
+    if(v!==dial){dial=v;try{localStorage.setItem(KEY+'demoDial',v)}catch(e){}L('[Scope] Zifferblatt: '+DN[v]+', gespeichert')}return J({ok:true,dial:v})}
   }
   return Promise.resolve(new Response('',{status:404}));
  })};
